@@ -124,16 +124,4 @@
   <data name="Fonts.xml" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>Fonts.xml.gz;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
-  <data name="Information_64x64" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>Information_64x64.png;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="Question_64x64" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>Question_64x64.png;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="Stop_64x64" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>Stop_64x64.png;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="Warning_64x64" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>Warning_64x64.png;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
 </root>

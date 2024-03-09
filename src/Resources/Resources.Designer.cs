@@ -8,7 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace OpenCiv1.Resources {
+namespace OpenCiv1 {
     using System;
     
     /// <summary>
@@ -75,46 +75,6 @@ namespace OpenCiv1.Resources {
         public static byte[] Fonts_xml {
             get {
                 object obj = ResourceManager.GetObject("Fonts.xml", resourceCulture);
-                return ((byte[])(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Byte[].
-        /// </summary>
-        public static byte[] Information_64x64 {
-            get {
-                object obj = ResourceManager.GetObject("Information_64x64", resourceCulture);
-                return ((byte[])(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Byte[].
-        /// </summary>
-        public static byte[] Question_64x64 {
-            get {
-                object obj = ResourceManager.GetObject("Question_64x64", resourceCulture);
-                return ((byte[])(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Byte[].
-        /// </summary>
-        public static byte[] Stop_64x64 {
-            get {
-                object obj = ResourceManager.GetObject("Stop_64x64", resourceCulture);
-                return ((byte[])(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Byte[].
-        /// </summary>
-        public static byte[] Warning_64x64 {
-            get {
-                object obj = ResourceManager.GetObject("Warning_64x64", resourceCulture);
                 return ((byte[])(obj));
             }
         }
