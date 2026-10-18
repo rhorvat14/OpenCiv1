@@ -85,8 +85,7 @@ namespace OpenCivOne
 
 				if (!flag)
 				{
-					this.parent.GameData.Cities[cityID].ImprovementFlags0 &= (ushort)(0xaaaa >> this.parent.CAPI.RNG.Next(2));
-					this.parent.GameData.Cities[cityID].ImprovementFlags1 &= 0;
+					this.parent.GameData.Cities[cityID].ImprovementFlags &= (uint)(0xaaaa >> this.parent.CAPI.RNG.Next(2));
 				}
 
 				if (!flag || this.parent.GameData.Cities[cityID].ActualSize > 1)

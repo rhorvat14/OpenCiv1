@@ -85,6 +85,7 @@
 	<None Remove="..\CONTRIBUTING\code_of_conduct.md" />
 	<None Remove="..\CONTRIBUTING\CONTRIBUTING.md" />
 	<None Remove="..\CONTRIBUTING\roadmap.md" />
+	<None Remove="..\CONTRIBUTING\AI_policy.md" />
   </ItemGroup>
 
   <ItemGroup>
@@ -101,6 +102,9 @@
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Content>
     <Content Include="..\CONTRIBUTING\roadmap.md">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\CONTRIBUTING\AI_policy.md">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

@@ -1,3 +1,6 @@
+using IRB.VirtualCPU;
+using System.Text;
+
 namespace OpenCivOne
 {
 	public class Reports
@@ -1079,6 +1082,950 @@ namespace OpenCivOne
 			}
 
 			// Instruction address 0x0000:0x0c63, size: 5
+			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+		}
+
+		/// <summary>
+		/// Draws report screen with report name
+		/// </summary>
+		/// <param name="reportName"></param>
+		/// <param name="fillMode"></param>
+		public void F14_0000_001c_DrawReportScreen(string reportName, ushort fillMode)
+		{
+			//this.oCPU.Log.EnterBlock($"F14_0000_001c(0x{stringPtr:x4}, {mode})");
+
+			// function body
+			this.parent.CommonTools.ClearKeyboardAndMouseEvents();
+
+			// Instruction address 0x0000:0x0032, size: 5
+			this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, fillMode);
+
+			// Instruction address 0x0000:0x0049, size: 5
+			this.parent.DrawTools.DrawCenteredStringToScreen0(reportName, 160, 2, 15);
+
+			switch (this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].GovernmentType)
+			{
+				case GovernmentTypeEnum.Anarchy:
+				case GovernmentTypeEnum.Despotism:
+					this.parent.DrawTools.DrawCenteredStringToScreen0($"Empire of the {this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Nation}", 160, 10, 15);
+					break;
+
+				case GovernmentTypeEnum.Monarchy:
+				case GovernmentTypeEnum.Communist:
+					this.parent.DrawTools.DrawCenteredStringToScreen0($"Kingdom of the {this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Nation}", 160, 10, 15);
+					break;
+
+				case GovernmentTypeEnum.Republic:
+				case GovernmentTypeEnum.Democracy:
+					this.parent.DrawTools.DrawCenteredStringToScreen0($"Republic of the {this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Nation}", 160, 10, 15);
+					break;
+			}
+
+			// Instruction address 0x0000:0x0131, size: 5
+			this.parent.DrawTools.DrawCenteredStringToScreen0(
+				$"{this.parent.Array_19b2_GovernmentTypeNames[(int)this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].GovernmentType]} " +
+				$"{this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Name}: {this.parent.GameEngine.YearToString(this.parent.GameData.Year)}", 160, 18, 15);
+		}
+
+		/// <summary>
+		/// Shows Science report
+		/// </summary>
+		/// <param name="playerID"></param>
+		public void F14_0000_014b_ScienceReport(short playerID)
+		{
+			//this.oCPU.Log.EnterBlock($"F14_0000_014b_ScienceReport({playerID})");
+
+			// function body
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+
+			F14_0000_001c_DrawReportScreen("SCIENCE REPORT", 1);
+
+			Player player = this.parent.GameData.Players[playerID];
+			int progressBarValue = (player.DiscoveredTechnologyCount * ((this.parent.GameData.Year < 0) ? 1 : 2)) *
+				Math.Max((parent.GameData.DifficultyLevel * 2) + this.parent.Var_d2de + 6, 11 - player.DiscoveredTechnologyCount);
+			int progressBarSpacing = this.parent.CommonTools.CheckValueRange(2432 / (progressBarValue + 1), 1, 64);
+			int progressBarWidth = this.parent.CommonTools.CheckValueRange(((progressBarSpacing * progressBarValue) / 8) + 8, 8, 304);
+			int progressBarXStart = 160 - (progressBarWidth / 2);
+
+			if (progressBarXStart > 40)
+			{
+				// Instruction address 0x0000:0x0226, size: 5
+				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 280, 140, 40, 60, this.parent.Var_aa_Screen0_Rectangle, 278, 2);
+			}
+
+			// Instruction address 0x0000:0x0244, size: 5
+			this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, progressBarXStart, 25, progressBarWidth, 16, 9);
+
+			int progress = this.parent.CommonTools.CheckValueRange(player.ResearchProgress, 0, progressBarValue);
+
+			for (int i = 0; i < progress; i++)
+			{
+				// Instruction address 0x0000:0x0270, size: 5
+				this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, progressBarXStart + (progressBarSpacing * i / 8), 33,
+					this.parent.Array_d4ce[12]);
+			}
+
+			if (player.ResearchTechnologyID != -1)
+			{
+				string text = $"Researching {this.parent.GameData.TechnologyAdvances[player.ResearchTechnologyID].Name} ({progress}/{progressBarValue})";
+
+				// Instruction address 0x0000:0x02df, size: 5
+				this.parent.DrawTools.DrawCenteredStringToScreen0(text, 161, 26, 0);
+
+				// Instruction address 0x0000:0x02f7, size: 5
+				this.parent.DrawTools.DrawCenteredStringToScreen0(text, 160, 26, 15);
+			}
+
+			int yPosition = 42;
+			int column = 0;
+
+			for (int i = 0; i < this.parent.GameData.TechnologyAdvances.Length; i++)
+			{
+				// Instruction address 0x0000:0x0361, size: 5
+				if (this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.TechnologyAdvances[i].Value))
+				{
+					// Instruction address 0x0000:0x032f, size: 5
+					this.parent.DrawTools.DrawStringToScreen0(this.parent.GameData.TechnologyAdvances[i].Name, ((column % 3) * 100) + 8, yPosition,
+						(byte)(((this.parent.GameData.TechnologyFirstDiscoveredBy[i] & 0x7) != playerID) ? 11 : 15));
+
+					column++;
+
+					if ((column % 3) == 0)
+					{
+						yPosition += 7;
+					}
+
+					if (yPosition > 192)
+						break;
+				}
+			}
+
+			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+		}
+
+		/// <summary>
+		/// Shows Military Report window
+		/// </summary>
+		/// <param name="playerID"></param>
+		public void F14_0000_03ad_MilitaryReport(short playerID)
+		{
+			//this.oCPU.Log.EnterBlock($"F14_0000_03ad_MilitaryStatus({playerID})");
+
+			// function body
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+
+			F14_0000_001c_DrawReportScreen("MILITARY STATUS", 1);
+
+			int lineCount = 0;
+			int yPosition = 32;
+
+			for (int i = 0; i < 28; i++)
+			{
+				if (this.parent.GameData.Players[playerID].ActiveUnits[i] > 0 || this.parent.GameData.Players[playerID].UnitsInProduction[i] > 0)
+				{
+					// Instruction address 0x0000:0x0405, size: 5
+					this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, 36, yPosition - 2, 319, yPosition - 2, 9);
+
+					// Instruction address 0x0000:0x0432, size: 5
+					this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+						((lineCount & 0x1) * 16) + 2, yPosition - 4, this.parent.Array_d4ce[64 + (playerID * 32) + i]);
+
+					lineCount++;
+
+					// Instruction address 0x0000:0x0453, size: 5
+					this.parent.DrawTools.DrawStringToScreen0(this.parent.GameData.Units[i].Name, 36, yPosition, 15);
+
+					// Instruction address 0x0000:0x050d, size: 5
+					this.parent.DrawTools.DrawStringToScreen0($"({this.parent.GameData.Units[i].AttackStrength}/{this.parent.GameData.Units[i].DefenseStrength}/" +
+						$"{this.parent.GameData.Units[i].MoveCount})", 112, yPosition, 11);
+
+					if (this.parent.GameData.Players[playerID].ActiveUnits[i] > 0)
+					{
+						// Instruction address 0x0000:0x056c, size: 5
+						this.parent.DrawTools.DrawStringToScreen0($"{this.parent.GameData.Players[playerID].ActiveUnits[i]} active", 168, yPosition, 15);
+					}
+
+					if (this.parent.GameData.Players[playerID].UnitsInProduction[i] > 0)
+					{
+						// Instruction address 0x0000:0x05cb, size: 5
+						this.parent.DrawTools.DrawStringToScreen0($"{this.parent.GameData.Players[playerID].UnitsInProduction[i]} in production", 232, yPosition, 11);
+					}
+
+					yPosition += 9;
+				}
+			}
+
+			// Instruction address 0x0000:0x0603, size: 5
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 160, 140, 40, 60, this.parent.Var_aa_Screen0_Rectangle, 278, 2);
+
+			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+
+			F14_0000_061f_MilitaryLossesReport(playerID);
+		}
+
+		/// <summary>
+		/// Show military losses report
+		/// </summary>
+		/// <param name="playerID"></param>
+		private void F14_0000_061f_MilitaryLossesReport(short playerID)
+		{
+			//this.oCPU.Log.EnterBlock($"F14_0000_061f({playerID})");
+
+			// function body
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+
+			F14_0000_001c_DrawReportScreen("MILITARY LOSSES", 4);
+
+			int lineCount = 0;
+			int yPosition = 28;
+
+			for (int i = 0; i < 27; i++)
+			{
+				bool untiCategoryHasLosses = false;
+
+				for (int j = 0; j < 8; j++)
+				{
+					if (this.parent.GameData.Players[j].LostUnits[i] != 0)
+					{
+						untiCategoryHasLosses = true;
+					}
+				}
+
+				if (untiCategoryHasLosses)
+				{
+					// Instruction address 0x0000:0x0692, size: 5
+					this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, 36, yPosition - 1, 319, yPosition - 1, 8);
+
+					// Instruction address 0x0000:0x06bf, size: 5
+					this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+						((lineCount & 1) * 16) + 2, yPosition - 4, this.parent.Array_d4ce[64 + (playerID * 32) + i]);
+
+					lineCount++;
+
+					// Instruction address 0x0000:0x06dc, size: 5
+					this.parent.DrawTools.DrawStringToScreen0(this.parent.GameData.Units[i].Name, 36, yPosition, 15);
+
+					if (this.parent.GameData.Players[playerID].LostUnits[i] > 0)
+					{
+						// Instruction address 0x0000:0x0737, size: 5
+						this.parent.DrawTools.DrawStringToScreen0($"{this.parent.GameData.Players[playerID].LostUnits[i]}", 104, yPosition, 12);
+					}
+
+					int xPosition = 104;
+
+					for (int j = 1; j < 8; j++)
+					{
+						if (j != playerID)
+						{
+							xPosition += 28;
+
+							if (this.parent.GameData.Players[j].LostUnits[i] > 0)
+							{
+								// Instruction address 0x0000:0x07a2, size: 5
+								this.parent.DrawTools.DrawStringToScreen0($"{this.parent.GameData.Players[j].LostUnits[i]}",
+									xPosition, yPosition, this.parent.Array_1946_PlayerColours[j]);
+							}
+						}
+					}
+
+					yPosition += 7;
+				}
+			}
+
+			// Instruction address 0x0000:0x07e0, size: 5
+			this.parent.DrawTools.DrawRectangle(100, 25, 18, yPosition - 25, this.parent.Array_1946_PlayerColours[this.parent.GameData.HumanPlayerID]);
+
+			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+		}
+
+		/// <summary>
+		/// Shows Trade report
+		/// </summary>
+		/// <param name="playerID"></param>
+		public void F14_0000_07f1_TradeReport(short playerID)
+		{
+			//this.oCPU.Log.EnterBlock($"F14_0000_07f1_TradeReport({playerID})");
+
+			// function body
+			int[] maintenaceCostPerImprovement = new int[24];
+
+			int costPerImprovementCoefficient = this.parent.GameData.DifficultyLevel / 2;
+
+			// Instruction address 0x0000:0x080b, size: 5
+			if (this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, TechnologyAdvanceEnum.Gunpowder))
+			{
+				costPerImprovementCoefficient++;
+			}
+
+			// Instruction address 0x0000:0x0821, size: 5
+			if (this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, TechnologyAdvanceEnum.Combustion))
+			{
+				costPerImprovementCoefficient++;
+			}
+
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+
+			F14_0000_001c_DrawReportScreen("TRADE REPORT", 2);
+
+			// Instruction address 0x0000:0x085f, size: 5
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 200, 140, 40, 60, this.parent.Var_aa_Screen0_Rectangle, 278, 2);
+
+			// Instruction address 0x0000:0x0877, size: 5
+			this.parent.DrawTools.DrawStringToScreen0("City Trade", 8, 32, 15);
+
+			int discoveryPoints = 0;
+			int totalIncome = 0;
+
+			for (int i = 0; i < 24; i++)
+			{
+				maintenaceCostPerImprovement[i] = 0;
+			}
+
+			int yPosition = 40;
+
+			for (int i = 0; i < 128; i++)
+			{
+				if (this.parent.GameData.Cities[i].Status != CityStatusEnum.Invalid && this.parent.GameData.Cities[i].PlayerID == playerID)
+				{
+					if (yPosition >= 180)
+					{
+						// Instruction address 0x0000:0x09fd, size: 5
+						this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+
+						F14_0000_001c_DrawReportScreen("TRADE REPORT", 2);
+
+						yPosition = 40;
+					}
+
+					// Instruction address 0x0000:0x0a1d, size: 5
+					this.parent.CityWorker.F0_1d12_0045_ProcessCityState(i, -1);
+
+					if (yPosition < 180)
+					{
+						// Instruction address 0x0000:0x0a5b, size: 5
+						this.parent.DrawTools.DrawStringWithShadow(
+							this.parent.LanguageTools.F0_2f4d_04f7_TrimStringToWidth(this.parent.Segment_2459.F0_2459_08c6_GetCityName(i), 62), 16, yPosition, 15);
+					}
+
+					if ((this.parent.GameData.Cities[i].Status & CityStatusEnum.CivilDisorder) == CityStatusEnum.None)
+					{
+						// Instruction address 0x0000:0x08b2, size: 5
+						if (yPosition < 180)
+						{
+							// Instruction address 0x0000:0x096f, size: 5
+							this.parent.DrawTools.DrawStringToScreen0(
+								$" {this.parent.Var_70da_Arr[3]}\\/{this.parent.Var_e17a}$/{this.parent.Var_70e6}~", 80, yPosition, 10);
+
+							yPosition += 8;
+						}
+
+						totalIncome += this.parent.Var_e17a;
+						discoveryPoints += this.parent.Var_70e6;
+					}
+					else
+					{
+						if (yPosition < 180)
+						{
+							// Instruction address 0x0000:0x096f, size: 5
+							this.parent.DrawTools.DrawStringToScreen0(" \x008c(Disorder)", 80, yPosition, 10);
+
+							yPosition += 8;
+						}
+					}
+
+					for (int j = 1; j < 24; j++)
+					{
+						if ((this.parent.GameData.Cities[i].ImprovementFlags & (0x1 << j)) != 0)
+						{
+							maintenaceCostPerImprovement[j] += this.parent.GameData.GetImprovementType(j + 1).MaintenanceCost;
+
+							if (j == 1)
+							{
+								maintenaceCostPerImprovement[j] += costPerImprovementCoefficient;
+							}
+						}
+					}
+				}
+			}
+
+			// Instruction address 0x0000:0x0ae0, size: 5
+			this.parent.DrawTools.DrawStringToScreen0($"Total Income: {totalIncome} $", 8, yPosition + 4, 10);
+
+			if (this.parent.CityWorker.F0_1d12_6c97_PlayerHasWonder(this.parent.GameData.HumanPlayerID, WonderEnum.SETIProgram))
+			{
+				discoveryPoints += discoveryPoints / 2;
+			}
+
+			if (discoveryPoints != 0 && yPosition < 180)
+			{
+				int turnsPerDiscovery;
+
+				if (this.parent.GameData.Year < 0)
+				{
+					turnsPerDiscovery = (this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].DiscoveredTechnologyCount * 1 *
+						(this.parent.GameData.DifficultyLevel * 2 + 6)) / discoveryPoints;
+				}
+				else if (this.parent.GameData.Year < 1750)
+				{
+					turnsPerDiscovery = (this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].DiscoveredTechnologyCount * 2 *
+						(this.parent.GameData.DifficultyLevel * 2 + 6)) / discoveryPoints;
+				}
+				else
+				{
+					turnsPerDiscovery = (this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].DiscoveredTechnologyCount * 3 *
+						(this.parent.GameData.DifficultyLevel * 2 + 6)) / discoveryPoints;
+				}
+
+				// Instruction address 0x0000:0x0ba7, size: 5
+				this.parent.DrawTools.DrawStringToScreen0($"Discoveries: {turnsPerDiscovery} turns", 8, yPosition + 12, 10);
+			}
+
+			// Instruction address 0x0000:0x0bbf, size: 5
+			this.parent.DrawTools.DrawStringToScreen0("Maintenance Costs", 160, 32, 15);
+
+			yPosition = 40;
+			int totalCost = 0;
+
+			for (int i = 0; i < 24; i++)
+			{
+				if (maintenaceCostPerImprovement[i] != 0)
+				{
+					if (i != 1)
+					{
+						if (yPosition < 180)
+						{
+							// Instruction address 0x0000:0x0c8f, size: 5
+							this.parent.DrawTools.DrawStringToScreen0(
+								$"{maintenaceCostPerImprovement[i] / this.parent.GameData.GetImprovementType(i + 1).MaintenanceCost}" +
+								$" {this.parent.GameData.GetImprovementType(i + 1).Name}, {maintenaceCostPerImprovement[i]}$", 160, yPosition, 14);
+
+							yPosition += 8;
+						}
+					}
+					else
+					{
+						if (yPosition < 180)
+						{
+							// Instruction address 0x0000:0x0c8f, size: 5
+							this.parent.DrawTools.DrawStringToScreen0(
+								$"{maintenaceCostPerImprovement[i] / costPerImprovementCoefficient}" +
+								$" {this.parent.GameData.GetImprovementType(i + 1).Name}, {maintenaceCostPerImprovement[i]}$", 160, yPosition, 14);
+
+							yPosition += 8;
+						}
+					}
+
+					totalCost += maintenaceCostPerImprovement[i];
+				}
+			}
+
+			// Instruction address 0x0000:0x0d2d, size: 5
+			this.parent.DrawTools.DrawStringToScreen0($"Total Cost: {totalCost}$", 160, yPosition + 4, 14);
+
+			yPosition += 12;
+
+			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+		}
+
+		/// <summary>
+		/// Shows Intelligence report
+		/// </summary>
+		public void F14_0000_0d43_IntelligenceReport()
+		{
+			//this.oCPU.Log.EnterBlock("F14_0000_0d43_IntelligenceReport()");
+
+			// function body
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+
+			F14_0000_001c_DrawReportScreen("INTELLIGENCE REPORT", 1);
+
+			int activePlayerCount = 0;
+			int[] embassyPlayerIDs = new int[8];
+			int yPosition = 32;
+
+			for (int i = 1; i < 8; i++)
+			{
+				if ((this.parent.GameData.ActiveCivilizations & (0x1 << i)) != 0)
+				{
+					yPosition = activePlayerCount * 24 + 32;
+
+					// Instruction address 0x0000:0x1024, size: 5
+					this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, 4, yPosition - 2, 316, yPosition - 2, 9);
+
+					if (i == this.parent.GameData.HumanPlayerID ||
+						this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Diplomacy[i].HasFlag(DiplomacyFlagsEnum.EmbassyEstablished) ||
+						(this.parent.GameData.DebugFlags & 0x2) != 0)
+					{
+						// Instruction address 0x0000:0x0ddd, size: 5
+						this.parent.DrawTools.DrawStringWithShadow($"{this.parent.GameData.Players[i].Nation}: {this.parent.GameData.Players[i].Name}",
+							8, yPosition, 15);
+
+						if (this.parent.GameData.DifficultyLevel <= 1)
+						{
+							this.parent.DrawTools.DrawStringToScreen0(
+								$"{this.parent.Array_1966_GovernmentNames[(int)this.parent.GameData.Players[i].GovernmentType]}, " +
+								$"{this.parent.GameData.Players[i].Coins}$, {this.parent.GameData.Players[i].UnitCount} units.",
+								160, yPosition, this.parent.Array_1946_PlayerColours[i]);
+						}
+						else
+						{
+							this.parent.DrawTools.DrawStringToScreen0(
+								$"{this.parent.Array_1966_GovernmentNames[(int)this.parent.GameData.Players[i].GovernmentType]}, " +
+								$"{this.parent.GameData.Players[i].Coins}$", 160, yPosition, this.parent.Array_1946_PlayerColours[i]);
+						}
+
+						yPosition += 8;
+
+						int xOffset = 16;
+
+						for (int j = 1; j < 8; j++)
+						{
+							if (xOffset > 240)
+							{
+								xOffset = 16;
+								yPosition += 8;
+							}
+
+							if (this.parent.GameData.Players[i].Diplomacy[j].HasFlag(DiplomacyFlagsEnum.Peace))
+							{
+								if (!this.parent.GameData.Players[i].Diplomacy[j].HasFlag(DiplomacyFlagsEnum.Allied))
+								{
+									// Instruction address 0x0000:0x0ece, size: 5
+									this.parent.DrawTools.DrawStringToScreen0($"{this.parent.GameData.Players[j].Nation}:\x008f PEACE", xOffset, yPosition, 7);
+								}
+								else
+								{
+									// Instruction address 0x0000:0x0ece, size: 5
+									this.parent.DrawTools.DrawStringToScreen0($"{this.parent.GameData.Players[j].Nation}:\x008f ALLIED", xOffset, yPosition, 7);
+								}
+
+								xOffset += 96;
+							}
+
+							if ((this.parent.GameData.Players[i].Diplomacy[j] & (DiplomacyFlagsEnum.Contact | DiplomacyFlagsEnum.Peace)) == DiplomacyFlagsEnum.Contact)
+							{
+								// Instruction address 0x0000:0x0f0e, size: 5
+								this.parent.DrawTools.DrawStringToScreen0($"{this.parent.GameData.Players[j].Nation}:\x008c WAR", xOffset, yPosition, 7);
+
+								xOffset += 96;
+							}
+						}
+
+						embassyPlayerIDs[activePlayerCount] = i;
+
+						activePlayerCount++;
+
+						if (i != this.parent.GameData.HumanPlayerID)
+						{
+							// Instruction address 0x0000:0x0fe3, size: 5
+							this.parent.DrawTools.DrawFilledRectangleWithCenteredText(281, activePlayerCount * 24 + 20, 318, activePlayerCount * 24 + 29,
+								$"INFO{activePlayerCount}", this.parent.Array_1946_PlayerColours[i]);
+						}
+
+					}
+					else
+					{
+						// Instruction address 0x0000:0x106b, size: 5
+						this.parent.DrawTools.DrawStringToScreen0("No embassy established.", 96, yPosition, this.parent.Array_1946_PlayerColours[i]);
+
+						embassyPlayerIDs[activePlayerCount] = -1;
+
+						activePlayerCount++;
+					}
+				}
+			}
+
+			bool hasInfoData = true;
+
+			while (hasInfoData)
+			{
+				MouseEvent mouseEvent;
+
+				while ((mouseEvent = this.parent.GetMouseEvent()).Buttons == MouseButtonsEnum.None && this.parent.CAPI.kbhit() == 0)
+				{
+					Thread.Sleep(10);
+				}
+
+				hasInfoData = false;
+				int selectedPlayerID = -1;
+
+				// Instruction address 0x0000:0x1098, size: 5
+				if (this.parent.CAPI.kbhit() != 0)
+				{
+					// Instruction address 0x0000:0x10a1, size: 5
+					selectedPlayerID = this.parent.CommonTools.GetNavigationKey();
+
+					if (selectedPlayerID > '0' && selectedPlayerID < '8')
+					{
+						selectedPlayerID -= '1';
+					}
+					else
+					{
+						selectedPlayerID = -1;
+					}
+				}
+
+				if (selectedPlayerID == -1 && mouseEvent.Buttons == MouseButtonsEnum.Left && mouseEvent.Position.X > 281)
+				{
+					selectedPlayerID = (mouseEvent.Position.Y - 28) / 24;
+				}
+
+				if (selectedPlayerID >= 0 && selectedPlayerID < activePlayerCount)
+				{
+					selectedPlayerID = embassyPlayerIDs[selectedPlayerID];
+
+					if (selectedPlayerID != -1 && selectedPlayerID != this.parent.GameData.HumanPlayerID &&
+						(this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Diplomacy[selectedPlayerID].HasFlag(DiplomacyFlagsEnum.EmbassyEstablished) ||
+							(this.parent.GameData.DebugFlags & 0x2) != 0))
+					{
+						F14_0000_1164_IntelligenceReport(selectedPlayerID);
+
+						hasInfoData = true;
+					}
+				}
+
+				// Instruction address 0x0000:0x111a, size: 5
+				this.parent.CommonTools.ClearKeyboardAndMouseEvents();
+			}
+
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+		}
+
+		/// <summary>
+		/// Shows detailed Intelligence report for specific player
+		/// </summary>
+		/// <param name="playerID"></param>
+		public void F14_0000_1164_IntelligenceReport(int playerID)
+		{
+			//this.oCPU.Log.EnterBlock($"F14_0000_1164({playerID})");
+
+			// function body
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+
+			F14_0000_001c_DrawReportScreen("INTELLIGENCE REPORT", 1);
+
+			int yPosition = 32;
+
+			// Instruction address 0x0000:0x11b4, size: 5
+			this.parent.DrawTools.DrawStringWithShadow($"Subject: the {this.parent.GameData.Players[playerID].Nation}", 16, 32, 15);
+
+			yPosition += 12;
+
+			// Instruction address 0x0000:0x1215, size: 5
+			this.parent.DrawTools.DrawStringToScreen0(
+				$"Leader:\x008f {this.parent.Array_19b2_GovernmentTypeNames[(int)this.parent.GameData.Players[playerID].GovernmentType]} " +
+				$"{this.parent.GameData.Players[playerID].Name}", 16, yPosition, 9);
+
+			yPosition += 8;
+
+			if (this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].Mood == 1)
+			{
+				// Instruction address 0x0000:0x1240, size: 5
+				this.parent.DrawTools.DrawStringToScreen0("Aggressive", 24, yPosition, 7);
+
+				yPosition += 8;
+			}
+
+			if (this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].Mood == -1)
+			{
+				// Instruction address 0x0000:0x1270, size: 5
+				this.parent.DrawTools.DrawStringToScreen0("Friendly", 24, yPosition, 7);
+
+				yPosition += 8;
+			}
+
+			if (this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].Policy == 1)
+			{
+				// Instruction address 0x0000:0x12a0, size: 5
+				this.parent.DrawTools.DrawStringToScreen0("Expansionistic", 24, yPosition, 7);
+
+				yPosition += 8;
+			}
+
+			if (this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].Policy == -1)
+			{
+				// Instruction address 0x0000:0x12d0, size: 5
+				this.parent.DrawTools.DrawStringToScreen0("Perfectionist", 24, yPosition, 7);
+
+				yPosition += 8;
+			}
+
+			if (this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].Ideology == 1)
+			{
+				// Instruction address 0x0000:0x1300, size: 5
+				this.parent.DrawTools.DrawStringToScreen0("Civilized", 24, yPosition, 7);
+
+				yPosition += 8;
+			}
+
+			if (this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].Ideology == -1)
+			{
+				// Instruction address 0x0000:0x1330, size: 5
+				this.parent.DrawTools.DrawStringToScreen0("Militaristic", 24, yPosition, 7);
+
+				yPosition += 8;
+			}
+
+			yPosition += 4;
+
+			int capitalCityID = -1;
+
+			for (int i = 0; i < 128; i++)
+			{
+				if (this.parent.GameData.Cities[i].PlayerID == playerID &&
+					this.parent.GameData.Cities[i].Status != CityStatusEnum.Invalid &&
+					this.parent.GameData.Cities[i].HasImprovement(ImprovementEnum.Palace))
+				{
+					capitalCityID = i;
+				}
+			}
+
+			// Instruction address 0x0000:0x13a4, size: 5
+			this.parent.DrawTools.DrawStringToScreen0($"Capital:\x008f {this.parent.Segment_2459.F0_2459_08c6_GetCityName(capitalCityID)}", 16, yPosition, 9);
+
+			yPosition += 8;
+
+			// Instruction address 0x0000:0x13ea, size: 5
+			this.parent.DrawTools.DrawStringToScreen0(
+				$"Government:\x008f {this.parent.Array_1966_GovernmentNames[(int)this.parent.GameData.Players[playerID].GovernmentType]}", 16, yPosition, 9);
+
+			yPosition += 8;
+
+			// Instruction address 0x0000:0x1446, size: 5
+			this.parent.DrawTools.DrawStringToScreen0($"Treasury:\x008f {this.parent.GameData.Players[playerID].Coins}$", 16, yPosition, 9);
+
+			yPosition += 8;
+
+			if (this.parent.GameData.DifficultyLevel <= 1 || (this.parent.GameData.DebugFlags & 0x2) != 0)
+			{
+				// Instruction address 0x0000:0x14a9, size: 5
+				this.parent.DrawTools.DrawStringToScreen0($"Military:\x008f {this.parent.GameData.Players[playerID].UnitCount} units.", 16, yPosition, 9);
+
+				yPosition += 12;
+			}
+
+			// Instruction address 0x0000:0x14c4, size: 5
+			this.parent.DrawTools.DrawStringToScreen0("Foreign Affairs:", 16, yPosition, 9);
+
+			yPosition += 8;
+
+			for (int i = 1; i < 8; i++)
+			{
+				if (this.parent.GameData.Players[playerID].Diplomacy[i].HasFlag(DiplomacyFlagsEnum.Contact))
+				{
+					StringBuilder relationship = new();
+
+					if (this.parent.GameData.Players[playerID].Diplomacy[i].HasFlag(DiplomacyFlagsEnum.Peace))
+					{
+						// Instruction address 0x0000:0x14f0, size: 5
+						relationship.Append("At\x008f PEACE");
+					}
+
+					if ((this.parent.GameData.Players[playerID].Diplomacy[i] & (DiplomacyFlagsEnum.Contact | DiplomacyFlagsEnum.Peace)) == DiplomacyFlagsEnum.Contact)
+					{
+						// Instruction address 0x0000:0x1516, size: 5
+						relationship.Append("At\x008c WAR");
+					}
+
+					// Instruction address 0x0000:0x1539, size: 5
+					relationship.Append($"\x0087 with the {this.parent.GameData.Players[i].Nation}.");
+
+					// Instruction address 0x0000:0x1570, size: 5
+					this.parent.DrawTools.DrawStringToScreen0(relationship.ToString(), 24, yPosition, 7);
+
+					yPosition += 8;
+				}
+			}
+
+			yPosition += 4;
+
+			// Instruction address 0x0000:0x159b, size: 5
+			this.parent.DrawTools.DrawStringToScreen0("Technologies:", 16, yPosition, 9);
+
+			yPosition += 8;
+
+			for (int i = 71; i >= 0; i--)
+			{
+				if (this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, (TechnologyAdvanceEnum)i))
+				{
+					// Instruction address 0x0000:0x15d3, size: 5
+					this.parent.DrawTools.DrawStringToScreen0(this.parent.GameData.TechnologyAdvances[i].Name, 24, yPosition, 7);
+
+					yPosition += 8;
+
+					if (yPosition >= 192) break;
+				}
+			}
+
+			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+		}
+
+		/// <summary>
+		/// Shows Attitude report
+		/// </summary>
+		/// <param name="playerID"></param>
+		public void F14_0000_15f4_AttitudeReport(short playerID)
+		{
+			//this.oCPU.Log.EnterBlock($"F14_0000_15f4_AttitudeReport({playerID})");
+
+			// function body
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+
+			F14_0000_001c_DrawReportScreen("ATTITUDE SURVEY", 9);
+
+			int populationCount = 0;
+			int happyCitizenCount = 0;
+			int unhappyCitizenCount = 0;
+			int yPosition = 32;
+			int playerCount = 0;
+
+			for (int i = 0; i < 128; i++)
+			{
+				if (this.parent.GameData.Cities[i].Status != CityStatusEnum.Invalid && this.parent.GameData.Cities[i].PlayerID == playerID)
+				{
+					if (yPosition > 190)
+					{
+						// Instruction address 0x0000:0x1646, size: 5
+						this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+
+						F14_0000_001c_DrawReportScreen("ATTITUDE SURVEY", 9);
+
+						yPosition = 32;
+					}
+
+					// Instruction address 0x0000:0x1666, size: 5
+					this.parent.CityWorker.F0_1d12_0045_ProcessCityState(i, -1);
+
+					// Instruction address 0x0000:0x169d, size: 5
+					this.parent.DrawTools.DrawStringToScreen0($"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(i)}:", 16, yPosition, 15);
+
+					int xPosition = 80 + (playerCount & 0x7);
+
+					// Instruction address 0x0000:0x16c6, size: 5
+					this.parent.CityWorker.F0_1d12_6ed4_DrawResources(i, xPosition, yPosition - 3, this.parent.Var_e8b8, 124);
+
+					xPosition = 212;
+
+					// Instruction address 0x0000:0x16ec, size: 5
+					this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 212, yPosition - 1, 90, 10, 11);
+
+					for (int j = 0; j < 24; j++)
+					{
+						if (((this.parent.GameData.Cities[i].ImprovementFlags & (0x1 << j)) & 0x2618) != 0)
+						{
+							// Instruction address 0x0000:0x1721, size: 5
+							this.parent.CityWorker.F0_1d12_7045_DrawWonderOrImprovement(j + 1, xPosition, yPosition - 1);
+
+							xPosition += 18;
+						}
+					}
+
+					populationCount += this.parent.GameData.Cities[i].ActualSize;
+					happyCitizenCount += this.parent.Var_70e2_CityHappyCitizenCount;
+					unhappyCitizenCount += this.parent.Var_70e4_CityUnhappyCitizenCount;
+
+					playerCount += 4;
+					yPosition += 10;
+				}
+			}
+
+			if (populationCount == 0)
+			{
+				populationCount++;
+			}
+
+			// Instruction address 0x0000:0x180c, size: 5
+			this.parent.DrawTools.DrawStringToScreen0(
+				$"Population: {this.parent.GameEngine.PopulationValueToString(this.parent.GameEngine.GetPlayerPopulationCount(playerID))}, " +
+				$"Happy: {(100 * happyCitizenCount) / populationCount}%, " +
+				$"Content: {(100 * (populationCount - happyCitizenCount - unhappyCitizenCount)) / populationCount}%, " +
+				$"Unhappy: {(100 * unhappyCitizenCount) / populationCount}%",
+				16, yPosition + 8, 15);
+
+			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+		}
+
+		/// <summary>
+		/// Shows City status report
+		/// </summary>
+		/// <param name="playerID"></param>
+		public void F14_0000_186f_CityStatusReport(short playerID)
+		{
+			//this.oCPU.Log.EnterBlock($"F14_0000_186f_CityStatus({playerID})");
+
+			// function body
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+
+			F14_0000_001c_DrawReportScreen("CITY STATUS", 8);
+
+			int yPosition = 32;
+
+			for (int i = 0; i < 128; i++)
+			{
+				if (this.parent.GameData.Cities[i].Status != CityStatusEnum.Invalid && this.parent.GameData.Cities[i].PlayerID == playerID)
+				{
+					if (yPosition >= 192)
+					{
+						// Instruction address 0x0000:0x1992, size: 5
+						this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+
+						F14_0000_001c_DrawReportScreen("CITY STATUS", 8);
+
+						yPosition = 32;
+					}
+
+					// Instruction address 0x0000:0x19b2, size: 5
+					this.parent.CityWorker.F0_1d12_0045_ProcessCityState(i, -1);
+
+					// Instruction address 0x0000:0x19d9, size: 5
+					this.parent.DrawTools.DrawStringToScreen0(
+						$"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(i)} ({this.parent.GameData.Cities[i].ActualSize})", 8, yPosition, 15);
+
+					// Instruction address 0x0000:0x1ac3, size: 5
+					// '{' is a sign for grain, '|' is a sign for shields, '}' is a sign for hunting? resources
+					this.parent.DrawTools.DrawStringToScreen0(
+						$"{this.parent.Var_70da_Arr[0]}{{ {this.parent.Var_70da_Arr[1]}| {this.parent.Var_70da_Arr[2]}}}", 90, yPosition, 15);
+
+					if (this.parent.GameData.Cities[i].CurrentProductionID < 0)
+					{
+						this.parent.DrawTools.DrawStringToScreen0(
+							$"{this.parent.LanguageTools.F0_2f4d_04f7_TrimStringToWidth(this.parent.GameData.GetImprovementType(-this.parent.GameData.Cities[i].CurrentProductionID).Name, 96)}" +
+							$"\x0087 ({this.parent.GameData.Cities[i].ShieldsCount}/{(10 * this.parent.GameData.GetImprovementType(-this.parent.GameData.Cities[i].CurrentProductionID).Cost)})",
+							172, yPosition, 15);
+						yPosition += 8;
+					}
+					else if (this.parent.GameData.Cities[i].CurrentProductionID < 64)
+					{
+						this.parent.DrawTools.DrawStringToScreen0(
+							$"{this.parent.GameData.Units[this.parent.GameData.Cities[i].CurrentProductionID].Name}\x0087 " +
+							$"({this.parent.GameData.Cities[i].ShieldsCount}/" +
+							$"{(10 * this.parent.GameData.Units[this.parent.GameData.Cities[i].CurrentProductionID].Cost)})", 172, yPosition, 15);
+
+						yPosition += 8;
+					}
+					else
+					{
+						// Print what, there is nothing in the buffer!
+						// this.parent.DrawTools.DrawStringToScreen0(0xba06, 172, local_6, 15);
+						yPosition += 8;
+					}
+				}
+			}
+
 			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
