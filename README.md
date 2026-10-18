@@ -11,7 +11,7 @@ of privacy. This offense may result in enforcement up to and including a permane
 <p>Arguing in bad faith, repeatedly asserting claims without supporting evidence, being disrespectful of differing opinions,
 viewpoints, and experiences of the other participants will also be
 treated as inappropriate behavior that may result in enforcement up to and including a permanent ban,
-in accordance with the Code of Conduct.</p>
+in accordance with the aforementioned Code of Conduct.</p>
 <p>The project leaders reserve the right, as stated in the aforementioned Code of Conduct, to remove, edit,
 or reject comments, commits, code, wiki edits, Issues, and other contributions that are not aligned with it,
 and will communicate reasons for moderation decisions when appropriate.</p>
@@ -37,8 +37,7 @@ Microprose, Firaxis Games or Take-Two Interactive Software.</li>
 
 <p>This project was never intended to be an exact replica of the original Civilization game. The goal is to preserve the spirit of the original &mdash; its pace, its systems, its overall feel &mdash; while addressing issues that have accumulated over the years and making deliberate design decisions where we believe the original fell short.</p>
 <p>As a result, we've introduced bug fixes and gameplay adjustments that won't be to everyone's taste. Some of these changes address long-standing problems. Others are intentional departures from the original design, made with full awareness that they diverge from how the game once behaved.</p>
-<p>Purists who expect the game to behave exactly as it did back in the day may find these deviations unwelcome. That is a fair position to hold &mdash; it simply isn't the position this project is built for.</p>
-<p><b>If you're after a totally faithful replica of the game, you're in the wrong place.</b></p>
+<p><b>If you’re seeking a completely faithful replica of the game, this project may not be the right fit for you.</b></p>
 <p>If, on the other hand, you're open to a version that keeps the spirit of the original while smoothing out some of its rougher edges, you're very much in the right place.</p>
 
 ## Project reviews
@@ -73,7 +72,10 @@ The other resources (like graphics, music and text) will also be completely repl
 
 ## How to Contribute to this project
 
-<p>Anyone can contribute to this repository in accordance with these <a href="https://codeberg.org/rhorvat/OpenCivOne/src/branch/master/CONTRIBUTING/CONTRIBUTING.md">Contributing guidelines</a>.</p>
+<p>Anyone can contribute to this repository in accordance with these
+<a href="https://codeberg.org/rhorvat/OpenCivOne/src/branch/master/CONTRIBUTING/CONTRIBUTING.md">Contributing guidelines</a>,
+<a href="https://codeberg.org/rhorvat/OpenCivOne/src/branch/master/CONTRIBUTING/AI_policy.md">AI policy</a>,
+and <a href="https://codeberg.org/rhorvat/OpenCivOne/src/branch/master/CONTRIBUTING/code_of_conduct.md">Code of Conduct</a>.</p>
 <p><b>The more detailed current project <a href="https://codeberg.org/rhorvat/OpenCivOne/src/branch/master/CONTRIBUTING/roadmap.md">roadmap is here</a>.</b></p>
 <p><b>Important! Before you write any bugfix, patch and submit any Pull Request, please, create an Issue first.
 Otherwise, you may be fixing the issue that has already been fixed
@@ -95,7 +97,7 @@ Currently, you can contribute to this repository in one of the following ways:
 
 <ul>
 <li>Reaching the initial playability of the game (passed),</li>
-<li>Rewrite of the game code, functionalities and features (in progress... only 7.6% of the code left to rewrite),</li>
+<li>Rewrite of the game code, functionalities and features (in progress... only 6.2% of the code left to rewrite),</li>
 <li>Test game functionalities for game fidelity and bugs,</li>
 <li>Archive the game code.</li>
 </ul>

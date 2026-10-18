@@ -1304,7 +1304,7 @@ namespace OpenCivOne
 			//this.oCPU.Log.EnterBlock($"F0_2dc4_02cd({playerID})");
 
 			// function body
-			int population = 0;
+			int populationCount = 0;
 
 			for (int i = 0; i < 128; i++)
 			{
@@ -1312,12 +1312,12 @@ namespace OpenCivOne
 				{
 					for (int j = 1; j <= this.parent.GameData.Cities[i].ActualSize; j++)
 					{
-						population += j;
+						populationCount += j;
 					}
 				}
 			}
 
-			return population;
+			return populationCount;
 		}
 
 		/// <summary>
@@ -2786,7 +2786,7 @@ namespace OpenCivOne
 							// Instruction address 0x1ade:0x20cc, size: 5
 							this.parent.MenuBoxDialog.ShowDialog($"{this.parent.GameData.Players[playerID1].Nation} agree to\nan exchange of ambassadors.\n", 80, 100);
 
-							this.parent.Overlay_14.F14_0000_0d43_IntelligenceReport();
+							this.parent.Reports.F14_0000_0d43_IntelligenceReport();
 						}
 					}
 

@@ -45,7 +45,6 @@ namespace OpenCivOne
 		private HallOfFame hallOfFame;
 		private StartGameMenu startGameMenu;
 		private TextBoxDialogues textBoxDialogues;
-		private Overlay_14 oOverlay_14;
 		private Encyclopedia encyclopedia;
 		private News news;
 		private CityView cityView;
@@ -168,7 +167,6 @@ namespace OpenCivOne
 			this.hallOfFame = new HallOfFame(this);
 			this.startGameMenu = new StartGameMenu(this);
 			this.textBoxDialogues = new TextBoxDialogues(this);
-			this.oOverlay_14 = new Overlay_14(this);
 			this.encyclopedia = new Encyclopedia(this);
 			this.news = new News(this);
 			this.cityView = new CityView(this);
@@ -637,11 +635,6 @@ namespace OpenCivOne
 		public TextBoxDialogues TextBoxDialogues
 		{
 			get { return this.textBoxDialogues; }
-		}
-
-		public Overlay_14 Overlay_14
-		{
-			get { return this.oOverlay_14; }
 		}
 
 		public Encyclopedia Encyclopedia

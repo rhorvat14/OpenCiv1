@@ -1146,6 +1146,7 @@ namespace OpenCivOne
 			this.oCPU.BP.UInt16 = this.oCPU.SP.UInt16;
 			this.oCPU.SP.UInt16 = this.oCPU.SUB_UInt16(this.oCPU.SP.UInt16, 0x1a);
 			this.oCPU.PUSH_UInt16(this.oCPU.SI.UInt16);
+
 			this.oCPU.WriteUInt16(this.oCPU.SS.UInt16, (ushort)(this.oCPU.BP.UInt16 - 0x2), 0x0);
 			
 			if (!flag) goto L0cc3;
@@ -1155,7 +1156,9 @@ namespace OpenCivOne
 		L0cc3:
 			if (!flag) goto L0cd9;
 
-			this.oParent.Overlay_14.F14_0000_0000(0x506b, 3);
+			this.oParent.Graphics.F0_VGA_07d8_DrawImage(this.oParent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.oParent.Var_19d4_Screen1_Rectangle, 0, 0);
+
+			this.oParent.Reports.F14_0000_001c_DrawReportScreen("CIVILIZATION SCORE", 3);
 
 		L0cd9:
 			this.oParent.GameData.Players[0].Score = 0;
@@ -1651,7 +1654,7 @@ namespace OpenCivOne
 		/// ?
 		/// </summary>
 		/// <param name="param1"></param>
-		public void F20_0000_13f8(ushort param1)
+		private void F20_0000_13f8(ushort param1)
 		{
 			this.oCPU.Log.EnterBlock($"F20_0000_13f8({param1})");
 

@@ -1994,7 +1994,7 @@ namespace OpenCivOne
 
 			if (this.oParent.Var_3934 != -2) goto L17c7;
 			
-			this.oParent.Overlay_14.F14_0000_1164(playerID);
+			this.oParent.Reports.F14_0000_1164_IntelligenceReport(playerID);
 			
 			goto L170d;
 
