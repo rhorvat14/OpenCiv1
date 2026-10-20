@@ -37,7 +37,7 @@ Microprose, Firaxis Games or Take-Two Interactive Software.</li>
 
 <p>This project was never intended to be an exact replica of the original Civilization game. The goal is to preserve the spirit of the original &mdash; its pace, its systems, its overall feel &mdash; while addressing issues that have accumulated over the years and making deliberate design decisions where we believe the original fell short.</p>
 <p>As a result, we've introduced bug fixes and gameplay adjustments that won't be to everyone's taste. Some of these changes address long-standing problems. Others are intentional departures from the original design, made with full awareness that they diverge from how the game once behaved.</p>
-<p><b>If you’re seeking a completely faithful replica of the game, this project may not be the right fit for you.</b></p>
+<p><b>If you are seeking a completely faithful replica of the game, this project may not be the right fit for you.</b></p>
 <p>If, on the other hand, you're open to a version that keeps the spirit of the original while smoothing out some of its rougher edges, you're very much in the right place.</p>
 
 ## Project reviews
@@ -72,14 +72,15 @@ The other resources (like graphics, music and text) will also be completely repl
 
 ## How to Contribute to this project
 
+<p><b>Important!</b> Before you write any bugfix, patch and submit any Pull Request, please, create an Issue first so
+you can communicate with project leaders and explain what would you like to do, so they can review you request, guide you, and suggest
+how you can contribute to this project in the best way.
+Otherwise, we reserve the right to reject any contribution in accordance with the aforementioned Code of Conduct.</p>
 <p>Anyone can contribute to this repository in accordance with these
 <a href="https://codeberg.org/rhorvat/OpenCivOne/src/branch/master/CONTRIBUTING/CONTRIBUTING.md">Contributing guidelines</a>,
 <a href="https://codeberg.org/rhorvat/OpenCivOne/src/branch/master/CONTRIBUTING/AI_policy.md">AI policy</a>,
 and <a href="https://codeberg.org/rhorvat/OpenCivOne/src/branch/master/CONTRIBUTING/code_of_conduct.md">Code of Conduct</a>.</p>
 <p><b>The more detailed current project <a href="https://codeberg.org/rhorvat/OpenCivOne/src/branch/master/CONTRIBUTING/roadmap.md">roadmap is here</a>.</b></p>
-<p><b>Important! Before you write any bugfix, patch and submit any Pull Request, please, create an Issue first.
-Otherwise, you may be fixing the issue that has already been fixed
-or you are fixing the issue with the component that is currently being replaced.</b></p>
 Currently, you can contribute to this repository in one of the following ways:
 <ul>
 <li>By testing the game functionality and submitting Issues,</li>

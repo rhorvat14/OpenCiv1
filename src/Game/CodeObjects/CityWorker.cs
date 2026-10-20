@@ -904,30 +904,30 @@ namespace OpenCivOne
 					{
 						if ((this.parent.GameData.GetImprovementType(-city.CurrentProductionID).Cost * difficultyProductionRatio) <= city.ShieldsCount)
 						{
-							newShields = -city.CurrentProductionID;
+							int newProductionID = -city.CurrentProductionID;
 
-							if (newShields > 24)
+							if (newProductionID > 24)
 							{
-								if (this.parent.GameData.WonderCityID[newShields - 24] == -1)
+								if (this.parent.GameData.WonderCityID[newProductionID - 24] == -1)
 								{
-									this.parent.GameData.WonderCityID[newShields - 24] = (short)cityID;
+									this.parent.GameData.WonderCityID[newProductionID - 24] = (short)cityID;
 
 									// Instruction address 0x1d12:0x1bd7, size: 5
-									this.parent.UnitManagement.F0_1866_250e_AddReplayData(10, (byte)((sbyte)this.Var_6548_PlayerID), (byte)((sbyte)(newShields - 24)));
+									this.parent.UnitManagement.F0_1866_250e_AddReplayData(10, (byte)((sbyte)this.Var_6548_PlayerID), (byte)((sbyte)(newProductionID - 24)));
 								}
 								else
 								{
-									newShields = -1;
+									newProductionID = -1;
 								}
 							}
-							else if (city.HasImprovement(City.BitToImprovementEnum(newShields - 1)))
+							else if (city.HasImprovement(City.BitToImprovementEnum(newProductionID - 1)))
 							{
-								newShields = -1;
+								newProductionID = -1;
 							}
 
-							if (newShields != -1)
+							if (newProductionID != -1)
 							{
-								if (newShields == 41)
+								if (newProductionID == 41)
 								{
 									this.parent.CommonTools.PlayTune(36, 0);
 
@@ -937,14 +937,14 @@ namespace OpenCivOne
 									this.parent.CommonTools.PlayTune(1, 0);
 								}
 
-								if (newShields < 22)
+								if (newProductionID < 22)
 								{
-									city.AddImprovement(City.BitToImprovementEnum(newShields - 1));
+									city.AddImprovement(City.BitToImprovementEnum(newProductionID - 1));
 								}
 
 								city.ShieldsCount -= (short)(this.parent.GameData.GetImprovementType(-city.CurrentProductionID).Cost * difficultyProductionRatio);
 
-								if ((this.parent.GameData.PlayerFlags & (1 << this.Var_6548_PlayerID)) != 0 || newShields > 24)
+								if ((this.parent.GameData.PlayerFlags & (1 << this.Var_6548_PlayerID)) != 0 || newProductionID > 24)
 								{
 									if ((this.parent.GameData.PlayerFlags & (1 << this.Var_6548_PlayerID)) == 0)
 									{
@@ -958,22 +958,22 @@ namespace OpenCivOne
 									// Instruction address 0x1d12:0x1dbe, size: 5
 									if (this.Var_6548_PlayerID == this.parent.GameData.HumanPlayerID && 
 										this.parent.GameData.GameSettingFlags.Animations && !this.parent.GlobalPreferences.Debug.FastMode &&
-										(newShields <= 21 || newShields > 24) && (city.Status & CityStatusEnum.AutoProduction) == CityStatusEnum.None && newShields != 1)
+										(newProductionID <= 21 || newProductionID > 24) && (city.Status & CityStatusEnum.AutoProduction) == CityStatusEnum.None && newProductionID != 1)
 									{
-										this.parent.CityView.F19_0000_0000_ShowCityLayout(cityID, newShields,
-											$"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)} builds\n{this.parent.GameData.GetImprovementType(newShields).Name}.\n");
+										this.parent.CityView.F19_0000_0000_ShowCityLayout(cityID, newProductionID,
+											$"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)} builds\n{this.parent.GameData.GetImprovementType(newProductionID).Name}.\n");
 									}
 									else
 									{
 										this.parent.News.F21_0000_0000_ShowNews(cityID,
-											$"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)} builds\n{this.parent.GameData.GetImprovementType(newShields).Name}.\n");
+											$"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)} builds\n{this.parent.GameData.GetImprovementType(newProductionID).Name}.\n");
 									}
 
 									city.ShieldsCount = 0;
 								}
 								else
 								{
-									if (newShields == 1)
+									if (newProductionID == 1)
 									{
 										city.CurrentProductionID = -2;
 									}
@@ -987,23 +987,23 @@ namespace OpenCivOne
 									}
 								}
 
-								if (newShields >= 22 && newShields <= 24 && ((1 << this.Var_6548_PlayerID) & (ushort)this.parent.GameData.SpaceshipFlags) == 0)
+								if (newProductionID >= 22 && newProductionID <= 24 && ((1 << this.Var_6548_PlayerID) & (ushort)this.parent.GameData.SpaceshipFlags) == 0)
 								{
 									if (this.Var_6548_PlayerID == this.parent.GameData.HumanPlayerID)
 									{
-										this.parent.Overlay_18.F18_0000_0f83(this.Var_6548_PlayerID, (ushort)((short)(newShields - 22)));
+										this.parent.Overlay_18.F18_0000_0f83(this.Var_6548_PlayerID, (ushort)((short)(newProductionID - 22)));
 									}
 									else
 									{
-										int local_c8 = (short)this.parent.Overlay_18.F18_0000_0d4f(this.Var_6548_PlayerID, (short)(newShields - 22));
+										int local_c8 = (short)this.parent.Overlay_18.F18_0000_0d4f(this.Var_6548_PlayerID, (short)(newProductionID - 22));
 
-										if (local_c8 != 0 && newShields < 24)
+										if (local_c8 != 0 && newProductionID < 24)
 										{
-											city.ShieldsCount += (short)(this.parent.GameData.GetImprovementType(newShields).Cost * difficultyProductionRatio);
+											city.ShieldsCount += (short)(this.parent.GameData.GetImprovementType(newProductionID).Cost * difficultyProductionRatio);
 
 											if (city.CurrentProductionID <= -22 && city.CurrentProductionID >= -24)
 											{
-												city.CurrentProductionID = (sbyte)((-newShields) - 1);
+												city.CurrentProductionID = (sbyte)((-newProductionID) - 1);
 											}
 
 											local_c8--;
@@ -1045,7 +1045,7 @@ namespace OpenCivOne
 									}
 								}
 
-								if (newShields == 1)
+								if (newProductionID == 1)
 								{
 									for (int i = 0; i < 128; i++)
 									{
@@ -1082,7 +1082,7 @@ namespace OpenCivOne
 									}
 								}
 
-								if (newShields == 38)
+								if (newProductionID == 38)
 								{
 									// Instruction address 0x1d12:0x2143, size: 5
 									this.parent.GameEngine.F0_1ade_1584_SelectNextResearchField(this.Var_6548_PlayerID, 0);
@@ -1091,7 +1091,7 @@ namespace OpenCivOne
 									this.parent.GameEngine.F0_1ade_1584_SelectNextResearchField(this.Var_6548_PlayerID, 0);
 								}
 
-								if (newShields == 43 && this.Var_6548_PlayerID == this.parent.GameData.HumanPlayerID)
+								if (newProductionID == 43 && this.Var_6548_PlayerID == this.parent.GameData.HumanPlayerID)
 								{
 									for (int i = 0; i < 128; i++)
 									{
