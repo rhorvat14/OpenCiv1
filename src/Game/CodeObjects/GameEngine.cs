@@ -1571,7 +1571,6 @@ namespace OpenCivOne
 			int[] currentUnitBuildCount = new int[28];
 			int buildListSize = 0;
 			UnitStrategyTypeEnum continentStrategy;
-			int buildSelectionIndex = 0;
 
 			// Instruction address 0x1ade:0x043f, size: 5
 			this.parent.CityWorker.F0_1d12_0045_ProcessCityState(cityID, -1);
@@ -1595,7 +1594,7 @@ namespace OpenCivOne
 							if (F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.Units[i].RequiredTechnology) &&
 								!F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.Units[i].CancelTechnology))
 							{
-								if (this.parent.GameData.Units[i].MovementType == UnitMovementTypeEnum.Water && 
+								if (this.parent.GameData.Units[i].MovementType != UnitMovementTypeEnum.Water ||
 									(this.parent.GameData.Cities[cityID].Status & CityStatusEnum.WaterAccess) != CityStatusEnum.None)
 								{
 									// Instruction address 0x1ade:0x04f8, size: 5
@@ -1744,35 +1743,27 @@ namespace OpenCivOne
 					buildListCount++;
 				}
 
-				int local_2;
-				int local_13c;
+				int governmentMultiplier;
+				bool buildUnitPreference = false;
 
 				// Instruction address 0x1ade:0x0963, size: 5
-				int local_13e = this.parent.MapManagement.F0_2aea_1942_GetGroupID(this.parent.GameData.Cities[cityID].Position.X, this.parent.GameData.Cities[cityID].Position.Y);
-				continentStrategy = this.parent.GameData.Players[playerID].Continents[local_13e].Strategy;
+				int groupID = this.parent.MapManagement.F0_2aea_1942_GetGroupID(this.parent.GameData.Cities[cityID].Position.X, this.parent.GameData.Cities[cityID].Position.Y);
+				continentStrategy = this.parent.GameData.Players[playerID].Continents[groupID].Strategy;
 
-				if (continentStrategy == UnitStrategyTypeEnum.LandAttack || continentStrategy == UnitStrategyTypeEnum.Defense)
+				if (continentStrategy == UnitStrategyTypeEnum.LandAttack || continentStrategy == UnitStrategyTypeEnum.Defense ||
+					(this.parent.Var_8078 != 0 && continentStrategy == UnitStrategyTypeEnum.SeaTransport))
 				{
-					local_13c = 1;
-				}
-				else
-				{
-					local_13c = 0;
-				}
-
-				if (this.parent.Var_8078 != 0 && continentStrategy == UnitStrategyTypeEnum.SeaTransport)
-				{
-					local_13c = 1;
+					buildUnitPreference = true;
 				}
 
 				if (this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Anarchy && 
 					this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Despotism)
 				{
-					local_2 = this.parent.Var_70da_Arr[0] - this.parent.Var_e3c6 * 2 - this.parent.GameData.Cities[cityID].ActualSize * 2;
+					governmentMultiplier = this.parent.Var_70da_Arr[0] - this.parent.Var_e3c6 * 2 - this.parent.GameData.Cities[cityID].ActualSize * 2;
 				}
 				else
 				{
-					local_2 = this.parent.Var_70da_Arr[0] - this.parent.Var_e3c6 - this.parent.GameData.Cities[cityID].ActualSize * 2;
+					governmentMultiplier = this.parent.Var_70da_Arr[0] - this.parent.Var_e3c6 - this.parent.GameData.Cities[cityID].ActualSize * 2;
 				}
 
 				for (int i = 0; i < 28; i++)
@@ -1787,7 +1778,7 @@ namespace OpenCivOne
 				for (int i = 0; i < 128; i++)
 				{
 					if (this.parent.GameData.Cities[i].Status != CityStatusEnum.Invalid && this.parent.GameData.Cities[i].PlayerID == playerID &&
-						this.parent.MapManagement.F0_2aea_1942_GetGroupID(this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y) == local_13e)
+						this.parent.MapManagement.F0_2aea_1942_GetGroupID(this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y) == groupID)
 					{
 						if (this.parent.GameData.Cities[i].CurrentProductionID >= 0 && i != cityID)
 						{
@@ -1813,7 +1804,7 @@ namespace OpenCivOne
 
 						// Instruction address 0x1ade:0x0ae5, size: 5
 						if (this.parent.MapManagement.F0_2aea_1942_GetGroupID(this.parent.GameData.Players[playerID].Units[i].Position.X,
-							this.parent.GameData.Players[playerID].Units[i].Position.Y) == local_13e)
+							this.parent.GameData.Players[playerID].Units[i].Position.Y) == groupID)
 						{
 							playerUnitBuildCount[(int)this.parent.GameData.Players[playerID].Units[i].UnitType]++;
 						}
@@ -1837,37 +1828,27 @@ namespace OpenCivOne
 					return 7;
 				}
 
-				int local_c;
-				int local_48;
-				int local_4c;
-				int local_11e;
-				int local_130;
-				int local_132;
-				int local_134;
-
-				int local_8 = 0;
+				int cityMilitaryUnitCoefficient = 0;
 
 				// Instruction address 0x1ade:0x0b63, size: 5
 				int activeUnitID = this.parent.MapManagement.F0_2aea_1458_GetCellActiveUnitID(this.parent.GameData.Cities[cityID].Position.X, this.parent.GameData.Cities[cityID].Position.Y);
 
 				if (activeUnitID == -1)
 				{
-					local_8 = 2;
+					cityMilitaryUnitCoefficient = 2;
 				}
-				else
+				else if (this.parent.GameData.Cities[cityID].ActualSize / 4 + (buildUnitPreference ? 1 : 0) > 
+					this.parent.UnitManagement.F0_1866_1380_GetStackUnitCount(playerID, activeUnitID, UnitStrategyTypeEnum.Defense))
 				{
-					// Instruction address 0x1ade:0x0b86, size: 5			
-					if (this.parent.GameData.Cities[cityID].ActualSize / 4 + local_13c > this.parent.UnitManagement.F0_1866_1380_GetStackUnitCount(playerID, activeUnitID, UnitStrategyTypeEnum.Defense))
-					{
-						local_8 = 1;
-					}
+					cityMilitaryUnitCoefficient = 1;
 				}
 
-				local_11e = 999;
-				local_130 = 999;
-				local_4c = 999;
-				local_c = -1;
-				local_48 = -1;
+				int selectedBuildIndex = 0;
+				int selectedBuildScore = 999;
+				int selectedBuildUnitScore = 999;
+				int selectedBuildUnitIndex = -1;
+				int selectedBuildingScore = 999;
+				int selectedBuildingIndex = -1;
 
 				for (int i = 1; i < buildListCount; i++)
 				{
@@ -1878,7 +1859,7 @@ namespace OpenCivOne
 						if (buidID >= 0 && buidID < 26)
 						{
 							if (buidID != 0 || ((this.parent.GameData.Players[playerID].GovernmentType == GovernmentTypeEnum.Anarchy ||
-								this.parent.GameData.Players[playerID].GovernmentType == GovernmentTypeEnum.Despotism) ? 1 : 2) < local_2 ||
+								this.parent.GameData.Players[playerID].GovernmentType == GovernmentTypeEnum.Despotism) ? 1 : 2) < governmentMultiplier ||
 								(this.parent.GameData.Players[playerID].ActiveUnits[(int)UnitTypeEnum.Settler] == 0 && currentUnitBuildCount[0] <= 1))
 							{
 								if (buidID != 1 || this.parent.GameData.Players[playerID].GovernmentType == GovernmentTypeEnum.Anarchy ||
@@ -1892,34 +1873,36 @@ namespace OpenCivOne
 											!this.parent.GameData.Players[playerID].Diplomacy[this.parent.GameData.HumanPlayerID].HasFlag(DiplomacyFlagsEnum.Peace)))
 										{
 											if (this.parent.GameData.Units[buidID].MovementType == UnitMovementTypeEnum.Land ||
-												this.parent.GameData.Players[playerID].Continents[local_13e].Attack >= 8)
+												this.parent.GameData.Players[playerID].Continents[groupID].Attack >= 8)
 											{
+												int buildScore;
+
 												if (this.parent.GameData.Units[buidID].MovementType != UnitMovementTypeEnum.Land)
 												{
-													local_134 = (this.parent.GameData.Players[playerID].Continents[local_13e].Attack *
+													buildScore = (this.parent.GameData.Players[playerID].Continents[groupID].Attack *
 														(this.parent.GameData.Players[playerID].UnitsInProduction[buidID] * 2 + this.parent.GameData.Players[playerID].ActiveUnits[buidID])) /
 														(this.parent.GameData.Players[playerID].UnitCount + 1);
 												}
 												else
 												{
-													local_134 = currentUnitBuildCount[buidID] * 2 + playerUnitBuildCount[buidID];
+													buildScore = currentUnitBuildCount[buidID] * 2 + playerUnitBuildCount[buidID];
 												}
 
-												if (local_8 == 0 || this.parent.GameData.Units[buidID].UnitRoleType == UnitStrategyTypeEnum.Defense)
+												if (cityMilitaryUnitCoefficient == 0 || this.parent.GameData.Units[buidID].UnitRoleType == UnitStrategyTypeEnum.Defense)
 												{
-													if (local_8 != 0)
+													if (cityMilitaryUnitCoefficient != 0)
 													{
-														local_134 = 2 / local_8;
+														buildScore = 2 / cityMilitaryUnitCoefficient;
 													}
 
 													if (this.parent.GameData.Units[buidID].UnitRoleType != UnitStrategyTypeEnum.Defense &&
 														this.parent.GameData.Units[buidID].UnitRoleType != UnitStrategyTypeEnum.Settle)
 													{
-														local_134 *= 2;
+														buildScore *= 2;
 
 														if (continentStrategy != this.parent.GameData.Units[buidID].UnitRoleType)
 														{
-															local_134 *= 2;
+															buildScore *= 2;
 														}
 													}
 
@@ -1927,77 +1910,77 @@ namespace OpenCivOne
 													{
 														if (continentStrategy == UnitStrategyTypeEnum.SeaTransport)
 														{
-															local_134 = (3 * local_134) / 2;
+															buildScore = (3 * buildScore) / 2;
 														}
 
 														if (buidID == 0)
 														{
 															if ((this.parent.GameData.Cities[cityID].ImprovementFlags0 & 0x4) != 0)
 															{
-																local_134 = (4 - this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].Ideology) *
-																	(this.parent.GameData.Units[buidID].Cost + 2) * local_134;
-																local_134 /= (this.parent.GameData.Units[buidID].AttackStrength + this.parent.GameData.Units[buidID].DefenseStrength) *
+																buildScore = (4 - this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].Ideology) *
+																	(this.parent.GameData.Units[buidID].Cost + 2) * buildScore;
+																buildScore /= (this.parent.GameData.Units[buidID].AttackStrength + this.parent.GameData.Units[buidID].DefenseStrength) *
 																	(this.parent.GameData.Units[buidID].MoveCount + 1);
 															}
 															else
 															{
-																local_134 = (6 - this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].Ideology) *
-																	(this.parent.GameData.Units[buidID].Cost + 2) * local_134;
-																local_134 /= (this.parent.GameData.Units[buidID].AttackStrength + this.parent.GameData.Units[buidID].DefenseStrength) *
+																buildScore = (6 - this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].Ideology) *
+																	(this.parent.GameData.Units[buidID].Cost + 2) * buildScore;
+																buildScore /= (this.parent.GameData.Units[buidID].AttackStrength + this.parent.GameData.Units[buidID].DefenseStrength) *
 																	(this.parent.GameData.Units[buidID].MoveCount + 1);
 															}
 														}
 														else
 														{
-															local_134 = 16 / ((this.parent.GameData.Units[buidID].AttackStrength + this.parent.GameData.Units[buidID].DefenseStrength) *
+															buildScore = 16 / ((this.parent.GameData.Units[buidID].AttackStrength + this.parent.GameData.Units[buidID].DefenseStrength) *
 																(this.parent.GameData.Units[buidID].MoveCount + 1));
 														}
 
 														if (this.parent.GameData.Units[buidID].UnitRoleType == UnitStrategyTypeEnum.SeaAttack)
 														{
-															if (local_13c != 0)
+															if (buildUnitPreference)
 															{
-																local_134 *= 4;
+																buildScore *= 4;
 															}
 															else
 															{
-																local_134 *= 2;
+																buildScore *= 2;
 															}
 														}
 
 														if (this.parent.GameData.Units[buidID].MovementType == UnitMovementTypeEnum.Air)
 														{
-															local_134 *= 2;
+															buildScore *= 2;
 														}
 
 														if (this.parent.GameData.Players[playerID].UnitCount > 120)
 														{
-															local_134 *= 4;
+															buildScore *= 4;
 														}
 
-														if ((local_13c == 0 && this.parent.Var_70da_Arr[1] <= this.parent.Var_deb8) || !this.parent.AIEngine.MakeContactWithPlayer)
+														if ((!buildUnitPreference && this.parent.Var_70da_Arr[1] <= this.parent.Var_deb8) || !this.parent.AIEngine.MakeContactWithPlayer)
 														{
-															local_134 *= 2;
+															buildScore *= 2;
 														}
 
-														if (local_134 < local_4c)
+														if (buildScore < selectedBuildScore)
 														{
-															buildSelectionIndex = i;
-															local_4c = local_134;
+															selectedBuildIndex = i;
+															selectedBuildScore = buildScore;
 														}
 
 														if (buidID < 0 || buidID >= 26)
 														{
-															if (local_134 < local_130)
+															if (buildScore < selectedBuildingScore)
 															{
-																local_130 = local_134;
-																local_48 = i;
+																selectedBuildingScore = buildScore;
+																selectedBuildingIndex = i;
 															}
 														}
-														else if (local_134 < local_11e)
+														else if (buildScore < selectedBuildUnitScore)
 														{
-															local_11e = local_134;
-															local_c = i;
+															selectedBuildUnitScore = buildScore;
+															selectedBuildUnitIndex = i;
 														}
 													}
 												}
@@ -2009,8 +1992,8 @@ namespace OpenCivOne
 						}
 						else
 						{
-							local_134 = 999;
-							local_132 = 0;
+							int buildScore = 999;
+							bool currentBuildUnitPreference = false;
 							buidID = 27 - buidID;
 
 							switch (buidID)
@@ -2018,27 +2001,27 @@ namespace OpenCivOne
 								case 0:
 									if (this.parent.GameData.Cities[cityID].TradeCityIDs[2] == -1)
 									{
-										local_134 = 10 - this.parent.Var_70da_Arr[2] / 2;
+										buildScore = 10 - this.parent.Var_70da_Arr[2] / 2;
 
 										if (this.parent.GameData.Cities[cityID].TradeCityIDs[0] != -1)
 										{
-											local_134 += 2;
+											buildScore += 2;
 										}
 
 										if (this.parent.GameData.Cities[cityID].TradeCityIDs[1] != -1)
 										{
-											local_134 += 2;
+											buildScore += 2;
 										}
 
-										if (local_134 < 3)
+										if (buildScore < 3)
 										{
-											local_134 = 3;
+											buildScore = 3;
 										}
 									}
 
 									if (playerID == this.parent.GameData.HumanPlayerID && (this.parent.GameData.Cities[cityID].Status & CityStatusEnum.AutoProduction) != CityStatusEnum.None)
 									{
-										local_134 = 999;
+										buildScore = 999;
 									}
 									break;
 
@@ -2054,105 +2037,105 @@ namespace OpenCivOne
 												this.parent.GameData.Players[playerID].DiscoveredTechnologyFlags[local_4a]) != this.parent.GameData.Players[playerID].DiscoveredTechnologyFlags[local_4a])
 										{
 											// Instruction address 0x1ade:0x0e66, size: 5
-											local_134 = this.parent.CommonTools.CheckValueRange(this.parent.GameData.Players[playerID].DiscoveredTechnologyCount -
+											buildScore = this.parent.CommonTools.CheckValueRange(this.parent.GameData.Players[playerID].DiscoveredTechnologyCount -
 												this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].DiscoveredTechnologyCount + 10, 5, 10);
 										}
 									}
 									break;
 
 								case 29:
-									local_134 = 5;
-									local_132 = 1;
+									buildScore = 5;
+									currentBuildUnitPreference = true;
 									break;
 
 								case 30:
 									if (this.parent.Var_70da_Arr[1] < 3)
 									{
-										local_134 = 8;
+										buildScore = 8;
 									}
 									else
 									{
-										local_134 = 4;
+										buildScore = 4;
 									}
 									break;
 
 								case 31:
 									if ((this.parent.GameData.Cities[cityID].Status & CityStatusEnum.CivilDisorder) != CityStatusEnum.None)
 									{
-										local_134 = -4;
+										buildScore = -4;
 									}
 									break;
 
 								case 32:
-									local_134 = 10 - this.parent.Var_70da_Arr[2] / 2;
+									buildScore = 10 - this.parent.Var_70da_Arr[2] / 2;
 
 									if ((this.parent.GameData.Cities[cityID].Status & CityStatusEnum.CivilDisorder) != CityStatusEnum.None)
 									{
-										local_134 = -3;
+										buildScore = -3;
 									}
 									break;
 
 								case 33:
 								case 37:
-									local_134 = 10 - this.parent.Var_70da_Arr[2] / 3;
+									buildScore = 10 - this.parent.Var_70da_Arr[2] / 3;
 									break;
 
 								case 34:
-									local_134 = 12 - this.parent.Var_d2e0 * 2;
+									buildScore = 12 - this.parent.Var_d2e0 * 2;
 									break;
 
 								case 35:
-									local_134 = 10 - this.parent.GameData.Cities[cityID].ActualSize / 2;
+									buildScore = 10 - this.parent.GameData.Cities[cityID].ActualSize / 2;
 
 									if ((this.parent.GameData.Cities[cityID].ImprovementFlags & 0x1) != 0)
 									{
-										local_134 -= 4;
-										local_132 = 1;
+										buildScore -= 4;
+										currentBuildUnitPreference = true;
 									}
 									else
 									{
-										local_132 = 1;
+										currentBuildUnitPreference = true;
 									}
 									break;
 
 								case 36:
-									if (10 - local_2 / 2 <= this.parent.GameData.Cities[cityID].ActualSize)
+									if (10 - governmentMultiplier / 2 <= this.parent.GameData.Cities[cityID].ActualSize)
 									{
-										local_134 = 14 - this.parent.GameData.Cities[cityID].ActualSize + local_2 / 2;
+										buildScore = 14 - this.parent.GameData.Cities[cityID].ActualSize + governmentMultiplier / 2;
 									}
 									break;
 
 								case 38:
 									if ((this.parent.GameData.Cities[cityID].Status & CityStatusEnum.CivilDisorder) != CityStatusEnum.None)
 									{
-										local_134 = -2;
+										buildScore = -2;
 									}
 									break;
 
 								case 39:
-									local_134 = 10 - this.parent.Var_70da_Arr[2] / 4;
+									buildScore = 10 - this.parent.Var_70da_Arr[2] / 4;
 									break;
 
 								case 41:
 									if ((this.parent.GameData.Cities[cityID].Status & CityStatusEnum.CivilDisorder) != CityStatusEnum.None)
 									{
-										local_134 = -1;
+										buildScore = -1;
 									}
 									break;
 
 								case 42:
 								case 47:
-									local_134 = 13 - this.parent.Var_70da_Arr[1] / 2;
+									buildScore = 13 - this.parent.Var_70da_Arr[1] / 2;
 									break;
 
 								case 43:
 								case 45:
 								case 48:
-									local_134 = 12 - this.parent.Var_70da_Arr[1] / 8;
+									buildScore = 12 - this.parent.Var_70da_Arr[1] / 8;
 									break;
 
 								case 46:
-									local_134 = 12 - this.parent.Var_70da_Arr[1] / 5;
+									buildScore = 12 - this.parent.Var_70da_Arr[1] / 5;
 									break;
 
 								case 49:
@@ -2160,11 +2143,11 @@ namespace OpenCivOne
 									{
 										if ((this.parent.GameData.SpaceshipFlags & (0x1 << (this.parent.GameData.HumanPlayerID + 8))) != 0)
 										{
-											local_134 = 2;
+											buildScore = 2;
 										}
 										else
 										{
-											local_134 = 4;
+											buildScore = 4;
 										}
 									}
 									break;
@@ -2173,47 +2156,47 @@ namespace OpenCivOne
 									break;
 							}
 
-							if (local_134 < 400)
+							if (buildScore < 400)
 							{
-								if (local_13c != local_132)
+								if (buildUnitPreference != currentBuildUnitPreference)
 								{
-									local_134 = local_134 * 20;
+									buildScore = buildScore * 20;
 								}
 								else
 								{
-									local_134 = local_134 * 10;
+									buildScore = buildScore * 10;
 								}
 
-								local_134 = (local_134 * 3) / (this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].Ideology + 3);
+								buildScore = (buildScore * 3) / (this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].Ideology + 3);
 							}
 							else
 							{
-								local_134 = 16383;
+								buildScore = 16383;
 							}
 
 							if ((this.parent.GameData.Cities[cityID].ImprovementFlags & 0x2) != 0)
 							{
-								local_134 += local_134 / 4;
+								buildScore += buildScore / 4;
 							}
 
-							if (local_134 < local_4c)
+							if (buildScore < selectedBuildScore)
 							{
-								buildSelectionIndex = i;
-								local_4c = local_134;
+								selectedBuildIndex = i;
+								selectedBuildScore = buildScore;
 							}
 
 							if (buidID < 0 || buidID >= 26)
 							{
-								if (local_134 < local_130)
+								if (buildScore < selectedBuildingScore)
 								{
-									local_130 = local_134;
-									local_48 = i;
+									selectedBuildingScore = buildScore;
+									selectedBuildingIndex = i;
 								}
 							}
-							else if (local_134 < local_11e)
+							else if (buildScore < selectedBuildUnitScore)
 							{
-								local_11e = local_134;
-								local_c = i;
+								selectedBuildUnitScore = buildScore;
+								selectedBuildUnitIndex = i;
 							}
 						}
 					}
@@ -2225,127 +2208,136 @@ namespace OpenCivOne
 				{
 					if ((this.parent.GameData.Cities[cityID].Status & CityStatusEnum.AutoProduction) == CityStatusEnum.None)
 					{
-						if (this.parent.GameData.GameSettingFlags.InstantAdvice)
-						{
-							if (firstPass)
-							{
-								this.parent.Var_aa_Screen0_Rectangle.FontID = 2;
-
-								if (local_c != -1)
-								{
-									local_134 = buildIDList[local_c];
-
-									if (local_134 >= 0)
-									{
-										// Instruction address 0x1ade:0x1323, size: 5
-										this.parent.Array_30b8[3] = this.parent.GameData.Units[local_134].Name;
-									}
-									else
-									{
-										// Instruction address 0x1ade:0x1323, size: 5
-										this.parent.Array_30b8[3] = this.parent.GameData.GetImprovementType(-local_134).Name;
-									}
-
-									this.parent.Var_db38 = 1;
-
-									// Instruction address 0x1ade:0x1380, size: 5
-									this.parent.MenuBoxDialog.F0_2d05_0031_ShowMenuBox(
-										$"Military Advisor:\n{this.parent.LanguageTools.F0_2f4d_0000_AdjustTextBlockWidth(
-											this.parent.LanguageTools.F0_2f4d_0471_ReplaceKeywords(
-											this.parent.LanguageTools.F0_2f4d_01ad_GetTextBySectionAndKey("PRODUCE", $"*{this.parent.Array_30b8[3]}")), 50)}",
-										8, 160, true, false, true);
-								}
-
-								if (local_48 != -1)
-								{
-									local_134 = buildIDList[local_48];
-
-									if (local_134 >= 0)
-									{
-										// Instruction address 0x1ade:0x13c2, size: 5
-										this.parent.Array_30b8[3] = this.parent.GameData.Units[local_134].Name;
-									}
-									else
-									{
-										// Instruction address 0x1ade:0x13c2, size: 5
-										this.parent.Array_30b8[3] = this.parent.GameData.GetImprovementType(-local_134).Name;
-									}
-
-									this.parent.Var_db38 = 1;
-
-									// Instruction address 0x1ade:0x141f, size: 5
-									this.parent.MenuBoxDialog.F0_2d05_0031_ShowMenuBox(
-										this.parent.LanguageTools.F0_2f4d_0000_AdjustTextBlockWidth(
-										"Domestic Advisor:\n" + this.parent.LanguageTools.F0_2f4d_0471_ReplaceKeywords(this.parent.LanguageTools.F0_2f4d_01ad_GetTextBySectionAndKey("PRODUCE",
-										$"*{this.parent.Array_30b8[3]}")), 50), 164, 160, true, false, true);
-								}
-
-								firstPass = false;
-								this.parent.Var_aa_Screen0_Rectangle.FontID = 1;
-
-								continue;
-							}
-						}
-
-						if (buildListCount > 20 || buildListSize != 0)
+						if (this.parent.GameData.GameSettingFlags.InstantAdvice && firstPass)
 						{
 							this.parent.Var_aa_Screen0_Rectangle.FontID = 2;
-						}
 
-						// Instruction address 0x1ade:0x1460, size: 5
-						local_134 = buildIDList[this.parent.MenuBoxDialog.F0_2d05_0031_ShowMenuBox(messageText.ToString(), 80, 8, true, true, true) - 1];
-
-						if (local_134 != 99)
-						{
-							if (local_134 != 98)
+							if (selectedBuildUnitIndex != -1)
 							{
-								this.parent.Var_aa_Screen0_Rectangle.FontID = 1;
+								int buildID = buildIDList[selectedBuildUnitIndex];
 
-								if (!this.parent.Var_2f9c_MenuBoxHelpRequested)
+								if (buildID >= 0)
 								{
-									return local_134;
-								}
-
-								this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
-
-								this.parent.Var_3c62 = 1;
-
-								if (local_134 >= 0)
-								{
-									this.parent.Encyclopedia.DisplayEncyclopediaTopic(EncyclopediaTopicEnum.UnitType, local_134);
+									// Instruction address 0x1ade:0x1323, size: 5
+									this.parent.Array_30b8[3] = this.parent.GameData.Units[buildID].Name;
 								}
 								else
 								{
-									this.parent.Encyclopedia.DisplayEncyclopediaTopic(EncyclopediaTopicEnum.CityImprovement, -local_134);
+									// Instruction address 0x1ade:0x1323, size: 5
+									this.parent.Array_30b8[3] = this.parent.GameData.GetImprovementType(-buildID).Name;
 								}
 
-								this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+								this.parent.Var_db38 = 1;
 
-								this.parent.Var_6b64 = 1;
+								// Instruction address 0x1ade:0x1380, size: 5
+								this.parent.MenuBoxDialog.F0_2d05_0031_ShowMenuBox(
+									$"Military Advisor:\n{this.parent.LanguageTools.F0_2f4d_0000_AdjustTextBlockWidth(
+										this.parent.LanguageTools.F0_2f4d_0471_ReplaceKeywords(
+										this.parent.LanguageTools.F0_2f4d_01ad_GetTextBySectionAndKey("PRODUCE", $"*{this.parent.Array_30b8[3]}")), 50)}",
+									8, 160, true, false, true);
 							}
-							else
+
+							if (selectedBuildingIndex != -1)
 							{
-								buildListSize = 1;
+								int buildID = buildIDList[selectedBuildingIndex];
+
+								if (buildID >= 0)
+								{
+									// Instruction address 0x1ade:0x13c2, size: 5
+									this.parent.Array_30b8[3] = this.parent.GameData.Units[buildID].Name;
+								}
+								else
+								{
+									// Instruction address 0x1ade:0x13c2, size: 5
+									this.parent.Array_30b8[3] = this.parent.GameData.GetImprovementType(-buildID).Name;
+								}
+
+								this.parent.Var_db38 = 1;
+
+								// Instruction address 0x1ade:0x141f, size: 5
+								this.parent.MenuBoxDialog.F0_2d05_0031_ShowMenuBox(
+									this.parent.LanguageTools.F0_2f4d_0000_AdjustTextBlockWidth(
+									"Domestic Advisor:\n" + this.parent.LanguageTools.F0_2f4d_0471_ReplaceKeywords(this.parent.LanguageTools.F0_2f4d_01ad_GetTextBySectionAndKey("PRODUCE",
+									$"*{this.parent.Array_30b8[3]}")), 50), 164, 160, true, false, true);
 							}
+
+							firstPass = false;
+							this.parent.Var_aa_Screen0_Rectangle.FontID = 1;
+
+							continue;
 						}
 						else
 						{
-							buildListSize = 2;
+							if (buildListCount > 20 || buildListSize != 0)
+							{
+								this.parent.Var_aa_Screen0_Rectangle.FontID = 2;
+							}
+
+							// Instruction address 0x1ade:0x1460, size: 5
+							int menuSelection = this.parent.MenuBoxDialog.F0_2d05_0031_ShowMenuBox(messageText.ToString(), 80, 8, true, true, true);
+
+							if (menuSelection != -1)
+							{
+								int buildID = buildIDList[menuSelection];
+
+								if (buildID != 99)
+								{
+									if (buildID != 98)
+									{
+										this.parent.Var_aa_Screen0_Rectangle.FontID = 1;
+
+										if (!this.parent.Var_2f9c_MenuBoxHelpRequested)
+										{
+											return buildID;
+										}
+
+										this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+
+										this.parent.Var_3c62 = 1;
+
+										if (buildID >= 0)
+										{
+											this.parent.Encyclopedia.DisplayEncyclopediaTopic(EncyclopediaTopicEnum.UnitType, buildID);
+										}
+										else
+										{
+											this.parent.Encyclopedia.DisplayEncyclopediaTopic(EncyclopediaTopicEnum.CityImprovement, -buildID);
+										}
+
+										this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+
+										this.parent.Var_6b64 = 1;
+									}
+									else
+									{
+										buildListSize = 1;
+									}
+								}
+								else
+								{
+									buildListSize = 2;
+								}
+							}
+							else
+							{
+								return buildIDList[0];
+							}
+
+							continue;
 						}
-						continue;
 					}
 
-					if (local_48 == -1 || local_130 > 500)
+					if (selectedBuildingIndex == -1 || selectedBuildingScore > 500)
 					{
 						return 99;
 					}
 
-					return buildIDList[local_48];
+					return buildIDList[selectedBuildingIndex];
 				}
 
 				if (this.parent.GameData.Cities[cityID].CurrentProductionID != -1)
 				{
-					return buildIDList[buildSelectionIndex];
+					return buildIDList[selectedBuildIndex];
 				}
 
 				return -1;
