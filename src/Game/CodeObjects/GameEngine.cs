@@ -519,7 +519,11 @@ namespace OpenCivOne
 
 						int unitID = this.parent.UnitManagement.F0_1866_0cf5_CreateUnit(0, unitType, x, y);
 
-						this.parent.GameData.Players[0].Units[unitID].Status |= UnitStatusEnum.Sentry;
+						// When the barbarians have no free unit slot, CreateUnit returns -1
+						if (unitID != -1)
+						{
+							this.parent.GameData.Players[0].Units[unitID].Status |= UnitStatusEnum.Sentry;
+						}
 					}
 				}
 
