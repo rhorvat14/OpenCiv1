@@ -2278,7 +2278,7 @@ namespace OpenCivOne
 
 							if (menuSelection != -1)
 							{
-								int buildID = buildIDList[menuSelection];
+								int buildID = buildIDList[menuSelection + 1];
 
 								if (buildID != 99)
 								{

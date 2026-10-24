@@ -7,7 +7,7 @@ can adjust their approach in accordance with the aforementioned Code of Conduct.
 <p>Publishing private information disclosed in the Issues section &mdash; such as personal contact details,
 excerpts from private correspondence, or content from access-restricted threads &mdash;
 without the explicit permission of all affected parties will be treated as an invasion
-of privacy. This offense may result in enforcement up to and including a permanent ban, in accordance with the Code of Conduct.</p>
+of privacy. This offense may result in enforcement up to and including a permanent ban, in accordance with the aforementioned Code of Conduct.</p>
 <p>Arguing in bad faith, repeatedly asserting claims without supporting evidence, being disrespectful of differing opinions,
 viewpoints, and experiences of the other participants will also be
 treated as inappropriate behavior that may result in enforcement up to and including a permanent ban,
@@ -35,7 +35,7 @@ Microprose, Firaxis Games or Take-Two Interactive Software.</li>
 
 ## What this project is and what it isn't
 
-<p>This project was never intended to be an exact replica of the original Civilization game. The goal is to preserve the spirit of the original &mdash; its pace, its systems, its overall feel &mdash; while addressing issues that have accumulated over the years and making deliberate design decisions where we believe the original fell short.</p>
+<p><b>This project was never intended to be an exact replica (with bugs) of the original Civilization game.</b> The goal is to preserve the spirit of the original &mdash; its pace, its systems, its overall feel &mdash; while addressing issues that have accumulated over the years and making deliberate design decisions where we believe the original fell short. Aiming at making the game modern, modular, and extensible with better graphics and audio.</p>
 <p>As a result, we've introduced bug fixes and gameplay adjustments that won't be to everyone's taste. Some of these changes address long-standing problems. Others are intentional departures from the original design, made with full awareness that they diverge from how the game once behaved.</p>
 <p><b>If you are seeking a completely faithful replica of the game, this project may not be the right fit for you.</b></p>
 <p>If, on the other hand, you're open to a version that keeps the spirit of the original while smoothing out some of its rougher edges, you're very much in the right place.</p>
