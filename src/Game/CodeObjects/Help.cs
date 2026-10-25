@@ -88,10 +88,10 @@ namespace OpenCivOne
 				{
 					int nearestCityID = this.parent.MapManagement.FindNearestCity(this.parent.GameData.Players[playerID].Units[unitID].Position.X, 
 						this.parent.GameData.Players[playerID].Units[unitID].Position.Y);
-					int nearestCityDistance = this.parent.MapManagement.GetDistance(this.parent.GameData.Players[playerID].Units[unitID].Position,
-						this.parent.GameData.Cities[nearestCityID].Position);
 
-					if (nearestCityID != -1 && this.parent.GameData.Cities[nearestCityID].PlayerID == playerID && nearestCityDistance == 1)
+					if (nearestCityID != -1 && this.parent.GameData.Cities[nearestCityID].PlayerID == playerID &&
+						this.parent.MapManagement.GetDistance(this.parent.GameData.Players[playerID].Units[unitID].Position,
+							this.parent.GameData.Cities[nearestCityID].Position) == 1)
 					{
 						TerrainImprovementFlagsEnum terrainImprovements = this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(
 							this.parent.GameData.Players[playerID].Units[unitID].Position.X, this.parent.GameData.Players[playerID].Units[unitID].Position.Y);
