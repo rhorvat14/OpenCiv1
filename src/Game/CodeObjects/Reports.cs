@@ -244,7 +244,8 @@ namespace OpenCivOne
 					this.parent.DrawTools.DrawStringToScreen0(
 						this.parent.GameData.Players[i].Nationality, 8, (i * 8) + 4, this.parent.Array_1946_PlayerColours[i]);
 
-					for (int j = 0; this.parent.GameData.TurnCount / 4 > j; j++)
+					// The graph keeps one value every 4 turns for at most 150 values, as drawn below
+					for (int j = 0; this.parent.GameData.TurnCount / 4 > j && j < 150; j++)
 					{
 						if (maximumScoreValue < this.parent.GameData.ScoreGraphData[j * 8 + i])
 						{
