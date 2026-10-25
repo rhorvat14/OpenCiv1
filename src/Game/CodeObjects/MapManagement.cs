@@ -1290,15 +1290,13 @@ namespace OpenCivOne
 			if (((int)improvements & 0xf) != 0)
 			{
 				// Instruction address 0x2aea:0x171c, size: 3
-				this.gameData.Map.SetPixel(x, y + 100, 
-					(byte)(((~(int)improvements) & this.gameData.Map.GetPixel(x, y + 100)) & 0xff), 0);
+				this.gameData.Map.SetPixel(x, y + 100, (byte)(((~(int)improvements) & this.gameData.Map.GetPixel(x, y + 100)) & 0xff), 0);
 			}
 
 			if ((((int)improvements & 0xf0) != 0))
 			{
 				// Instruction address 0x2aea:0x1751, size: 3
-				this.gameData.Map.SetPixel(x, y + 150, 
-					(byte)(((~((int)improvements >> 4)) & this.gameData.Map.GetPixel(x, y + 150)) & 0xff), 0);
+				this.gameData.Map.SetPixel(x, y + 150, (byte)(((~((int)improvements >> 4)) & this.gameData.Map.GetPixel(x, y + 150)) & 0xff), 0);
 			}		
 		}
 
