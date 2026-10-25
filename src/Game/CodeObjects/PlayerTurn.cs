@@ -668,7 +668,7 @@ namespace OpenCivOne
 									this.parent.MapManagement.F0_2aea_16ee_ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Road);
 								}
 
-								if (this.parent.GameData.Cities[cityID].PlayerID == this.parent.GameData.HumanPlayerID)
+								if (cityID != -1 && this.parent.GameData.Cities[cityID].PlayerID == this.parent.GameData.HumanPlayerID)
 								{
 									this.parent.MapManagement.F0_2aea_1601_UpdateVisibleCellStatus(unit.Position.X, unit.Position.Y);
 								}
@@ -677,13 +677,11 @@ namespace OpenCivOne
 
 								if (cityID != -1)
 								{
-									this.parent.Diplomacy.F0_2517_0aa1_ClearDiplomacyFlags(this.parent.GameData.HumanPlayerID,
-										this.parent.GameData.Cities[cityID].PlayerID, DiplomacyFlagsEnum.Peace);
-
 									int cityPlayerID = this.parent.GameData.Cities[cityID].PlayerID;
 
 									if (playerID != cityPlayerID)
 									{
+										this.parent.Diplomacy.F0_2517_0aa1_ClearDiplomacyFlags(this.parent.GameData.HumanPlayerID, cityPlayerID, DiplomacyFlagsEnum.Peace);
 										this.parent.AIEngine.PlayerAddUnitPolicy(cityPlayerID, unit.Position.X, unit.Position.Y, UnitStrategyTypeEnum.LandAttack, 4);
 									}
 								}
