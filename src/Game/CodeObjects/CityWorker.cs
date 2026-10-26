@@ -2723,7 +2723,8 @@ namespace OpenCivOne
 							goto L12c2;
 						}
 
-						if (pressedKey == 's' && (city.Status & CityStatusEnum.ImprovementSoldThisTurn) == CityStatusEnum.None)
+						// A city without buildings has nothing to sell
+						if (pressedKey == 's' && shownImprovementCount > 0 && (city.Status & CityStatusEnum.ImprovementSoldThisTurn) == CityStatusEnum.None)
 						{
 							improvementIndex = 0;
 
@@ -2766,7 +2767,7 @@ namespace OpenCivOne
 								// Instruction address 0x1d12:0x5301, size: 5
 								improvementIndex = this.parent.CommonTools.CheckValueRange(outsideUnitIndex, 0, shownImprovementCount - 1);
 
-								if (cityWindowY == '\n' || cityWindowY == ' ') goto L5740;
+								if (cityWindowY == 0xd || cityWindowY == ' ') goto L5740;
 							}
 							while (cityWindowY != 0x1b);
 						}
