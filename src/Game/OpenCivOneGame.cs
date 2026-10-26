@@ -48,7 +48,7 @@ namespace OpenCivOne
 		private Encyclopedia encyclopedia;
 		private News news;
 		private CityView cityView;
-		private Overlay_18 oOverlay_18;
+		private Spaceship spaceship;
 		private DiplomatActions diplomatActions;
 		private Replay replay;
 		private Reports reports;
@@ -170,7 +170,7 @@ namespace OpenCivOne
 			this.encyclopedia = new Encyclopedia(this);
 			this.news = new News(this);
 			this.cityView = new CityView(this);
-			this.oOverlay_18 = new Overlay_18(this);
+			this.spaceship = new Spaceship(this);
 			this.diplomatActions = new DiplomatActions(this);
 			this.replay = new Replay(this);
 			this.reports = new Reports(this);
@@ -380,6 +380,18 @@ namespace OpenCivOne
 			this.oCPU.WriteUInt16(this.oCPU.DS.UInt16, 0x591e, 0);
 
 			this.oCPU.BP.UInt16 = 0x0;
+
+			/*using (StreamWriter sw = new StreamWriter("spaceship.log"))
+			{
+				for (int i = 0; i < 10; i++)
+				{
+					int offset = i * 26;
+
+					sw.WriteLine($"[ \"{this.oCPU.ReadString(this.oCPU.DS.UInt16, (ushort)(0x4bd0 + offset))}\", {this.oCPU.ReadInt16(this.oCPU.DS.UInt16, (ushort)(0x4be0 + offset))}, " +
+						$"{this.oCPU.ReadInt16(this.oCPU.DS.UInt16, (ushort)(0x4be2 + offset))}, {this.oCPU.ReadInt16(this.oCPU.DS.UInt16, (ushort)(0x4be4 + offset))}, " +
+						$"{this.oCPU.ReadInt16(this.oCPU.DS.UInt16, (ushort)(0x4be6 + offset))}, {this.oCPU.ReadInt16(this.oCPU.DS.UInt16, (ushort)(0x4be8 + offset))} ]");
+				}
+			}*/
 
 			// Call our StartGame function
 			this.StartGame.StartMainGame();
@@ -652,9 +664,9 @@ namespace OpenCivOne
 			get { return this.cityView; }
 		}
 
-		public Overlay_18 Overlay_18
+		public Spaceship Spaceship
 		{
-			get { return this.oOverlay_18; }
+			get { return this.spaceship; }
 		}
 
 		public DiplomatActions DiplomatActions
