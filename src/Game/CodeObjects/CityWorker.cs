@@ -2630,9 +2630,11 @@ namespace OpenCivOne
 							}
 						}
 
-						if (pressedKey == 'a')
+						// The units are only listed on the Info page of the city window
+						if (pressedKey == 'a' && cityWindowUnitCount > 0)
 						{
 							int outsideFreeUnitCount;
+							int pressedKey1;
 
 							for (outsideFreeUnitCount = 0; outsideFreeUnitCount < cityWindowUnitCount && (this.parent.GameData.Players[this.Var_6548_PlayerID].Units[cityWindowUnitIDs[outsideFreeUnitCount]].Status &
 								(UnitStatusEnum.Sentry | UnitStatusEnum.SettlerBuildRoadOrRail | UnitStatusEnum.Fortifying | UnitStatusEnum.Fortified |
@@ -2667,7 +2669,7 @@ namespace OpenCivOne
 								while (this.parent.CAPI.kbhit() == 0);
 
 								// Instruction address 0x1d12:0x50d2, size: 5
-								int pressedKey1 = this.parent.CommonTools.GetNavigationKey();
+								pressedKey1 = this.parent.CommonTools.GetNavigationKey();
 
 								switch (pressedKey1)
 								{
@@ -2699,7 +2701,7 @@ namespace OpenCivOne
 								// Instruction address 0x1d12:0x5151, size: 5
 								outsideFreeUnitCount = this.parent.CommonTools.CheckValueRange(outsideUnitIndex, 0, cityWindowUnitCount - 1);
 
-								if (pressedKey1 == '\n' || pressedKey1 == ' ')
+								if (pressedKey1 == 0xd || pressedKey1 == ' ')
 								{
 									if ((this.parent.GameData.Players[this.Var_6548_PlayerID].Units[cityWindowUnitIDs[outsideFreeUnitCount]].Status & (UnitStatusEnum.Sentry | UnitStatusEnum.Fortified)) != UnitStatusEnum.None)
 									{
@@ -2713,7 +2715,7 @@ namespace OpenCivOne
 									this.parent.GameData.Players[this.Var_6548_PlayerID].Units[cityWindowUnitIDs[outsideFreeUnitCount]].GoToDestination = OpenCivOneGame.InvalidPosition;
 								}
 							}
-							while (cityWindowY != 0x1b); // Escape
+							while (pressedKey1 != 0x1b); // Escape
 
 							this.parent.Var_70da_Arr[1] = temp1;
 							this.parent.Var_70da_Arr[2] = temp2;
