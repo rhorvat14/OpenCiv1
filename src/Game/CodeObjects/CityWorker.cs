@@ -987,17 +987,17 @@ namespace OpenCivOne
 									}
 								}
 
-								if (newProductionID >= 22 && newProductionID <= 24 && ((1 << this.Var_6548_PlayerID) & (ushort)this.parent.GameData.SpaceshipFlags) == 0)
+								if (newProductionID > 21 && newProductionID < 25 && (this.parent.GameData.SpaceshipFlags & (1 << this.Var_6548_PlayerID)) == 0)
 								{
 									if (this.Var_6548_PlayerID == this.parent.GameData.HumanPlayerID)
 									{
-										this.parent.Overlay_18.F18_0000_0f83(this.Var_6548_PlayerID, (ushort)((short)(newProductionID - 22)));
+										this.parent.Spaceship.F18_0000_0f83_SelectSpaceshipPart(this.Var_6548_PlayerID, newProductionID - 22);
 									}
 									else
 									{
-										int local_c8 = (short)this.parent.Overlay_18.F18_0000_0d4f(this.Var_6548_PlayerID, (short)(newProductionID - 22));
+										int spaceshipState = this.parent.Spaceship.F18_0000_0d4f_GetSpaceshipState(this.Var_6548_PlayerID, (short)(newProductionID - 22));
 
-										if (local_c8 != 0 && newProductionID < 24)
+										if (spaceshipState != 0 && newProductionID < 24)
 										{
 											city.ShieldsCount += (short)(this.parent.GameData.GetImprovementType(newProductionID).Cost * difficultyProductionRatio);
 
@@ -1006,41 +1006,41 @@ namespace OpenCivOne
 												city.CurrentProductionID = (sbyte)((-newProductionID) - 1);
 											}
 
-											local_c8--;
+											spaceshipState--;
 										}
 
 										if ((this.parent.GameData.SpaceshipFlags & (1 << this.Var_6548_PlayerID)) == 0 && this.parent.GameData.AISpaceshipSuccessRate >= 40)
 										{
-											if (local_c8 == 0)
+											if (spaceshipState == 0)
 											{
-												this.parent.Overlay_18.F18_0000_15c3(this.Var_6548_PlayerID);
+												this.parent.Spaceship.F18_0000_15c3_LaunchSpaceshipDialog(this.Var_6548_PlayerID);
 											}
 											else if (this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(this.parent.GameData.HumanPlayerID, TechnologyAdvanceEnum.SpaceFlight))
 											{
 												if (this.parent.GameData.AISpaceshipSuccessRate > 75)
 												{
-													this.parent.Overlay_18.F18_0000_15c3(this.Var_6548_PlayerID);
+													this.parent.Spaceship.F18_0000_15c3_LaunchSpaceshipDialog(this.Var_6548_PlayerID);
 												}
 												else if (this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Ranking > this.parent.GameData.Players[this.Var_6548_PlayerID].Ranking)
 												{
-													this.parent.Overlay_18.F18_0000_15c3(this.Var_6548_PlayerID);
+													this.parent.Spaceship.F18_0000_15c3_LaunchSpaceshipDialog(this.Var_6548_PlayerID);
 												}
 												else if ((this.parent.GameData.SpaceshipFlags & (1 << this.parent.GameData.HumanPlayerID)) != 0 &&
 													(this.parent.GameData.Players[this.Var_6548_PlayerID].SpaceshipETAYear - this.parent.GameData.Year) <=
 														(this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].SpaceshipETAYear - this.parent.GameData.Year))
 												{
-													this.parent.Overlay_18.F18_0000_15c3(this.Var_6548_PlayerID);
+													this.parent.Spaceship.F18_0000_15c3_LaunchSpaceshipDialog(this.Var_6548_PlayerID);
 												}
 												else if ((this.parent.GameData.SpaceshipFlags & (1 << (this.parent.GameData.HumanPlayerID + 8))) != 0 &&
 													this.parent.GameData.Players[this.parent.GameData.ActiveCivilizations].Coins > 1000)
 												{
-													this.parent.Overlay_18.F18_0000_15c3(this.Var_6548_PlayerID);
+													this.parent.Spaceship.F18_0000_15c3_LaunchSpaceshipDialog(this.Var_6548_PlayerID);
 												}
 											}
 										}
-										else if (local_c8 != 0)
+										else if (spaceshipState != 0)
 										{
-											this.parent.Overlay_18.F18_0000_15c3(this.Var_6548_PlayerID);
+											this.parent.Spaceship.F18_0000_15c3_LaunchSpaceshipDialog(this.Var_6548_PlayerID);
 										}
 									}
 								}

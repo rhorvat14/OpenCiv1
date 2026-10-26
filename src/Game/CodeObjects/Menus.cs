@@ -538,7 +538,7 @@ namespace OpenCivOne
 					break;
 
 				case 5: // SpaceShips
-					this.parent.Overlay_18.F18_0000_1527_ShowSpaceshipNationDialog();
+					this.parent.Spaceship.F18_0000_1527_ShowSpaceshipNationDialog();
 					break;
 			}
 		}

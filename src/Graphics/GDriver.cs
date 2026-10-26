@@ -135,6 +135,18 @@ namespace OpenCivOne.Graphics
 			}
 		}
 
+		public void SetPaletteFromBitmap(GBitmap bitmap)
+		{
+			lock (VCPU.GraphicsLock)
+			{
+				// set colors to all planes, as this is what original code does
+				for (int i = 0; i < this.screens.Count; i++)
+				{
+					this.screens[i].Value.SetPaletteFromBitmap(bitmap);
+				}
+			}
+		}
+
 		public Color GetPaletteColor(byte index)
 		{
 			lock (VCPU.GraphicsLock)
@@ -447,6 +459,24 @@ namespace OpenCivOne.Graphics
 				else
 				{
 					this.CPU.Log.WriteLine($"The bitmap 0x{bitmapID:x4} is not allocated");
+				}
+			}
+			else
+			{
+				throw new Exception($"The screen {rect.ScreenID} is not allocated");
+			}
+		}
+
+		public void F0_VGA_0c3e_DrawBitmapToScreen(CRectangle rect, int x, int y, GBitmap bitmap)
+		{
+			// function body
+			if (this.screens.ContainsKey(rect.ScreenID))
+			{
+				lock (VCPU.GraphicsLock)
+				{
+					GBitmap screen = this.screens.GetValueByKey(rect.ScreenID);
+
+					screen.DrawBitmap(rect.Left + x, rect.Top + y, bitmap, true);
 				}
 			}
 			else

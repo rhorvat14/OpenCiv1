@@ -171,7 +171,7 @@ namespace OpenCivOne
 		// Spaceship
 		public short SpaceshipFlags = 0;
 		public short AISpaceshipSuccessRate = 0;
-		private SpaceshipCell[] aSpaceshipCells = new SpaceshipCell[] {
+		private SpaceshipCell[] spaceshipCells = new SpaceshipCell[] {
 			new SpaceshipCell(11, 5, 1), new SpaceshipCell(11, 4, 2), new SpaceshipCell(11, 6, 1),
 			new SpaceshipCell(11, 7, 2), new SpaceshipCell(12, 4, 0), new SpaceshipCell(13, 4, 0),
 			new SpaceshipCell(12, 5, 4), new SpaceshipCell(13, 5, 3), new SpaceshipCell(12, 7, 0),
@@ -195,6 +195,19 @@ namespace OpenCivOne
 			new SpaceshipCell(4, 3, 0), new SpaceshipCell(3, 3, 0), new SpaceshipCell(3, 6, 7),
 			new SpaceshipCell(4, 8, 0), new SpaceshipCell(3, 8, 0), new SpaceshipCell(4, 1, 8),
 			new SpaceshipCell(3, 4, 6), new SpaceshipCell(-1, -1, -1), new SpaceshipCell(0, 0, 0)};
+		private SpaceshipPart[] spaceshipParts = new SpaceshipPart[]
+		{
+			new SpaceshipPart("Structure1", 1, new GRectangle(0, 16, 16, 16)),
+			new SpaceshipPart("Structure2", 1, new GRectangle(16, 16, 16, 16)),
+			new SpaceshipPart("Structure3", 1, new GRectangle(32, 16, 16, 16)),
+			new SpaceshipPart("Propulsion", 4, new GRectangle(256, 48, 32, 16)),
+			new SpaceshipPart("Fuel", 4, new GRectangle(0, 80, 16, 16)),
+			new SpaceshipPart("NONE", 4, new GRectangle(192, 96, 32, 32)),
+			new SpaceshipPart("Habitation", 16, new GRectangle(224, 96, 32, 32)),
+			new SpaceshipPart("Life Support", 16, new GRectangle(288, 96, 32, 32)),
+			new SpaceshipPart("Solar Panel", 4, new GRectangle(0, 96, 32, 32)),
+			new SpaceshipPart("Support", 16, new GRectangle(256, 96, 32, 32))
+		};
 
 		// Static objects
 		public readonly GPoint[] CityOffsets = new GPoint[] {
@@ -478,7 +491,12 @@ namespace OpenCivOne
 
 		public SpaceshipCell[] SpaceshipCells
 		{
-			get => this.aSpaceshipCells;
+			get => this.spaceshipCells;
+		}
+
+		public SpaceshipPart[] SpaceshipParts
+		{
+			get => this.spaceshipParts;
 		}
 
 		public NationDefinition[] Nations
@@ -499,6 +517,11 @@ namespace OpenCivOne
 		public UnitDefinition[] Units
 		{
 			get => this.unitTypes;
+		}
+
+		public ImprovementDefinition[] Improvements
+		{
+			get => this.improvementTypes;
 		}
 
 		/// <summary>

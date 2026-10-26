@@ -1,8 +1,9 @@
-﻿using System;
-using System.Runtime.CompilerServices;
-using Avalonia.Media;
+﻿using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using IRB.Collections.Generic;
 using OpenCivOne.Compression;
+using System;
+using System.Runtime.CompilerServices;
 
 namespace OpenCivOne.Graphics
 {
@@ -149,6 +150,18 @@ namespace OpenCivOne.Graphics
 
 				this.SetPaletteFromColorArray(aColors, iFrom, iFrom, iCount);
 			}
+		}
+
+		public void SetPaletteFromBitmap(GBitmap bitmap)
+		{
+			GBitmapPalette palette = bitmap.Palette;
+
+			for (int i = 0; i < palette.Length; i++)
+			{
+				this.oPalette[(byte)i] = palette[(byte)i];
+			}
+
+			this.bModified = true;
 		}
 
 		public void SetPaletteFromColorArray(Color[] colors, int sourceIndex, int destinationIndex, int length)
@@ -354,6 +367,18 @@ namespace OpenCivOne.Graphics
 
 				this.bModified = true;
 			}
+		}
+
+		public GBitmap ToNewBitmap(int x, int y, int width, int height)
+		{
+			GBitmap newBitmap = new GBitmap(width, height);
+			GRectangle rect = new GRectangle(x, y, width, height);
+
+			this.CopyPalette(newBitmap);
+
+			newBitmap.DrawBitmap(0, 0, this, rect, false);
+
+			return newBitmap;
 		}
 
 		public void DrawBitmap(GBitmap srcBitmap)
