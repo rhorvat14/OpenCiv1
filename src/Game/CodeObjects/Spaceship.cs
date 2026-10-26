@@ -7,7 +7,6 @@ namespace OpenCivOne
 	public class Spaceship
 	{
 		private OpenCivOneGame parent;
-		private VCPU oCPU;
 
 		private GBitmap?[] spaceshipBitmaps = new GBitmap?[10]; // 0x682a + 10 * 2 - 1 = 0x683d
 		private int[] Array_683e = new int[20];
@@ -19,7 +18,6 @@ namespace OpenCivOne
 		public Spaceship(OpenCivOneGame parent)
 		{
 			this.parent = parent;
-			this.oCPU = parent.CPU;
 		}
 
 		/// <summary>
