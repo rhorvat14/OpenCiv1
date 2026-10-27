@@ -41,7 +41,7 @@ namespace OpenCivOne.Graphics
 				font.CharacterWidthSpacing = iCharWidthSpacing;
 				font.LineSpacing = iLineSpacing;
 
-				for (int j = 0; j < iCharCodeRange; j++)
+				for (int j = 0; j <= iCharCodeRange; j++)
 				{
 					GFontChar fontChar = new GFontChar();
 					char ch = (char)(cFirstCharCode + j);
