@@ -623,7 +623,7 @@ namespace OpenCivOne
 				cellIndex++;
 			}
 			while (this.parent.GameData.SpaceshipCells[cellIndex].X != -1 && (cellIndex - selectedCellIndex < 4 || partIndex == 2 ||
-				!this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.Improvements[22 + partIndex].RequiresTechnology)));
+				!this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.Improvements[22 + partIndex].RequiredDiscovery)));
 
 			if (this.parent.GameData.SpaceshipCells[cellIndex].X == -1 && selectedCellIndex == 999)
 			{

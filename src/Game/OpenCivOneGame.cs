@@ -52,7 +52,6 @@ namespace OpenCivOne
 		private DiplomatActions diplomatActions;
 		private Replay replay;
 		private Reports reports;
-		private Overlay_20 oOverlay_20;
 		private Palace palace;
 		private ShowDebugDetails showDebugDetails;
 		private Secession secession;
@@ -174,7 +173,6 @@ namespace OpenCivOne
 			this.diplomatActions = new DiplomatActions(this);
 			this.replay = new Replay(this);
 			this.reports = new Reports(this);
-			this.oOverlay_20 = new Overlay_20(this);
 			this.palace = new Palace(this);
 			this.showDebugDetails = new ShowDebugDetails(this);
 			this.secession = new Secession(this);
@@ -682,11 +680,6 @@ namespace OpenCivOne
 		public Reports Reports
 		{
 			get { return this.reports; }
-		}
-
-		public Overlay_20 Overlay_20
-		{
-			get { return this.oOverlay_20; }
 		}
 
 		public Palace Palace

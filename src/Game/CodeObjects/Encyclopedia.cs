@@ -577,7 +577,7 @@ namespace OpenCivOne
 
 					for (int i = 1; i < 46; i++)
 					{
-						if ((int)this.parent.GameData.GetImprovementType(i).RequiresTechnology == topicIndex)
+						if ((int)this.parent.GameData.GetImprovementType(i).RequiredDiscovery == topicIndex)
 						{
 							// Instruction address 0x0000:0x0e4a, size: 5
 							this.parent.CityWorker.F0_1d12_7045_DrawWonderOrImprovement(i, 40, yPosition - 2);
@@ -625,11 +625,11 @@ namespace OpenCivOne
 					break;
 
 				case EncyclopediaTopicEnum.CityImprovement:
-					if (this.parent.GameData.GetImprovementType(topicIndex).RequiresTechnology != TechnologyAdvanceEnum.None)
+					if (this.parent.GameData.GetImprovementType(topicIndex).RequiredDiscovery != TechnologyAdvanceEnum.None)
 					{
 						// Instruction address 0x0000:0x0f75, size: 5
 						this.parent.DrawTools.DrawStringToScreen0(
-							$"Requires {this.parent.GameData.TechnologyAdvances[(int)this.parent.GameData.GetImprovementType(topicIndex).RequiresTechnology].Name}", 12, yPosition, 9);
+							$"Requires {this.parent.GameData.TechnologyAdvances[(int)this.parent.GameData.GetImprovementType(topicIndex).RequiredDiscovery].Name}", 12, yPosition, 9);
 					}
 					else
 					{

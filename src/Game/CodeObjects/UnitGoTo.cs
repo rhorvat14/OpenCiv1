@@ -132,7 +132,12 @@ namespace OpenCivOne
 						// A stored path goes stale when the unit did not move along it, for example when its
 						// move was blocked or it ran out of moves!
 						// !!! Note: This should never happen because code erases current path with Unit.GoToNextDirection = -1 so the path should never go beyond ring 1
-						throw new Exception("Error in GoTo algorithm!");
+						//throw new Exception("Error in GoTo algorithm!");
+
+						// ivalidate stale path
+						unit.GoToPath.Clear();
+
+						return GetNextGoToMove(unit, testVisibility);
 					}
 				}
 			}
