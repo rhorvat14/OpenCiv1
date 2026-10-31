@@ -171,7 +171,7 @@ namespace OpenCivOne
 						if (this.parent.GameData.Cities[cityID].ActualSize >= 5)
 						{
 							// Process city disasters and riots
-							this.parent.Overlay_20.F20_0000_0540((short)cityID);
+							this.parent.GameEngine.F20_0000_0540_GenerateCityDisaster(cityID);
 						}
 					}
 				}
@@ -342,7 +342,7 @@ namespace OpenCivOne
 					(this.parent.GameData.Cities[i].ImprovementFlags0 & 0x1) != 0)
 				{
 					if (this.parent.GameData.GameSettingFlags.BuildPalace && (this.parent.GameData.SpaceshipFlags & 0x100) == 0 &&
-						(short)this.parent.Overlay_20.F20_0000_0ca9_ShowCivilizationScorePopup(this.parent.GameData.HumanPlayerID, false) >= F0_1238_16e7_GetPalaceBuildNewScoreThreshold(humanPlayer.PalaceBuildCount + 1))
+						this.parent.GameEngine.F20_0000_0ca9_ShowCivilizationScorePopup(this.parent.GameData.HumanPlayerID, false) >= F0_1238_16e7_GetPalaceBuildNewScoreThreshold(humanPlayer.PalaceBuildCount + 1))
 					{
 						humanPlayer.PalaceBuildCount++;
 
@@ -454,7 +454,7 @@ namespace OpenCivOne
 			if ((this.parent.GameData.SpaceshipFlags & 0x100) == 0)
 			{
 				this.parent.HallOfFame.F3_0000_065d_ShowFamousPersonsWindow((this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].PalaceBuildCount / 2) - 1,
-					(short)this.parent.Overlay_20.F20_0000_0ca9_ShowCivilizationScorePopup(this.parent.GameData.HumanPlayerID, true));
+					this.parent.GameEngine.F20_0000_0ca9_ShowCivilizationScorePopup(this.parent.GameData.HumanPlayerID, true));
 
 				this.parent.HallOfFame.F3_0000_002b_ReadHallOfFameFromFile();
 
@@ -1063,7 +1063,7 @@ namespace OpenCivOne
 
 				if (this.parent.GameData.DifficultyLevel != 0 ||
 					this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(this.parent.GameData.HumanPlayerID,
-						this.parent.GameData.GetImprovementType(wonderID).RequiresTechnology))
+						this.parent.GameData.GetImprovementType(wonderID).RequiredDiscovery))
 				{
 					if (this.parent.GameData.DifficultyLevel < 2)
 					{
@@ -1102,7 +1102,7 @@ namespace OpenCivOne
 									this.parent.GameData.Players[playerID].MilitaryPower <= this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].MilitaryPower) &&
 								this.parent.GameData.WonderCityID[wonderID] == -1 &&
 								this.parent.GameData.Cities[cityID].ActualSize > this.parent.GameData.Wonders[wonderID].Cost / 10 &&
-								this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.Wonders[wonderID].RequiresTechnology))
+								this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.Wonders[wonderID].RequiredDiscovery))
 							{
 								this.parent.GameData.WonderCityID[wonderID] = (short)cityID;
 
@@ -1636,7 +1636,7 @@ namespace OpenCivOne
 					for (int i = 1; i < 25; i++)
 					{
 						// Instruction address 0x1ade:0x06be, size: 3
-						if (F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.GetImprovementType(i).RequiresTechnology) &&
+						if (F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.GetImprovementType(i).RequiredDiscovery) &&
 							(this.parent.GameData.Cities[cityID].ImprovementFlags & (0x1 << (i - 1))) == 0)
 						{
 							if (i != 7 || (this.parent.GameData.Cities[cityID].ImprovementFlags & 0x1) == 0)
@@ -1644,10 +1644,10 @@ namespace OpenCivOne
 								if (i != 15 || (this.parent.GameData.Cities[cityID].ImprovementFlags & 0x8000) == 0)
 								{
 									if (i != 10 || (this.parent.GameData.Cities[cityID].ImprovementFlags & 0x10) != 0 ||
-										!F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.GetImprovementType((int)ImprovementEnum.MarketPlace).RequiresTechnology))
+										!F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.GetImprovementType((int)ImprovementEnum.MarketPlace).RequiredDiscovery))
 									{
 										if (i != 12 || (this.parent.GameData.Cities[cityID].ImprovementFlags & 0x20) != 0 ||
-											!F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.GetImprovementType((int)ImprovementEnum.Library).RequiresTechnology))
+											!F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.GetImprovementType((int)ImprovementEnum.Library).RequiredDiscovery))
 										{
 											if (i != 20 || (this.parent.GameData.Cities[cityID].Status & CityStatusEnum.NearRiverOrMountains) != CityStatusEnum.None)
 											{
@@ -1693,11 +1693,11 @@ namespace OpenCivOne
 				for (int i = 25; i < 46; i++)
 				{
 					// Instruction address 0x1ade:0x0846, size: 3
-					if (F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.GetImprovementType(i).RequiresTechnology) &&
+					if (F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.GetImprovementType(i).RequiredDiscovery) &&
 						this.parent.GameData.WonderCityID[i - 24] == -1)
 					{
-						if (this.parent.GameData.GetImprovementType(i).ObsoletesAfterTechnology != TechnologyAdvanceEnum.None &&
-							(this.parent.GameData.TechnologyFirstDiscoveredBy[(int)this.parent.GameData.GetImprovementType(i).ObsoletesAfterTechnology] & 7) != 0)
+						if (this.parent.GameData.GetImprovementType(i).ObsoletesAfterDiscovery != TechnologyAdvanceEnum.None &&
+							(this.parent.GameData.TechnologyFirstDiscoveredBy[(int)this.parent.GameData.GetImprovementType(i).ObsoletesAfterDiscovery] & 7) != 0)
 						{
 							// Instruction address 0x1ade:0x087e, size: 5
 							improvementTextList.Append("*");
@@ -2550,7 +2550,7 @@ namespace OpenCivOne
 
 						for (int i = 0; i < 24; i++)
 						{
-							if (this.parent.GameData.GetImprovementType(i).RequiresTechnology == (TechnologyAdvanceEnum)suggestedResearchField)
+							if (this.parent.GameData.GetImprovementType(i).RequiredDiscovery == (TechnologyAdvanceEnum)suggestedResearchField)
 							{
 								// Instruction address 0x1ade:0x1ad6, size: 5
 								researchList.Append($"-{this.parent.GameData.GetImprovementType(i).Name}\n");
@@ -2686,7 +2686,7 @@ namespace OpenCivOne
 						{
 							for (int i = 0; i < 24; i++)
 							{
-								if (this.parent.GameData.GetImprovementType(i).RequiresTechnology == technology)
+								if (this.parent.GameData.GetImprovementType(i).RequiredDiscovery == technology)
 								{
 									// Instruction address 0x1ade:0x1e97, size: 5
 									researchText.Append($"{this.parent.GameData.GetImprovementType(i).Name}\n ");
@@ -2817,7 +2817,7 @@ namespace OpenCivOne
 						for (int i = 1; i < 22; i++)
 						{
 							if (this.parent.GameData.WonderCityID[i] != -1 &&
-								this.parent.GameData.Wonders[i].ObsoletesAfterTechnology == (TechnologyAdvanceEnum)technology)
+								this.parent.GameData.Wonders[i].ObsoletesAfterDiscovery == (TechnologyAdvanceEnum)technology)
 							{
 								if (this.parent.GameData.Cities[this.parent.GameData.WonderCityID[i]].PlayerID == this.parent.GameData.HumanPlayerID)
 								{
@@ -2903,6 +2903,887 @@ namespace OpenCivOne
 
 			return (this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].Ideology * technologyGradeCoefficient2[(int)technology]) +
 				technologyGradeCoefficient1[(int)technology];
+		}
+
+		/// <summary>
+		/// Finds (creates) the new city
+		/// </summary>
+		/// <param name="playerID"></param>
+		/// <param name="x"></param>
+		/// <param name="y"></param>
+		/// <param name="citySize"></param>
+		/// <returns></returns>
+		public int F20_0000_0000_FindNewCity(int playerID, int x, int y, int citySize)
+		{
+			//this.oCPU.Log.EnterBlock($"F20_0000_0000({playerID}, {x}, {y}, {citySize})");
+
+			// function body
+			// Instruction address 0x0000:0x0017, size: 5
+			this.parent.AIEngine.F0_25fb_3401_PlayerClearContinentPolicies(playerID, UnitStrategyTypeEnum.Settle, x, y, 4);
+
+			int newCityIndex;
+
+			for (newCityIndex = 0; newCityIndex < 128; newCityIndex++)
+			{
+				if (this.parent.GameData.Cities[newCityIndex].Status == CityStatusEnum.Invalid)
+					break;
+			}
+
+			if (newCityIndex < 128)
+			{
+				int newCityNameID = this.parent.GameData.Players[playerID].NationalityID - 1;
+
+				if (newCityNameID > 6)
+				{
+					newCityNameID--;
+				}
+
+				newCityNameID *= 16;
+				int nextCityNameNationalityBoundary = newCityNameID;
+
+				bool foundCityName = false;
+
+				while (!foundCityName)
+				{
+					foundCityName = true;
+
+					if (this.parent.GameData.CityPositions[newCityNameID].X != -1)
+					{
+						foundCityName = false;
+						newCityNameID++;
+
+						if (nextCityNameNationalityBoundary + 16 == newCityNameID)
+						{
+							newCityNameID = 224;
+						}
+
+						if (newCityNameID == 256)
+						{
+							newCityNameID = 0;
+
+							if (nextCityNameNationalityBoundary == 999)
+							{
+								foundCityName = true;
+							}
+
+							nextCityNameNationalityBoundary = 999;
+						}
+					}
+				}
+
+				this.parent.GameData.Cities[newCityIndex].NameID = (byte)newCityNameID;
+				this.parent.GameData.CityPositions[newCityNameID] = new GPoint(x, y);
+
+				int cityNameID;
+
+				if ((this.parent.GameData.PlayerFlags & (0x1 << playerID)) != 0)
+				{
+					if (this.parent.TextBoxDialogues.F23_0000_0000_CityNameDialog(newCityIndex) == 0)
+					{
+						return -1;
+					}
+
+					cityNameID = this.parent.GameData.Cities[newCityIndex].NameID;
+					string cityName = this.parent.GameData.CityNames[cityNameID];
+					this.parent.GameData.CityNames[cityNameID] = (cityName.Length > 12) ? cityName.Substring(0, 12) : cityName;
+				}
+
+				cityNameID = this.parent.GameData.Cities[newCityIndex].NameID;
+				this.parent.GameData.CityNames[cityNameID] = this.parent.GameData.CityNames[cityNameID].TrimEnd(' ', '\x0');
+
+				// Instruction address 0x0000:0x016f, size: 5
+				this.parent.UnitManagement.F0_1866_250e_AddReplayData(1, (byte)((sbyte)playerID), this.parent.GameData.Cities[newCityIndex].NameID, (byte)x, (byte)y);
+
+				// Instruction address 0x0000:0x0181, size: 5
+				this.parent.MapManagement.F0_2aea_16ee_ClearTerrainImprovements(x, y, TerrainImprovementFlagsEnum.Fortress | TerrainImprovementFlagsEnum.Mines);
+
+				// Instruction address 0x0000:0x0193, size: 5
+				this.parent.MapManagement.F0_2aea_1653_SetTerrainImprovements(x, y, TerrainImprovementFlagsEnum.City | TerrainImprovementFlagsEnum.Road);
+
+				// Instruction address 0x0000:0x01a1, size: 5
+				if (this.parent.GameData.TerrainModifications[(int)this.parent.MapManagement.GetTerrainType(x, y)].IrrigationEffect < -1)
+				{
+					// Instruction address 0x0000:0x01c1, size: 5
+					this.parent.MapManagement.F0_2aea_1653_SetTerrainImprovements(x, y, TerrainImprovementFlagsEnum.Irrigation);
+				}
+
+				this.parent.GameData.Cities[newCityIndex].Status = 0;
+				this.parent.GameData.Cities[newCityIndex].Position = new GPoint(x, y);
+				this.parent.GameData.Cities[newCityIndex].ActualSize = (sbyte)citySize;
+				this.parent.GameData.Cities[newCityIndex].VisibleSize = 0;
+				this.parent.GameData.Cities[newCityIndex].WorkerFlags = 0;
+				this.parent.GameData.Cities[newCityIndex].BaseTrade = 0;
+				this.parent.GameData.Cities[newCityIndex].FoodCount = 0;
+				this.parent.GameData.Cities[newCityIndex].ShieldsCount = 0;
+				this.parent.GameData.Cities[newCityIndex].ImprovementFlags = 0;
+				this.parent.GameData.Cities[newCityIndex].CurrentProductionID = 1;
+
+				// Instruction address 0x0000:0x021d, size: 5
+				if (this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, TechnologyAdvanceEnum.Gunpowder))
+				{
+					this.parent.GameData.Cities[newCityIndex].CurrentProductionID = 4;
+				}
+
+				// Instruction address 0x0000:0x0235, size: 5
+				if (this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, TechnologyAdvanceEnum.Conscription))
+				{
+					this.parent.GameData.Cities[newCityIndex].CurrentProductionID = 5;
+				}
+
+				this.parent.GameData.Cities[newCityIndex].FirstFortifiedCityUnits[0] = -1;
+				this.parent.GameData.Cities[newCityIndex].FirstFortifiedCityUnits[1] = -1;
+
+				bool playerHasNoCities = true;
+
+				for (int i = 0; i < 128; i++)
+				{
+					if (this.parent.GameData.Cities[i].PlayerID == playerID && i != newCityIndex)
+					{
+						playerHasNoCities = false;
+					}
+				}
+
+				if (playerHasNoCities)
+				{
+					this.parent.GameData.Cities[newCityIndex].ImprovementFlags = 1;
+				}
+
+				this.parent.GameData.Cities[newCityIndex].BaseTrade = 0;
+				this.parent.GameData.Cities[newCityIndex].PlayerID = (short)playerID;
+
+				for (int i = 0; i < 3; i++)
+				{
+					this.parent.GameData.Cities[newCityIndex].TradeCityIDs[i] = -1;
+				}
+
+				this.parent.GameData.Cities[newCityIndex].SpecialWorkerFlags = 0;
+
+				for (int i = 1; i < 9; i++)
+				{
+					GPoint direction = this.parent.MoveDirections[i];
+
+					// Instruction address 0x0000:0x0307, size: 5
+					TerrainTypeEnum terrainType = this.parent.MapManagement.GetTerrainType(x + direction.X, y + direction.Y);
+
+					if (terrainType == TerrainTypeEnum.Water)
+					{
+						// Instruction address 0x0000:0x0327, size: 5
+						if (playerID == this.parent.GameData.HumanPlayerID ||
+							this.parent.MapManagement.F0_2aea_195d_GetMapGroupSize(x + direction.X, y + direction.Y) > 256)
+						{
+							this.parent.GameData.Cities[newCityIndex].Status |= CityStatusEnum.WaterAccess;
+						}
+					}
+
+					if (terrainType == TerrainTypeEnum.River || terrainType == TerrainTypeEnum.Mountains)
+					{
+						this.parent.GameData.Cities[newCityIndex].Status |= CityStatusEnum.NearRiverOrMountains;
+					}
+				}
+
+				if (playerID == this.parent.GameData.HumanPlayerID && playerHasNoCities)
+				{
+					this.parent.Help.F4_0000_02d3_ShowInstantAdvicePopup("*FIRSTPRODUCT");
+				}
+
+
+				for (int i = 0; i < 45; i++)
+				{
+					GPoint direction = this.parent.MoveDirections[i];
+
+					// Instruction address 0x0000:0x0424, size: 5
+					int newCityX = this.parent.MapManagement.AdjustXPosition(x + direction.X);
+					int newCityY = y + direction.Y;
+
+					if (i > 20)
+					{
+						// Instruction address 0x0000:0x039b, size: 5
+						newCityNameID = this.parent.MapManagement.GetPlayerLandOwnership(newCityX, newCityY);
+
+						if (newCityNameID > 7)
+						{
+							// Instruction address 0x0000:0x03b7, size: 5
+							this.parent.MapManagement.SetPlayerLandOwnership(newCityX, newCityY, 8);
+						}
+					}
+					else
+					{
+						// Instruction address 0x0000:0x03b7, size: 5
+						this.parent.MapManagement.SetPlayerLandOwnership(newCityX, newCityY, playerID);
+					}
+
+					if (playerID != this.parent.GameData.HumanPlayerID && i <= 24 &&
+						(this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(newCityX, newCityY) & TerrainImprovementFlagsEnum.City) != TerrainImprovementFlagsEnum.None &&
+						this.parent.MapManagement.F0_2aea_1369_GetCityOwner(newCityX, newCityY) == this.parent.GameData.HumanPlayerID)
+					{
+						this.parent.GameData.Cities[newCityIndex].VisibleSize = 1;
+
+						// Instruction address 0x0000:0x0406, size: 5
+						this.parent.MapManagement.F0_2aea_1601_UpdateVisibleCellStatus(x, y);
+					}
+				}
+
+				if (playerID == this.parent.GameData.HumanPlayerID)
+				{
+					if (this.parent.GameData.GameSettingFlags.Animations && !this.parent.GlobalPreferences.Debug.FastMode)
+					{
+						this.parent.Animations.F22_0000_0eaf_FoundNewCityAnimation(newCityIndex);
+					}
+
+					// Instruction address 0x0000:0x048a, size: 5
+					this.parent.GameEngine.F0_1ade_03ea_ProcessCityState1AndRefreshMap(newCityIndex);
+
+					// Instruction address 0x0000:0x0492, size: 5
+					this.parent.GameEngine.F0_1238_1b44_RedrawMapWithBlankingEffect();
+				}
+				else
+				{
+					// Instruction address 0x0000:0x04a7, size: 5
+					this.parent.GameData.Cities[newCityIndex].CurrentProductionID = (sbyte)this.parent.GameEngine.F0_1ade_0421_SelectCityProduction(playerID, newCityIndex);
+
+					// Instruction address 0x0000:0x04bb, size: 5			
+					if (this.parent.CityWorker.F0_1d12_6c97_PlayerHasWonder(this.parent.GameData.HumanPlayerID, WonderEnum.ApolloProgram))
+					{
+						this.parent.GameData.MapVisibility[this.parent.GameData.Cities[newCityIndex].Position.X, this.parent.GameData.Cities[newCityIndex].Position.Y] |=
+							(ushort)(1 << this.parent.GameData.HumanPlayerID);
+
+						this.parent.GameData.Cities[newCityIndex].VisibleSize = 1;
+
+						// Instruction address 0x0000:0x04f5, size: 5
+						this.parent.MapManagement.F0_2aea_1601_UpdateVisibleCellStatus(this.parent.GameData.Cities[newCityIndex].Position.X,
+							this.parent.GameData.Cities[newCityIndex].Position.Y);
+					}
+				}
+
+				return newCityIndex;
+			}
+
+			if (playerID != this.parent.GameData.HumanPlayerID)
+			{
+				return -1;
+			}
+
+			this.parent.Var_2f9e_MessageBoxStyle = MenuBoxReportTypeEnum.DomesticAdvisorReport;
+
+			// Instruction address 0x0000:0x0530, size: 5
+			this.parent.MenuBoxDialog.ShowDialog("Sire, our bureaucrats can not\nadminister so many cities.\nWe must remove some of our old\ncities before we build new ones.", 64, 80);
+
+			return -1;
+		}
+
+		/// <summary>
+		/// Gererates a city disaster
+		/// </summary>
+		/// <param name="cityID"></param>
+		public void F20_0000_0540_GenerateCityDisaster(int cityID)
+		{
+			//this.oCPU.Log.EnterBlock($"F20_0000_0540({cityID})");
+
+			// function body
+			int terrainTypeBits = 0;
+
+			for (int i = 0; i < 9; i++)
+			{
+				GPoint direction = this.parent.MoveDirections[i];
+				int newX = this.parent.GameData.Cities[cityID].Position.X + direction.X;
+				int newY = this.parent.GameData.Cities[cityID].Position.Y + direction.Y;
+
+				terrainTypeBits |= 0x1 << (int)this.parent.MapManagement.GetTerrainType(newX, newY);
+			}
+
+			switch (this.parent.CAPI.RNG.Next(10))
+			{
+				case 0:
+					// Earthquake
+					if ((terrainTypeBits & 0x10) != 0 && (this.parent.GameData.Cities[cityID].ImprovementFlags0 & 0xfffe) != 0)
+					{
+						int selectedImprovement = 0;
+
+						while (selectedImprovement == 0 || (this.parent.GameData.Cities[cityID].ImprovementFlags & (0x1 << selectedImprovement)) == 0)
+						{
+							// Instruction address 0x0000:0x05f1, size: 5
+							selectedImprovement = 1 + this.parent.CAPI.RNG.Next(23);
+						}
+
+						this.parent.GameData.Cities[cityID].ImprovementFlags |= (uint)(0x1 << selectedImprovement);
+						this.parent.GameData.Cities[cityID].ImprovementFlags ^= (uint)(0x1 << selectedImprovement);
+
+						// Instruction address 0x0000:0x064c, size: 5
+						ShowDisasterMessage(cityID, $"Earthquake in {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}!",
+							$"{this.parent.GameData.GetImprovementType(selectedImprovement + 1).Name} destroyed.\n");
+					}
+					break;
+
+				case 1:
+					// Plague (missing aqueduct)
+					if (!this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(this.parent.GameData.Cities[cityID].PlayerID, TechnologyAdvanceEnum.Medicine) &&
+						this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(this.parent.GameData.Cities[cityID].PlayerID,
+							this.parent.GameData.Improvements[(int)ImprovementEnum.Aqueduct].RequiredDiscovery) &&
+						!this.parent.GameData.Cities[cityID].HasImprovement(ImprovementEnum.Aqueduct))
+					{
+						if (this.parent.GameData.Cities[cityID].ActualSize != 0)
+						{
+							this.parent.GameData.Cities[cityID].ActualSize -= (sbyte)(this.parent.GameData.Cities[cityID].ActualSize / 4);
+						}
+
+						// Instruction address 0x0000:0x06e1, size: 5
+						ShowDisasterMessage(cityID, $"Plague in {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}!", "Scores perish!\nCitizens demand AQUEDUCT.\n");
+					}
+					break;
+
+				case 2:
+					// Floods strike (missing CityWalls)
+					if ((terrainTypeBits & 0x800) != 0 &&
+						this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(this.parent.GameData.Cities[cityID].PlayerID,
+							this.parent.GameData.Improvements[(int)ImprovementEnum.CityWalls].RequiredDiscovery) &&
+						!this.parent.GameData.Cities[cityID].HasImprovement(ImprovementEnum.CityWalls))
+					{
+						if (this.parent.GameData.Cities[cityID].ActualSize > 1)
+						{
+							this.parent.GameData.Cities[cityID].ActualSize -= (sbyte)(this.parent.GameData.Cities[cityID].ActualSize / 4);
+						}
+
+						// Instruction address 0x0000:0x073c, size: 5
+						ShowDisasterMessage(cityID, $"Floods strike {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}!", "Houses washed away.\nCitizens demand CITY WALLS.\n");
+					}
+					break;
+
+				case 3:
+					// Volcano erupts
+					if ((terrainTypeBits & 0x20) != 0 &&
+						this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(this.parent.GameData.Cities[cityID].PlayerID,
+							this.parent.GameData.Improvements[(int)ImprovementEnum.Temple].RequiredDiscovery) &&
+						!this.parent.GameData.Cities[cityID].HasImprovement(ImprovementEnum.Temple))
+					{
+						if (this.parent.GameData.Cities[cityID].ActualSize > 1)
+						{
+							this.parent.GameData.Cities[cityID].ActualSize -= (sbyte)(this.parent.GameData.Cities[cityID].ActualSize / 3);
+						}
+
+						// Instruction address 0x0000:0x0788, size: 5
+						ShowDisasterMessage(cityID, $"Volcano erupts near {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}!", "Citizens flee in terror.\nCitizens demand TEMPLE.\n");
+					}
+					break;
+
+
+				case 4:
+					// Famine strikes
+					if (this.parent.GameData.Cities[cityID].ActualSize != 0 &&
+						this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(this.parent.GameData.Cities[cityID].PlayerID,
+							this.parent.GameData.Improvements[(int)ImprovementEnum.Granary].RequiredDiscovery) &&
+						!this.parent.GameData.Cities[cityID].HasImprovement(ImprovementEnum.Granary))
+					{
+						this.parent.GameData.Cities[cityID].FoodCount = 0;
+						this.parent.GameData.Cities[cityID].ActualSize -= (sbyte)(this.parent.GameData.Cities[cityID].ActualSize / 3);
+
+						// Instruction address 0x0000:0x07dd, size: 5
+						ShowDisasterMessage(cityID, $"Famine strikes {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}!", "Scores perish.\nCitizens demand GRANARY.\n");
+					}
+					break;
+
+				case 5:
+					// Fire sweeps
+					if ((this.parent.GameData.Cities[cityID].ImprovementFlags & 0xfffe) != 0 &&
+						this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(this.parent.GameData.Cities[cityID].PlayerID,
+							this.parent.GameData.Improvements[(int)ImprovementEnum.Aqueduct].RequiredDiscovery) &&
+						!this.parent.GameData.Cities[cityID].HasImprovement(ImprovementEnum.Aqueduct))
+					{
+						// Instruction address 0x0000:0x0839, size: 5
+						int selectedImprovement = 0;
+
+						while (selectedImprovement == 0 || (this.parent.GameData.Cities[cityID].ImprovementFlags & (0x1 << selectedImprovement)) == 0)
+						{
+							// Instruction address 0x0000:0x05f1, size: 5
+							selectedImprovement = 1 + this.parent.CAPI.RNG.Next(23);
+						}
+
+						this.parent.GameData.Cities[cityID].ImprovementFlags |= (uint)(0x1 << selectedImprovement);
+						this.parent.GameData.Cities[cityID].ImprovementFlags ^= (uint)(0x1 << selectedImprovement);
+
+						// Instruction address 0x0000:0x08a6, size: 5
+						ShowDisasterMessage(cityID, $"Fire sweeps through {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}!",
+							$"{this.parent.GameData.GetImprovementType(selectedImprovement + 1).Name} destroyed.\nCitizens demand AQUEDUCT.\n");
+					}
+					break;
+
+				case 6:
+					// Pirates plunder
+					if ((terrainTypeBits & 0x400) != 0 && !this.parent.GameData.Cities[cityID].HasImprovement(ImprovementEnum.Barracks))
+					{
+						this.parent.GameData.Cities[cityID].FoodCount = 0;
+						this.parent.GameData.Cities[cityID].ShieldsCount = 0;
+
+						// Instruction address 0x0000:0x08d1, size: 5
+						ShowDisasterMessage(cityID, $"Pirates plunder {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}!", "Production halted, Food Stolen.\nCitizens demand BARRACKS.\n");
+					}
+					break;
+
+				case 7:
+				case 8:
+				case 9:
+					// Civil unrest
+					// Instruction address 0x0000:0x08ef, size: 5
+					this.parent.CityWorker.F0_1d12_0045_ProcessCityState(cityID, -1);
+
+					if (this.parent.Var_70e2_CityHappyCitizenCount < this.parent.Var_70e4_CityUnhappyCitizenCount)
+					{
+						string message = "";
+
+						// Instruction address 0x0000:0x090c, size: 5
+						switch (this.parent.CAPI.RNG.Next(3))
+						{
+							case 0:
+								// Instruction address 0x0000:0x092c, size: 5
+								message = $"Rioting in {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}!";
+								break;
+
+							case 1:
+								// Instruction address 0x0000:0x092c, size: 5
+								message = $"Corruption in {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}!";
+								break;
+
+							case 2:
+								// Instruction address 0x0000:0x092c, size: 5
+								message = $"Scandal in {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}!";
+								break;
+						}
+
+						// Instruction address 0x0000:0x0937, size: 5
+						StringBuilder description = new();
+
+						description.Append("Citizens demand ");
+
+						if (!this.parent.GameData.Cities[cityID].HasImprovement(ImprovementEnum.Temple))
+						{
+							// Instruction address 0x0000:0x09c8, size: 5
+							description.Append($"{this.parent.GameData.Improvements[(int)ImprovementEnum.Temple].Name}\n");
+						}
+						else if (!this.parent.GameData.Cities[cityID].HasImprovement(ImprovementEnum.Courthouse))
+						{
+							// Instruction address 0x0000:0x09c8, size: 5
+							description.Append($"{this.parent.GameData.Improvements[(int)ImprovementEnum.Courthouse].Name}\n");
+						}
+						else if (!this.parent.GameData.Cities[cityID].HasImprovement(ImprovementEnum.MarketPlace))
+						{
+							// Instruction address 0x0000:0x09c8, size: 5
+							description.Append($"{this.parent.GameData.Improvements[(int)ImprovementEnum.MarketPlace].Name}\n");
+						}
+						else if (this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(this.parent.GameData.Cities[cityID].PlayerID,
+								this.parent.GameData.Improvements[(int)ImprovementEnum.Cathedral].RequiredDiscovery) &&
+							!this.parent.GameData.Cities[cityID].HasImprovement(ImprovementEnum.Cathedral))
+						{
+							// Instruction address 0x0000:0x09c8, size: 5
+							description.Append($"{this.parent.GameData.Improvements[(int)ImprovementEnum.Cathedral].Name}\n");
+						}
+						else
+						{
+							// Instruction address 0x0000:0x09c8, size: 5
+							description.Append("lower taxes.\n");
+						}
+
+						if ((this.parent.GameData.PlayerFlags & (0x1 << this.parent.GameData.Cities[cityID].PlayerID)) != 0)
+						{
+							// Instruction address 0x0000:0x09f3, size: 5
+							this.parent.MenuBoxDialog.ShowDialog($"{message}\n{description}", 100, 80);
+
+							// Instruction address 0x0000:0x0a07, size: 5
+							this.parent.PlayerTurn.F0_1403_3ed7_DrawVisibleCell(this.parent.GameData.Cities[cityID].Position.X, this.parent.GameData.Cities[cityID].Position.Y);
+						}
+
+						this.parent.GameData.Cities[cityID].FoodCount = 0;
+						this.parent.GameData.Cities[cityID].ShieldsCount = 0;
+						int happinessScore = 4;
+						int happyCityID = -1;
+
+						if (this.parent.Var_70e2_CityHappyCitizenCount <= this.parent.Var_70e4_CityUnhappyCitizenCount)
+						{
+							if (!this.parent.GameData.Cities[cityID].HasImprovement(ImprovementEnum.Palace) &&
+								this.parent.GameData.Players[this.parent.GameData.Cities[cityID].PlayerID].CityCount > 3)
+							{
+								for (int i = 0; i < 128; i++)
+								{
+									if (i != cityID && this.parent.GameData.Cities[i].Status != CityStatusEnum.Invalid)
+									{
+										// Instruction address 0x0000:0x0a9a, size: 5
+										this.parent.CityWorker.F0_1d12_0045_ProcessCityState(i, -1);
+
+										int cityScore = ((this.parent.Var_70e2_CityHappyCitizenCount - this.parent.Var_70e4_CityUnhappyCitizenCount) * 32) /
+											this.parent.MapManagement.GetDistance(this.parent.GameData.Cities[cityID].Position, this.parent.GameData.Cities[i].Position);
+
+										if (cityScore > happinessScore)
+										{
+											happinessScore = cityScore;
+											happyCityID = i;
+										}
+									}
+								}
+
+								if (happyCityID != -1 && this.parent.GameData.Cities[happyCityID].PlayerID != this.parent.GameData.Cities[cityID].PlayerID)
+								{
+									if ((this.parent.GameData.MapVisibility[this.parent.GameData.Cities[happyCityID].Position.X,
+										this.parent.GameData.Cities[happyCityID].Position.Y] & (0x1 << this.parent.GameData.HumanPlayerID)) != 0)
+									{
+										// Instruction address 0x0000:0x0b8a, size: 5
+										this.parent.MenuBoxDialog.ShowDialog($"Residents of {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)} admire\nthe prosperity of " +
+											$"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(happyCityID)}.\n", 80, 80);
+									}
+
+									this.parent.DiplomatActions.F22_0000_0af5_InciteCityRevolt(cityID, this.parent.GameData.Cities[happyCityID].PlayerID);
+								}
+							}
+						}
+					}
+					break;
+			}
+		}
+
+		private void ShowDisasterMessage(int cityID, string message, string description)
+		{
+			if ((this.parent.GameData.PlayerFlags & (0x1 << this.parent.GameData.Cities[cityID].PlayerID)) != 0)
+			{
+				this.parent.Var_2f9e_MessageBoxStyle = MenuBoxReportTypeEnum.DomesticAdvisorReport;
+
+				// Instruction address 0x0000:0x0bf9, size: 5
+				this.parent.MenuBoxDialog.ShowDialog($"{message}\n{description}", 100, 80);
+
+				// Instruction address 0x0000:0x0c0d, size: 5
+				this.parent.PlayerTurn.F0_1403_3ed7_DrawVisibleCell(this.parent.GameData.Cities[cityID].Position.X, this.parent.GameData.Cities[cityID].Position.Y);
+			}
+			else
+			{
+				if ((this.parent.GameData.MapVisibility[this.parent.GameData.Cities[cityID].Position.X,
+					this.parent.GameData.Cities[cityID].Position.Y] & (0x1 << this.parent.GameData.HumanPlayerID)) != 0)
+				{
+					this.parent.Var_2f9e_MessageBoxStyle = MenuBoxReportTypeEnum.TravelersReport;
+
+					// Instruction address 0x0000:0x0c73, size: 5
+					this.parent.MenuBoxDialog.ShowDialog(message, 100, 64);
+
+					// Instruction address 0x0000:0x0c9b, size: 5
+					this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(this.parent.GameData.HumanPlayerID,
+						this.parent.GameData.Cities[cityID].Position.X - 10, this.parent.GameData.Cities[cityID].Position.Y - 6);
+				}
+			}
+		}
+
+		/// <summary>
+		/// Recalculate game current score and show the dialog if showDialog is true
+		/// </summary>
+		/// <param name="playerID"></param>
+		/// <param name="showDialog"></param>
+		/// <returns></returns>
+		public int F20_0000_0ca9_ShowCivilizationScorePopup(int playerID, bool showDialog)
+		{
+			//this.oCPU.Log.EnterBlock($"F20_0000_0ca9_ShowCivilizationScorePopup({playerID}, {flag})");
+
+			// function body
+			int bitmapYStep = 8;
+
+			if (showDialog)
+			{
+				this.parent.Var_aa_Screen0_Rectangle.ScreenID = 1;
+			}
+
+			while (true)
+			{
+				if (showDialog)
+				{
+					this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+					this.parent.Reports.F14_0000_001c_DrawReportScreen("CIVILIZATION SCORE", 3);
+				}
+
+				this.parent.GameData.Players[0].Score = 0;
+
+				if (showDialog && (this.parent.GameData.SpaceshipFlags & 0x100) != 0)
+				{
+					// Instruction address 0x0000:0x0cfd, size: 5
+					this.parent.DrawTools.DrawCenteredStringToScreen0("SCORING COMPLETED", 160, 100, 15);
+
+					this.parent.Var_aa_Screen0_Rectangle.ScreenID = 0;
+
+					// Instruction address 0x0000:0x0d22, size: 5
+					this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+
+					// Instruction address 0x0000:0x0d2a, size: 5
+					this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+
+					// Instruction address 0x0000:0x0d34, size: 5
+					this.parent.GameEngine.F0_1238_1b44_RedrawMapWithBlankingEffect();
+
+					return 0;
+				}
+				else
+				{
+					int yPosition = 26;
+					int yPosition1 = 26;
+					int xPosition = 999;
+					int bitmapX = 999;
+					int bitmapY = 26;
+
+					int oldTaxRate = this.parent.GameData.Players[playerID].TaxRate;
+					this.parent.GameData.Players[playerID].TaxRate = (short)(6 - this.parent.GameData.Players[playerID].ScienceTaxRate);
+
+					int citizenCount = 0;
+
+					for (int i = 0; i < 128; i++)
+					{
+						if (this.parent.GameData.Cities[i].Status != CityStatusEnum.Invalid && this.parent.GameData.Cities[i].PlayerID == playerID)
+						{
+							// Instruction address 0x0000:0x0e63, size: 5
+							this.parent.CityWorker.F0_1d12_0045_ProcessCityState(i, -1);
+
+							if (showDialog)
+							{
+								for (int j = 0; j < this.parent.Var_70e2_CityHappyCitizenCount; j++)
+								{
+									F20_0000_13f8_DrawBitmap(ref bitmapX, ref bitmapY, bitmapYStep, j & 1);
+								}
+
+								int cityPopulationBonus = this.parent.GameData.Cities[i].ActualSize - this.parent.Var_70e2_CityHappyCitizenCount -
+									this.parent.Var_70e4_CityUnhappyCitizenCount - this.parent.Var_e8b8;
+
+								for (int j = 0; j < cityPopulationBonus; j++)
+								{
+									F20_0000_13f8_DrawBitmap(ref bitmapX, ref bitmapY, bitmapYStep, 2 + (j & 1));
+								}
+
+								for (int j = 0; j < this.parent.Var_70e4_CityUnhappyCitizenCount; j++)
+								{
+									F20_0000_13f8_DrawBitmap(ref bitmapX, ref bitmapY, bitmapYStep, 4 + (j & 1));
+								}
+
+								for (int j = 0; j < this.parent.Var_e8b8; j++)
+								{
+									// Instruction address 0x0000:0x0e03, size: 5
+									F20_0000_13f8_DrawBitmap(ref bitmapX, ref bitmapY, bitmapYStep, 5 + this.parent.CityWorker.F0_1d12_6da1_GetSpecialWorkerFlags(j));
+								}
+							}
+
+							citizenCount += this.parent.GameData.Cities[i].ActualSize + this.parent.Var_70e2_CityHappyCitizenCount - this.parent.Var_70e4_CityUnhappyCitizenCount;
+						}
+					}
+
+					this.parent.GameData.Players[playerID].TaxRate = (short)oldTaxRate;
+					this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].TotalCitizenCount = (short)citizenCount;
+
+					if (showDialog)
+					{
+						// Instruction address 0x0000:0x0ef1, size: 5
+						this.parent.DrawTools.DrawStringWithShadow($"{this.parent.GameData.Players[playerID].Nationality} " +
+							$"Citizens ({this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].TotalCitizenCount})", 16, yPosition1, 15);
+					}
+
+					yPosition = bitmapY + 16;
+					yPosition1 = bitmapY + 16;
+					xPosition = 999;
+
+					this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].AchievementScore = 0;
+
+					for (int i = 1; i < 22; i++)
+					{
+						int wonderCityID = this.parent.GameData.WonderCityID[i];
+
+						if (wonderCityID != -1 && wonderCityID != 128 && this.parent.GameData.Cities[wonderCityID].PlayerID == playerID)
+						{
+							if (showDialog && yPosition < 180)
+							{
+								xPosition += 152;
+
+								if (xPosition > 300)
+								{
+									// Instruction address 0x0000:0x0f5a, size: 5
+									yPosition += this.parent.CommonTools.CheckValueRange(bitmapYStep + 2, 8, 99);
+									xPosition = 16;
+								}
+
+								// Instruction address 0x0000:0x0f8c, size: 5
+								this.parent.CityWorker.F0_1d12_7045_DrawWonderOrImprovement(i + 24, xPosition, yPosition - 2);
+
+								// Instruction address 0x0000:0x0fac, size: 5
+								this.parent.DrawTools.DrawStringToScreen0(this.parent.GameData.Wonders[i].Name, xPosition + 20, yPosition, 11);
+							}
+
+							this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].AchievementScore += 20;
+						}
+					}
+
+					if (showDialog)
+					{
+						// Instruction address 0x0000:0x1041, size: 5
+						this.parent.DrawTools.DrawStringWithShadow($"{this.parent.GameData.Players[playerID].Nationality} " +
+							$"Achievements ({this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].AchievementScore})", 16, yPosition1, 15);
+
+						yPosition += 10;
+					}
+
+					this.parent.GameData.Players[0].Score = (short)(this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].AchievementScore +
+						this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].TotalCitizenCount);
+
+					if (this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].SpaceshipPopulation != 0 &&
+						this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].SpaceshipSuccessRate != 0)
+					{
+						int spaceshipScore = Math.Max((this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].SpaceshipSuccessRate *
+							this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].SpaceshipPopulation) / 2, 0);
+
+						if (this.parent.GameData.Players[parent.GameData.HumanPlayerID].SpaceshipETAYear == parent.GameData.Year)
+						{
+							this.parent.GameData.Players[0].Score += (short)spaceshipScore;
+						}
+
+						if (showDialog && yPosition < 184)
+						{
+							// Instruction address 0x0000:0x110c, size: 5
+							this.parent.DrawTools.DrawStringWithShadow(
+								$"SpaceShip: ({spaceshipScore}{((this.parent.GameData.Players[parent.GameData.HumanPlayerID].SpaceshipETAYear != parent.GameData.Year) ? " possible" : "")})",
+								16, yPosition, 15);
+
+							yPosition += 10;
+						}
+					}
+
+					StringBuilder scoreText = new();
+
+					if (this.parent.GameData.PollutedSquareCount != 0)
+					{
+						int pollutedSquareScore = this.parent.GameData.PollutedSquareCount * -10;
+
+						// Instruction address 0x0000:0x112c, size: 5
+						scoreText.Append($"Pollution: {pollutedSquareScore}");
+
+						this.parent.GameData.Players[0].Score += (short)pollutedSquareScore;
+					}
+
+					if (this.parent.GameData.Year > 0 && this.parent.GameData.PeaceTurnCount != 0)
+					{
+						// Instruction address 0x0000:0x1191, size: 5
+						int peaceTurnScore = this.parent.CommonTools.CheckValueRange(this.parent.GameData.PeaceTurnCount * 3, 0, 100);
+
+						if (scoreText.Length > 0)
+						{
+							scoreText.Append(", ");
+						}
+
+						// Instruction address 0x0000:0x11a4, size: 5
+						scoreText.Append($"Peace: {peaceTurnScore}");
+
+						this.parent.GameData.Players[0].Score += (short)peaceTurnScore;
+					}
+
+					if (this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].FutureTechnologyCount != 0)
+					{
+						int futureTechnologyScore = this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].FutureTechnologyCount * 5;
+
+						if (scoreText.Length > 0)
+						{
+							scoreText.Append(", ");
+						}
+
+						// Instruction address 0x0000:0x11f2, size: 5
+						scoreText.Append($"Future Tech: {futureTechnologyScore}");
+
+						this.parent.GameData.Players[0].Score += (short)futureTechnologyScore;
+					}
+
+					if (showDialog && yPosition < 184 && scoreText.Length > 0)
+					{
+						// Instruction address 0x0000:0x125d, size: 5
+						this.parent.DrawTools.DrawStringWithShadow(scoreText.ToString(), 16, yPosition, 15);
+
+						yPosition += 10;
+					}
+
+					if (this.parent.GameData.Players[0].Score < 0)
+					{
+						this.parent.GameData.Players[0].Score = 0;
+					}
+
+					int bonusScore = -1;
+
+					if (this.parent.Var_b884 != 0)
+					{
+						bonusScore = (550 - this.parent.GameData.TurnCount) * 2 + (this.parent.GameData.AIOpponentCount * 100) + 400;
+					}
+
+					if (showDialog && yPosition < 186)
+					{
+						if (bonusScore > this.parent.GameData.Players[0].Score)
+						{
+							// Instruction address 0x0000:0x12de, size: 5
+							this.parent.DrawTools.DrawStringWithShadow($"Bonus Score: {bonusScore}", 16, yPosition, 15);
+						}
+						else
+						{
+							// Instruction address 0x0000:0x12ab, size: 5
+							this.parent.DrawTools.DrawStringWithShadow($"Total Score: {this.parent.GameData.Players[0].Score}", 16, yPosition, 15);
+						}
+					}
+
+					if (bonusScore > this.parent.GameData.Players[0].Score)
+					{
+						this.parent.GameData.Players[0].Score = (short)bonusScore;
+					}
+
+					if (yPosition < 186)
+						break;
+
+					bitmapYStep--;
+				}
+
+				this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].TotalPlayerScore = this.parent.GameData.Players[0].Score;
+
+				if (showDialog)
+				{
+					// Instruction address 0x0000:0x136f, size: 5
+					this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 35, 192, 250, 7, 8);
+
+					if (this.parent.GameData.Players[0].Score > 0)
+					{
+						// Instruction address 0x0000:0x13b4, size: 5
+						this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 35, 192,
+							this.parent.CommonTools.CheckValueRange(this.parent.GameData.Players[0].Score / 4, 0, 250), 7, 11);
+					}
+
+					this.parent.Var_aa_Screen0_Rectangle.ScreenID = 0;
+
+					// Instruction address 0x0000:0x13d9, size: 5
+					this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+
+					// Instruction address 0x0000:0x13e1, size: 5
+					this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+
+					// Instruction address 0x0000:0x13eb, size: 5
+					this.parent.GameEngine.F0_1238_1b44_RedrawMapWithBlankingEffect();
+				}
+			}
+
+			return this.parent.GameData.Players[0].Score;
+		}
+
+		/// <summary>
+		/// Advance the current bitmap position and draw a bitmap
+		/// </summary>
+		/// <param name="x"></param>
+		/// <param name="y"></param>
+		/// <param name="yStep"></param>
+		/// <param name="bitmapIndex"></param>
+		private void F20_0000_13f8_DrawBitmap(ref int x, ref int y, int yStep, int bitmapIndex)
+		{
+			//this.oCPU.Log.EnterBlock($"F20_0000_13f8({param1})");
+
+			// function body
+			x += 8;
+
+			if (x > 292)
+			{
+				y += yStep;
+				x = 16 + ((y / 2) & 0x4);
+			}
+
+			if (y < 161)
+			{
+				// Instruction address 0x0000:0x143a, size: 5
+				this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, x, y, this.parent.Array_6e96[bitmapIndex]);
+			}
 		}
 	}
 }

@@ -626,6 +626,8 @@ namespace OpenCivOne
 					if (unit != null)
 					{
 						unit.RemainingMoves = 0;
+						unit.GoToDestination = OpenCivOneGame.InvalidPosition;
+						unit.GoToNextDirection = -1;
 					}
 					break;
 
@@ -736,7 +738,7 @@ namespace OpenCivOne
 						{
 							unit.RemainingMoves = 0;
 
-							int local_3a = (short)this.parent.Overlay_20.F20_0000_0000(playerID, unit.Position.X, unit.Position.Y, 1);
+							int local_3a = this.parent.GameEngine.F20_0000_0000_FindNewCity(playerID, unit.Position.X, unit.Position.Y, 1);
 
 							if (local_3a != -1)
 							{
@@ -1514,7 +1516,7 @@ namespace OpenCivOne
 					}
 					else
 					{
-						this.parent.Overlay_20.F20_0000_0ca9_ShowCivilizationScorePopup(this.parent.GameData.HumanPlayerID, true);
+						this.parent.GameEngine.F20_0000_0ca9_ShowCivilizationScorePopup(this.parent.GameData.HumanPlayerID, true);
 					}
 					break;
 

@@ -9,7 +9,7 @@ namespace OpenCivOne
 		public UnitTypeEnum UnitType = UnitTypeEnum.None;
 		public UnitStatusEnum Status = UnitStatusEnum.None;
 		public GPoint Position = new GPoint(-1);
-		public short RemainingMoves = 0;
+		private short _remainingMoves = 0;
 		public short SpecialMoves = 0;
 		public short NextUnitID = 0;
 		public short PlayerID = 0;
@@ -40,7 +40,7 @@ namespace OpenCivOne
 			unit.Status = (UnitStatusEnum)LoadAndSave.ReadUInt8(stream);
 			unit.Position = new((sbyte)LoadAndSave.ReadUInt8(stream), (sbyte)LoadAndSave.ReadUInt8(stream));
 			unit.UnitType = (UnitTypeEnum)((sbyte)LoadAndSave.ReadUInt8(stream));
-			unit.RemainingMoves = (sbyte)LoadAndSave.ReadUInt8(stream);
+			unit._remainingMoves = (sbyte)LoadAndSave.ReadUInt8(stream);
 			unit.SpecialMoves = (sbyte)LoadAndSave.ReadUInt8(stream);
 			unit.goToDestination = new((sbyte)LoadAndSave.ReadUInt8(stream), (sbyte)LoadAndSave.ReadUInt8(stream));
 			unit.goToNextDirection = (sbyte)LoadAndSave.ReadUInt8(stream);
@@ -57,7 +57,7 @@ namespace OpenCivOne
 			stream.WriteByte((byte)((sbyte)this.Position.X));
 			stream.WriteByte((byte)((sbyte)this.Position.Y));
 			stream.WriteByte((byte)((sbyte)this.UnitType));
-			stream.WriteByte((byte)((sbyte)this.RemainingMoves));
+			stream.WriteByte((byte)((sbyte)this._remainingMoves));
 			stream.WriteByte((byte)((sbyte)this.SpecialMoves));
 			stream.WriteByte((byte)((sbyte)this.goToDestination.X));
 			stream.WriteByte((byte)((sbyte)this.goToDestination.Y));
@@ -65,6 +65,12 @@ namespace OpenCivOne
 			stream.WriteByte((byte)(this.VisibleByPlayer & 0xff));
 			stream.WriteByte((byte)((sbyte)this.NextUnitID));
 			stream.WriteByte((byte)((sbyte)this.HomeCityID));
+		}
+
+		public short RemainingMoves
+		{
+			get => this._remainingMoves;
+			set => this._remainingMoves = value;
 		}
 
 		public GPoint GoToDestination

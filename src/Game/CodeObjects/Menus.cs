@@ -526,7 +526,7 @@ namespace OpenCivOne
 					break;
 
 				case 2: // Civilization Score
-					this.parent.Overlay_20.F20_0000_0ca9_ShowCivilizationScorePopup(this.parent.GameData.HumanPlayerID, true);
+					this.parent.GameEngine.F20_0000_0ca9_ShowCivilizationScorePopup(this.parent.GameData.HumanPlayerID, true);
 					break;
 
 				case 3: // World Map

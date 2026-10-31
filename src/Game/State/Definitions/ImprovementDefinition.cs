@@ -14,20 +14,20 @@ namespace OpenCivOne
 		public string Name = ""; // (24 bytes)
 		public int Cost = 0;
 		public int MaintenanceCost = 0;
-		public TechnologyAdvanceEnum RequiresTechnology = TechnologyAdvanceEnum.None;
-		public TechnologyAdvanceEnum ObsoletesAfterTechnology = TechnologyAdvanceEnum.None;
+		public TechnologyAdvanceEnum RequiredDiscovery = TechnologyAdvanceEnum.None;
+		public TechnologyAdvanceEnum ObsoletesAfterDiscovery = TechnologyAdvanceEnum.None;
 
 		public ImprovementDefinition()
 		{ }
 
-		public ImprovementDefinition(int id, string name, int cost, int maintenanceCost, TechnologyAdvanceEnum requiresTechnology, TechnologyAdvanceEnum obsoletesAfterTechnology)
+		public ImprovementDefinition(int id, string name, int cost, int maintenanceCost, TechnologyAdvanceEnum requiredDiscovery, TechnologyAdvanceEnum obsoletesAfterDiscovery)
 		{
 			this.ID = id;
 			this.Name = name;
 			this.Cost = cost;
 			this.MaintenanceCost = maintenanceCost;
-			this.RequiresTechnology = requiresTechnology;
-			this.ObsoletesAfterTechnology = obsoletesAfterTechnology;
+			this.RequiredDiscovery = requiredDiscovery;
+			this.ObsoletesAfterDiscovery = obsoletesAfterDiscovery;
 		}
 	}
 }

@@ -467,7 +467,7 @@ namespace OpenCivOne
 
 				uint newWorkerFlags = 0;
 
-				if (((ushort)this.parent.GameData.PlayerFlags & (1 << this.Var_6548_PlayerID)) != 0 ||
+				if ((this.parent.GameData.PlayerFlags & (1 << this.Var_6548_PlayerID)) != 0 ||
 					((cityID + this.parent.GameData.TurnCount) & 0x3) != 0 ||
 					(city.Status & CityStatusEnum.CivilDisorder) != CityStatusEnum.None || this.Var_70e8 != 0)
 				{
@@ -3816,8 +3816,8 @@ namespace OpenCivOne
 				// Instruction address 0x1d12:0x6cb9, size: 5
 				ImprovementDefinition wonder = this.parent.GameData.Wonders[(int)wonderType];
 
-				if (wonder.ObsoletesAfterTechnology != TechnologyAdvanceEnum.None &&
-					this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(i, wonder.ObsoletesAfterTechnology))
+				if (wonder.ObsoletesAfterDiscovery != TechnologyAdvanceEnum.None &&
+					this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(i, wonder.ObsoletesAfterDiscovery))
 				{
 					break;
 				}
@@ -3849,8 +3849,8 @@ namespace OpenCivOne
 			for (i = 1; i < 8; i++)
 			{
 				// Instruction address 0x1d12:0x6d15, size: 5
-				if (this.parent.GameData.Wonders[wonderID].ObsoletesAfterTechnology != TechnologyAdvanceEnum.None &&
-					this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(i, this.parent.GameData.Wonders[wonderID].ObsoletesAfterTechnology))
+				if (this.parent.GameData.Wonders[wonderID].ObsoletesAfterDiscovery != TechnologyAdvanceEnum.None &&
+					this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(i, this.parent.GameData.Wonders[wonderID].ObsoletesAfterDiscovery))
 				{
 					break;
 				}
@@ -4073,34 +4073,34 @@ namespace OpenCivOne
 		/// <summary>
 		/// ?
 		/// </summary>
-		/// <param name="xSrc"></param>
-		/// <param name="xDst"></param>
-		/// <param name="yDst"></param>
-		public void F0_1d12_7045_DrawWonderOrImprovement(int xSrc, int xDst, int yDst)
+		/// <param name="xFrom"></param>
+		/// <param name="xTo"></param>
+		/// <param name="yTo"></param>
+		public void F0_1d12_7045_DrawWonderOrImprovement(int xFrom, int xTo, int yTo)
 		{
 			//this.CPU.Log.EnterBlock($"F0_1d12_7045({xPosSrc}, {xPosDst}, {yPosDst})");
 
 			// function body
-			if (xSrc < 22 || xSrc > 24)
+			if (xFrom < 22 || xFrom > 24)
 			{
-				xSrc--;
+				xFrom--;
 
-				if (xSrc >= 24)
+				if (xFrom >= 24)
 				{
-					xSrc -= 3;
+					xFrom -= 3;
 				}
 
-				if (xSrc >= 40)
+				if (xFrom >= 40)
 				{
 					// Instruction address 0x1d12:0x70c1, size: 5
-					this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19e8_Screen2_Rectangle, ((xSrc & 1) * 19) + 161, 100, 18, 10,
-						this.parent.Var_aa_Screen0_Rectangle, xDst, yDst);
+					this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19e8_Screen2_Rectangle, ((xFrom & 1) * 19) + 161, 100, 18, 10,
+						this.parent.Var_aa_Screen0_Rectangle, xTo, yTo);
 				}
 				else
 				{
 					// Instruction address 0x1d12:0x70c1, size: 5
-					this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19e8_Screen2_Rectangle, ((xSrc / 5) * 19) + 161, ((xSrc % 5) * 10) + 50, 18, 10,
-						this.parent.Var_aa_Screen0_Rectangle, xDst, yDst);
+					this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19e8_Screen2_Rectangle, ((xFrom / 5) * 19) + 161, ((xFrom % 5) * 10) + 50, 18, 10,
+						this.parent.Var_aa_Screen0_Rectangle, xTo, yTo);
 				}
 			}
 		}

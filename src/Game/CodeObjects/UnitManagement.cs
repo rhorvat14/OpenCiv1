@@ -1646,7 +1646,7 @@ namespace OpenCivOne
 				this.parent.MenuBoxDialog.ShowDialog("You have discovered\nan advanced tribe.\n", 100, 80);
 			}
 
-			this.parent.Overlay_20.F20_0000_0000(playerID,
+			this.parent.GameEngine.F20_0000_0000_FindNewCity(playerID,
 				this.parent.GameData.Players[playerID].Units[unitID].Position.X, this.parent.GameData.Players[playerID].Units[unitID].Position.Y, 1);
 
 			if (playerID == this.parent.GameData.HumanPlayerID)
