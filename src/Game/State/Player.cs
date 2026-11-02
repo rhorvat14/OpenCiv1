@@ -54,7 +54,7 @@ namespace OpenCivOne
 		public short[] LostUnits = new short[(int)UnitTypeEnum.Max];
 
 		// Spaceship
-		public sbyte[] SpaceshipData = new sbyte[180];
+		public sbyte[,] SpaceshipData = new sbyte[15, 12];
 		public short SpaceshipPopulation = 0;
 		public short SpaceshipETAYear = 0;
 		public short SpaceshipLaunchYear = 0;
@@ -123,9 +123,12 @@ namespace OpenCivOne
 				this.ContinentPolicies[i] = new ContinentPolicy();
 			}
 
-			for (int i = 0; i < this.SpaceshipData.Length; i++)
+			for (int i = 0; i < this.SpaceshipData.GetLength(0); i++)
 			{
-				this.SpaceshipData[i] = -1;
+				for (int j = 0; j < this.SpaceshipData.GetLength(1); j++)
+				{
+					this.SpaceshipData[i, j] = -1;
+				}
 			}
 
 			for (int i = 0; i < this.PalaceLevels.Length; i++)

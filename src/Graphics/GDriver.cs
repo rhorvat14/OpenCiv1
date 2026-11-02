@@ -1,5 +1,6 @@
 using Avalonia.Media;
 using IRB.Collections.Generic;
+using IRB.RNG;
 using IRB.VirtualCPU;
 using OpenCivOne.Resources;
 using OpenCivOne.UI;
@@ -274,7 +275,7 @@ namespace OpenCivOne.Graphics
 				{
 					if (this.screens.ContainsKey(screenID))
 					{
-						RandomMT19937 oRNG = new RandomMT19937();
+						MT19937 oRNG = new MT19937();
 						GBitmap screen0 = this.screens.GetValueByKey(0);
 						GBitmap newScreen = this.screens.GetValueByKey(screenID);
 						bool[,] aPixels = new bool[newScreen.Width, newScreen.Height];

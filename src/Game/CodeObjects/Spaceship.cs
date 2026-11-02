@@ -1,5 +1,6 @@
 using IRB.VirtualCPU;
 using OpenCivOne.Graphics;
+using System.Diagnostics;
 using System.Text;
 
 namespace OpenCivOne
@@ -8,12 +9,12 @@ namespace OpenCivOne
 	{
 		private OpenCivOneGame parent;
 
-		private GBitmap?[] spaceshipBitmaps = new GBitmap?[10]; // 0x682a + 10 * 2 - 1 = 0x683d
+		private GBitmap?[] spaceshipBitmaps = new GBitmap?[9]; // 0x682a + 10 * 2 - 1 = 0x683d
 		private int[] Array_683e = new int[20];
 		private int[] Array_6852 = new int[20];
 		private int[] Array_6866 = new int[20];
-		private int[] Array_687a = new int[5];
-		private int[] Array_dea2 = new int[10];
+		private int[] Array_687a = new int[3];
+		private int[] Array_dea2 = new int[9];
 
 		public Spaceship(OpenCivOneGame parent)
 		{
@@ -42,7 +43,7 @@ namespace OpenCivOne
 
 			this.parent.Graphics.SetPaletteFromBitmap(docker);
 
-			for (int i = 0; i < 10; i++)
+			for (int i = 0; i < 9; i++)
 			{
 				this.spaceshipBitmaps[i] = docker.ToNewBitmap(
 					this.parent.GameData.SpaceshipParts[i].Rectangle.X,
@@ -87,7 +88,7 @@ namespace OpenCivOne
 		{
 			//this.oCPU.Log.EnterBlock("F18_0000_016d()");
 
-			for (int i = 0; i < 10; i++)
+			for (int i = 0; i < this.spaceshipBitmaps.Length; i++)
 			{
 				this.spaceshipBitmaps[i] = null;
 			}
@@ -173,16 +174,16 @@ namespace OpenCivOne
 					$"{this.parent.GameData.Players[playerID].Name}", 160, 1, 0);
 			}
 
-			for (int i = 0; i < 10; i++)
+			for (int i = 0; i < 9; i++)
 			{
 				this.Array_dea2[i] = 0;
 			}
 
-			for (int i = 0; this.parent.GameData.SpaceshipCells[i].X != -1; i++)
+			for (int i = 0; i < this.parent.GameData.SpaceshipCells.Length; i++)
 			{
 				int cellX = this.parent.GameData.SpaceshipCells[i].X;
 				int cellY = this.parent.GameData.SpaceshipCells[i].Y;
-				int cellType = F18_0000_0c11_ValidateSpaceShipData(playerID, cellX, cellY);
+				int cellType = this.parent.GameData.Players[playerID].SpaceshipData[cellX, cellY];
 
 				if (cellType != -1)
 				{
@@ -201,7 +202,6 @@ namespace OpenCivOne
 					int xSize = (cellType < 6 && cellType != 3) ? 1 : 2;
 					int ySize = (cellType < 6) ? 1 : 2;
 					int validCellCount = (cellType > 4) ? 0 : 1;
-
 
 					for (int j = 0; j < xSize; j++)
 					{
@@ -231,7 +231,7 @@ namespace OpenCivOne
 
 			int spaceshipMass = 0;
 
-			for (int i = 0; i < 10; i++)
+			for (int i = 0; i < 9; i++)
 			{
 				spaceshipMass += this.parent.GameData.SpaceshipParts[i].Mass * this.Array_dea2[i];
 			}
@@ -499,14 +499,19 @@ namespace OpenCivOne
 			//this.oCPU.Log.EnterBlock($"F18_0000_0c11_GetSpaceShipData({playerID}, {xPos}, {yPos})");
 
 			// function body
-			sbyte sdata = this.parent.GameData.Players[playerID].SpaceshipData[(x * 12) + y];
-
-			if (sdata == -1 || sdata > 4)
+			if (x >= 0 && x < 15 && y >= 0 && y < 12)
 			{
-				return 0;
+				sbyte sdata = this.parent.GameData.Players[playerID].SpaceshipData[x, y];
+
+				if (sdata == -1 || sdata > 4)
+				{
+					return 0;
+				}
+
+				return 1;
 			}
 
-			return 1;
+			return 0;
 		}
 
 		/// <summary>
@@ -603,7 +608,7 @@ namespace OpenCivOne
 
 			do
 			{
-				if (this.parent.GameData.Players[playerID].SpaceshipData[(12 * this.parent.GameData.SpaceshipCells[cellIndex].X) + this.parent.GameData.SpaceshipCells[cellIndex].Y] == -1)
+				if (this.parent.GameData.Players[playerID].SpaceshipData[this.parent.GameData.SpaceshipCells[cellIndex].X, this.parent.GameData.SpaceshipCells[cellIndex].Y] == -1)
 				{
 					if (selectedCellIndex == 999)
 					{
@@ -622,15 +627,15 @@ namespace OpenCivOne
 
 				cellIndex++;
 			}
-			while (this.parent.GameData.SpaceshipCells[cellIndex].X != -1 && (cellIndex - selectedCellIndex < 4 || partIndex == 2 ||
+			while (cellIndex < this.parent.GameData.SpaceshipCells.Length && (cellIndex - selectedCellIndex < 4 || partIndex == 2 ||
 				!this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.Improvements[22 + partIndex].RequiredDiscovery)));
 
-			if (this.parent.GameData.SpaceshipCells[cellIndex].X == -1 && selectedCellIndex == 999)
+			if (cellIndex >= this.parent.GameData.SpaceshipCells.Length && selectedCellIndex == 999)
 			{
 				return 2;
 			}
-		
-			if (spaceshipState != 0 || (this.parent.GameData.SpaceshipCells[cellIndex].X == -1 && selectedCellIndex != 999))
+
+			if (spaceshipState != 0 || (cellIndex >= this.parent.GameData.SpaceshipCells.Length && selectedCellIndex != 999))
 			{
 				return 1;
 			}
@@ -649,7 +654,7 @@ namespace OpenCivOne
 			// Instruction address 0x0000:0x0f17, size: 5
 			this.parent.CommonTools.ClearKeyboardAndMouseEvents();
 
-			this.parent.GameData.Players[playerID].SpaceshipData[(12 * this.parent.GameData.SpaceshipCells[cellIndex].X) + this.parent.GameData.SpaceshipCells[cellIndex].Y] =
+			this.parent.GameData.Players[playerID].SpaceshipData[this.parent.GameData.SpaceshipCells[cellIndex].X, this.parent.GameData.SpaceshipCells[cellIndex].Y] =
 				(sbyte)this.parent.GameData.SpaceshipCells[cellIndex].BitmapIndex;
 
 			this.parent.GameData.AISpaceshipSuccessRate = (short)F18_0000_0259_ShowSpaceshipDialog(playerID, -1, false);
@@ -664,11 +669,11 @@ namespace OpenCivOne
 		}
 
 		/// <summary>
-		/// Selects spaceship part that the user is building
+		/// Adds spaceship part that the user has built
 		/// </summary>
 		/// <param name="playerID"></param>
 		/// <param name="partType"></param>
-		public void F18_0000_0f83_SelectSpaceshipPart(int playerID, int partType)
+		public void F18_0000_0f83_AddSpaceshipPart(int playerID, int partType)
 		{
 			//this.oCPU.Log.EnterBlock($"F18_0000_0f83({playerID}, {param2})");
 
@@ -683,69 +688,25 @@ namespace OpenCivOne
 			// Instruction address 0x0000:0x0fbb, size: 5
 			this.parent.CommonTools.ClearKeyboardAndMouseEvents();
 
-			while (true)
+			int cellIndex = -1;
+			int partSelection = 0;
+
+			switch (partType)
 			{
-				int partSelection = 2;
-
-				if (partType == 1)
-				{
-					this.parent.Var_b276_MenuBoxDisabledOptions = this.Array_687a[2];
-
-					if (this.Array_687a[2] == 3)
-					{
-						this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].SpaceshipSuccessRate = (short)F18_0000_0259_ShowSpaceshipDialog(playerID, -1, true);
-					}
-					else
-					{
-						// Instruction address 0x0000:0x0fea, size: 5
-						partSelection = this.parent.MenuBoxDialog.ShowDialog("Type?\n Propulsion\n Fuel\n", 100, 80) + 3;
-					}
-
-					if (this.Array_687a[2] == 3 || partSelection == 2)
-					{
-						F18_0000_016d_ReleaseSpaceshipResourcesAndRestoreDefaults();
-						return;
-					}
-				}
-
-				if (partType == 2)
-				{
-					this.parent.Var_b276_MenuBoxDisabledOptions = this.Array_687a[4];
-
-					if (this.Array_687a[4] == 7)
-					{
-						this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].SpaceshipSuccessRate = (short)F18_0000_0259_ShowSpaceshipDialog(playerID, -1, true);
-					}
-					else
-					{
-						// Instruction address 0x0000:0x1020, size: 5
-						partSelection = this.parent.MenuBoxDialog.ShowDialog("Type?\n Habitation\n Life Support\n Solar Panel\n", 100, 80) + 6;
-					}
-
-					if (this.Array_687a[4] == 7 || partSelection == 5)
-					{
-						F18_0000_016d_ReleaseSpaceshipResourcesAndRestoreDefaults();
-						return;
-					}
-				}
-
-				int cellIndex = 0;
-
-				if (partType == 0)
-				{
+				case 0:
 					int cell1Low = 99;
 					int cell1High = -1;
 
 					for (int j = 0; j < 33; j++)
 					{
-						if (this.parent.GameData.Players[playerID].SpaceshipData[(12 * this.parent.GameData.SpaceshipCells[j].X) + this.parent.GameData.SpaceshipCells[j].Y] == -1)
+						if (this.parent.GameData.Players[playerID].SpaceshipData[this.parent.GameData.SpaceshipCells[j].X, this.parent.GameData.SpaceshipCells[j].Y] == -1)
 						{
 							if (this.parent.GameData.SpaceshipCells[j].BitmapIndex < 3 && cell1Low == 99)
 							{
 								cell1Low = j;
 							}
 						}
-						else if (this.parent.GameData.SpaceshipCells[j].BitmapIndex > 4)
+						else if (this.parent.GameData.SpaceshipCells[j].BitmapIndex > 6)
 						{
 							cell1High = j;
 						}
@@ -754,20 +715,20 @@ namespace OpenCivOne
 					int cell2Low = 99;
 					int cell2High = -1;
 
-					for (int j = 33; this.parent.GameData.Players[playerID].SpaceshipData[j * 3] != -1; j++)
+					for (int j = 33; j < this.parent.GameData.SpaceshipCells.Length; j++)
 					{
-						if (this.parent.GameData.Players[playerID].SpaceshipData[(12 * this.parent.GameData.SpaceshipCells[j].X) + this.parent.GameData.SpaceshipCells[j].Y] != -1)
-						{
-							if (this.parent.GameData.SpaceshipCells[j].BitmapIndex > 4)
-							{
-								cell2High = j;
-							}
-						}
-						else
+						if (this.parent.GameData.Players[playerID].SpaceshipData[this.parent.GameData.SpaceshipCells[j].X, this.parent.GameData.SpaceshipCells[j].Y] == -1)
 						{
 							if (this.parent.GameData.SpaceshipCells[j].BitmapIndex < 3 && cell2Low == 99)
 							{
 								cell2Low = j;
+							}
+						}
+						else
+						{
+							if (this.parent.GameData.SpaceshipCells[j].BitmapIndex > 6)
+							{
+								cell2High = j;
 							}
 						}
 					}
@@ -780,49 +741,162 @@ namespace OpenCivOne
 					{
 						cellIndex = cell2Low;
 					}
-				}
-				else
-				{
-					for (cellIndex = 0; this.parent.GameData.SpaceshipCells[cellIndex].X != -1; cellIndex++)
+
+					if (cellIndex >= this.parent.GameData.SpaceshipCells.Length)
 					{
-						if (this.parent.GameData.Players[playerID].SpaceshipData[(12 * this.parent.GameData.SpaceshipCells[cellIndex].X) + this.parent.GameData.SpaceshipCells[cellIndex].Y] == -1)
-						{
-							if (this.parent.GameData.SpaceshipCells[cellIndex].BitmapIndex == partSelection) break;
-						}
+						cellIndex = -1;
+
+						this.parent.MenuBoxDialog.ShowDialog($"No further {this.parent.GameData.Improvements[22 + partType].Name} required.\n", 100, 80);
+
+						this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].SpaceshipSuccessRate = (short)F18_0000_0259_ShowSpaceshipDialog(playerID, -1, true);
+
+						F18_0000_016d_ReleaseSpaceshipResourcesAndRestoreDefaults();
+						return;
 					}
-				}
+					break;
 
-				if (cellIndex != -1)
-				{
-					this.parent.GameData.Players[playerID].SpaceshipData[(12 * this.parent.GameData.SpaceshipCells[cellIndex].X) + this.parent.GameData.SpaceshipCells[cellIndex].Y] = (sbyte)this.parent.GameData.SpaceshipCells[cellIndex].BitmapIndex;
-				}
-
-				if (cellIndex != -1 || partType == 0)
-				{
-					if ((this.parent.GameData.SpaceshipFlags & (0x1 << (playerID + 8))) == 0)
+				case 1:
+					if (this.Array_687a[1] == 3)
 					{
-						for (int i = 1; i < 8; i++)
+						this.parent.MenuBoxDialog.ShowDialog($"No further {this.parent.GameData.Improvements[22 + partType].Name} required.\n", 100, 80);
+
+						this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].SpaceshipSuccessRate = (short)F18_0000_0259_ShowSpaceshipDialog(playerID, -1, true);
+
+						F18_0000_016d_ReleaseSpaceshipResourcesAndRestoreDefaults();
+						return;
+					}
+					else
+					{
+						while (true)
 						{
-							if ((this.parent.GameData.SpaceshipFlags & (0x1 << (i + 8))) != 0)
+							this.parent.Var_b276_MenuBoxDisabledOptions = this.Array_687a[1];
+
+							// Instruction address 0x0000:0x0fea, size: 5
+							partSelection = this.parent.MenuBoxDialog.ShowDialog("Type?\n Propulsion\n Fuel\n", 100, 80) + 3;
+
+							if (partSelection < 3)
 							{
-								this.parent.GameData.Players[i].ContactPlayerCountdown = 0;
+								F18_0000_016d_ReleaseSpaceshipResourcesAndRestoreDefaults();
+								return;
+							}
+
+							if ((this.Array_687a[partType] & (0x1 << (partSelection - 3))) == 0)
+							{
+								for (cellIndex = 0; cellIndex < this.parent.GameData.SpaceshipCells.Length; cellIndex++)
+								{
+									if (this.parent.GameData.Players[playerID].SpaceshipData[this.parent.GameData.SpaceshipCells[cellIndex].X, this.parent.GameData.SpaceshipCells[cellIndex].Y] == -1)
+									{
+										if (this.parent.GameData.SpaceshipCells[cellIndex].BitmapIndex == partSelection)
+											break;
+									}
+								}
+
+								if (cellIndex >= this.parent.GameData.SpaceshipCells.Length)
+								{
+									cellIndex = -1;
+									this.Array_687a[partType] |= 0x1 << (partSelection - 3);
+								}
+							}
+
+							if (this.Array_687a[1] != 3 && (this.Array_687a[partType] & (0x1 << (partSelection - 3))) != 0)
+							{
+								this.parent.MenuBoxDialog.ShowDialog($"No further {this.parent.GameData.SpaceshipParts[partSelection].Name} required.\n", 100, 80);
+
+								F18_0000_0259_ShowSpaceshipDialog(playerID, 15, false);
+							}
+							else
+							{
+								break;
 							}
 						}
+					}
+					break;
 
-						this.parent.GameData.SpaceshipFlags |= (short)(0x1 << (playerID + 8));
+				case 2:
+					if (this.Array_687a[2] == 7)
+					{
+						this.parent.MenuBoxDialog.ShowDialog($"No further {this.parent.GameData.Improvements[22 + partType].Name} required.\n", 100, 80);
+
+						this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].SpaceshipSuccessRate = (short)F18_0000_0259_ShowSpaceshipDialog(playerID, -1, true);
+
+						F18_0000_016d_ReleaseSpaceshipResourcesAndRestoreDefaults();
+					}
+					else
+					{
+						while (true)
+						{
+							this.parent.Var_b276_MenuBoxDisabledOptions = this.Array_687a[2];
+
+							// Instruction address 0x0000:0x1020, size: 5
+							partSelection = this.parent.MenuBoxDialog.ShowDialog("Type?\n Habitation\n Life Support\n Solar Panel\n", 100, 80) + 6;
+
+							if (partSelection < 6)
+							{
+								F18_0000_016d_ReleaseSpaceshipResourcesAndRestoreDefaults();
+								return;
+							}
+
+							if ((this.Array_687a[partType] & (0x1 << (partSelection - 6))) == 0)
+							{
+								for (cellIndex = 0; cellIndex < this.parent.GameData.SpaceshipCells.Length; cellIndex++)
+								{
+									if (this.parent.GameData.Players[playerID].SpaceshipData[this.parent.GameData.SpaceshipCells[cellIndex].X, this.parent.GameData.SpaceshipCells[cellIndex].Y] == -1)
+									{
+										if (this.parent.GameData.SpaceshipCells[cellIndex].BitmapIndex == partSelection)
+											break;
+									}
+								}
+
+								if (cellIndex >= this.parent.GameData.SpaceshipCells.Length)
+								{
+									cellIndex = -1;
+									this.Array_687a[partType] |= 0x1 << (partSelection - 6);
+								}
+							}
+
+							if (this.Array_687a[2] != 7 && (this.Array_687a[partType] & (0x1 << (partSelection - 6))) != 0)
+							{
+								this.parent.MenuBoxDialog.ShowDialog($"No further {this.parent.GameData.SpaceshipParts[partSelection].Name} required.\n", 100, 80);
+
+								F18_0000_0259_ShowSpaceshipDialog(playerID, 15, false);
+							}
+							else
+							{
+								break;
+							}
+						}
+					}
+					break;
+			}
+
+			if (cellIndex != -1)
+			{
+				this.parent.GameData.Players[playerID].SpaceshipData[this.parent.GameData.SpaceshipCells[cellIndex].X,
+					this.parent.GameData.SpaceshipCells[cellIndex].Y] = (sbyte)this.parent.GameData.SpaceshipCells[cellIndex].BitmapIndex;
+
+				//Debug.WriteLine($"Cell: [{this.parent.GameData.SpaceshipCells[cellIndex].X}, {this.parent.GameData.SpaceshipCells[cellIndex].Y}] = " +
+				//	$"{this.parent.GameData.SpaceshipCells[cellIndex].BitmapIndex}");
+
+				if ((this.parent.GameData.SpaceshipFlags & (0x1 << (playerID + 8))) == 0)
+				{
+					for (int i = 1; i < 8; i++)
+					{
+						if ((this.parent.GameData.SpaceshipFlags & (0x1 << (i + 8))) != 0)
+						{
+							this.parent.GameData.Players[i].ContactPlayerCountdown = 0;
+						}
 					}
 
-					this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].SpaceshipSuccessRate = (short)F18_0000_0259_ShowSpaceshipDialog(playerID, -1, true);
-
-					F18_0000_016d_ReleaseSpaceshipResourcesAndRestoreDefaults();
-					return;
+					this.parent.GameData.SpaceshipFlags |= (short)(0x1 << (playerID + 8));
 				}
 
-				this.Array_687a[partType] |= 0x1 << partSelection;
+				this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].SpaceshipSuccessRate = (short)F18_0000_0259_ShowSpaceshipDialog(playerID, -1, true);
 
-				// Instruction address 0x0000:0x126d, size: 5
-				this.parent.MenuBoxDialog.ShowDialog($"No further {this.parent.GameData.SpaceshipParts[partSelection + partType * 3].Name} required.\n", 120, 80);
+				F18_0000_016d_ReleaseSpaceshipResourcesAndRestoreDefaults();
+				return;
 			}
+
+			F18_0000_016d_ReleaseSpaceshipResourcesAndRestoreDefaults();
 		}
 
 		/// <summary>

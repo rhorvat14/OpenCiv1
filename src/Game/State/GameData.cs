@@ -35,7 +35,8 @@ namespace OpenCivOne
 		public Player[] Players = new Player[8];
 
 		// Nations
-		private NationDefinition[] nationTypes = new NationDefinition[] {
+		private NationDefinition[] nationTypes =
+		{
 			new NationDefinition(0, "Attila", "Barbarians", "Barbarian", 0, 0, 0, 36, 36,
 				new string[] {"Mecca", "Naples", "Sidon", "Tyre", "Tarsus", "Issus", "Cunaxa", "Cremona", "Cannae", "Capua",
 					"Turin", "Genoa", "Utica", "Crete", "Damascus", "Verona" }),
@@ -83,7 +84,8 @@ namespace OpenCivOne
 					"Exeter", "Cambridge", "Hastings", "Canterbury", "Banbury", "Newcastle" }),
 			new NationDefinition(15, "Genghis Khan", "Mongols", "Mongol", 1, 1, -1, 30, 16,
 				new string[] {"Samarkand", "Bokhara", "Nishapur", "Karakorum", "Kashgar", "Tabriz", "Aleppo", "Kabul", "Ormuz", "Basra",
-					"Khanbalyk", "Khorasan", "Shangtu", "Kazan", "Quinsay", "Kerman" })};
+					"Khanbalyk", "Khorasan", "Shangtu", "Kazan", "Quinsay", "Kerman" })
+		};
 
 		// Continents
 		public short[] PerContinentSizeAndPerOceanSize = new short[128];
@@ -171,55 +173,67 @@ namespace OpenCivOne
 		// Spaceship
 		public short SpaceshipFlags = 0;
 		public short AISpaceshipSuccessRate = 0;
-		private SpaceshipCell[] spaceshipCells = new SpaceshipCell[] {
+		private SpaceshipCell[] spaceshipCells = 
+		{
+			// 0
 			new SpaceshipCell(11, 5, 1), new SpaceshipCell(11, 4, 2), new SpaceshipCell(11, 6, 1),
 			new SpaceshipCell(11, 7, 2), new SpaceshipCell(12, 4, 0), new SpaceshipCell(13, 4, 0),
 			new SpaceshipCell(12, 5, 4), new SpaceshipCell(13, 5, 3), new SpaceshipCell(12, 7, 0),
 			new SpaceshipCell(13, 7, 0), new SpaceshipCell(12, 6, 4), new SpaceshipCell(13, 6, 3),
+			// 12
 			new SpaceshipCell(12, 8, 4), new SpaceshipCell(13, 8, 3), new SpaceshipCell(12, 3, 4),
-			new SpaceshipCell(13, 3, 3), new SpaceshipCell(11, 9, 1), new SpaceshipCell(11, 10, 2),
+			new SpaceshipCell(13, 3, 3), new SpaceshipCell(11, 8, 2), new SpaceshipCell(11, 9, 1), new SpaceshipCell(11, 10, 2),
 			new SpaceshipCell(12, 10, 0), new SpaceshipCell(13, 10, 0), new SpaceshipCell(12, 9, 4),
 			new SpaceshipCell(13, 9, 3), new SpaceshipCell(11, 3, 2), new SpaceshipCell(11, 2, 1),
+			// 24
 			new SpaceshipCell(11, 1, 2), new SpaceshipCell(12, 1, 0), new SpaceshipCell(13, 1, 0),
 			new SpaceshipCell(12, 2, 4), new SpaceshipCell(13, 2, 3), new SpaceshipCell(12, 11, 4),
 			new SpaceshipCell(13, 11, 3), new SpaceshipCell(12, 0, 4), new SpaceshipCell(13, 0, 3),
+			// 33
 			new SpaceshipCell(11, 5, 1), new SpaceshipCell(11, 4, 2), new SpaceshipCell(11, 6, 1),
+			// 36
 			new SpaceshipCell(11, 7, 2), new SpaceshipCell(9, 6, 6), new SpaceshipCell(9, 4, 7),
 			new SpaceshipCell(11, 3, 2), new SpaceshipCell(10, 3, 0), new SpaceshipCell(9, 3, 0),
-			new SpaceshipCell(8, 1, 8), new SpaceshipCell(11, 8, 2), new SpaceshipCell(10, 8, 0),
+			new SpaceshipCell(8, 1, 8), new SpaceshipCell(10, 8, 0),
 			new SpaceshipCell(9, 8, 0), new SpaceshipCell(8, 8, 0), new SpaceshipCell(7, 8, 0),
+			// 48
 			new SpaceshipCell(7, 6, 7), new SpaceshipCell(8, 3, 0), new SpaceshipCell(7, 3, 0),
 			new SpaceshipCell(8, 9, 8), new SpaceshipCell(7, 4, 6), new SpaceshipCell(6, 3, 0),
 			new SpaceshipCell(5, 3, 0), new SpaceshipCell(5, 4, 7), new SpaceshipCell(6, 8, 0),
 			new SpaceshipCell(5, 8, 0), new SpaceshipCell(4, 9, 8), new SpaceshipCell(5, 6, 6),
+			// 60
 			new SpaceshipCell(4, 3, 0), new SpaceshipCell(3, 3, 0), new SpaceshipCell(3, 6, 7),
 			new SpaceshipCell(4, 8, 0), new SpaceshipCell(3, 8, 0), new SpaceshipCell(4, 1, 8),
-			new SpaceshipCell(3, 4, 6), new SpaceshipCell(-1, -1, -1), new SpaceshipCell(0, 0, 0)};
-		private SpaceshipPart[] spaceshipParts = new SpaceshipPart[]
+			new SpaceshipCell(3, 4, 6)
+		};
+
+		private SpaceshipPart[] spaceshipParts =
 		{
-			new SpaceshipPart("Structure1", 1, new GRectangle(0, 16, 16, 16)),
-			new SpaceshipPart("Structure2", 1, new GRectangle(16, 16, 16, 16)),
-			new SpaceshipPart("Structure3", 1, new GRectangle(32, 16, 16, 16)),
-			new SpaceshipPart("Propulsion", 4, new GRectangle(256, 48, 32, 16)),
-			new SpaceshipPart("Fuel", 4, new GRectangle(0, 80, 16, 16)),
-			new SpaceshipPart("NONE", 4, new GRectangle(192, 96, 32, 32)),
-			new SpaceshipPart("Habitation", 16, new GRectangle(224, 96, 32, 32)),
-			new SpaceshipPart("Life Support", 16, new GRectangle(288, 96, 32, 32)),
-			new SpaceshipPart("Solar Panel", 4, new GRectangle(0, 96, 32, 32)),
-			new SpaceshipPart("Support", 16, new GRectangle(256, 96, 32, 32))
+			new SpaceshipPart(0, "Structure1", 1, new GRectangle(0, 16, 16, 16)),
+			new SpaceshipPart(1, "Structure2", 1, new GRectangle(16, 16, 16, 16)),
+			new SpaceshipPart(2, "Structure3", 1, new GRectangle(32, 16, 16, 16)),
+			new SpaceshipPart(3, "Propulsion", 4, new GRectangle(256, 48, 32, 16)),
+			new SpaceshipPart(4, "Fuel", 4, new GRectangle(0, 80, 16, 16)),
+			new SpaceshipPart(5, "NONE", 4, new GRectangle(192, 96, 32, 32)),
+			new SpaceshipPart(6, "Habitation", 16, new GRectangle(224, 96, 32, 32)),
+			new SpaceshipPart(7, "Life Support", 16, new GRectangle(288, 96, 32, 32)),
+			new SpaceshipPart(8, "Solar Panel", 4, new GRectangle(0, 96, 32, 32))
 		};
 
 		// Static objects
-		public readonly GPoint[] CityOffsets = new GPoint[] {
+		public readonly GPoint[] CityOffsets = 
+		{
 			new GPoint(0, -1), new GPoint(1, 0), new GPoint(0, 1), 
 			new GPoint(-1, 0), new GPoint(1, -1), new GPoint(1, 1), 
 			new GPoint(-1, 1), new GPoint(-1, -1), new GPoint(0, -2), 
 			new GPoint(2, 0), new GPoint(0, 2), new GPoint(-2, 0),
 			new GPoint(-1, -2), new GPoint(1, -2), new GPoint(2, -1), 
 			new GPoint(2, 1), new GPoint(1, 2), new GPoint(-1, 2), 
-			new GPoint(-2, 1), new GPoint(-2, -1), new GPoint(0, 0) };
+			new GPoint(-2, 1), new GPoint(-2, -1), new GPoint(0, 0)
+		};
 
-		private UnitDefinition[] unitTypes = new UnitDefinition[] {
+		private UnitDefinition[] unitTypes = 
+		{
 			new UnitDefinition(UnitTypeEnum.Settler, "Settlers", TechnologyAdvanceEnum.NewFutureTechnology, UnitMovementTypeEnum.Land, 1, 0, 0, 1, 4, 0, 0, UnitStrategyTypeEnum.Settle, TechnologyAdvanceEnum.None),	// 0
 			new UnitDefinition(UnitTypeEnum.Militia, "Militia", TechnologyAdvanceEnum.Gunpowder, UnitMovementTypeEnum.Land, 1, 0, 1, 1, 1, 0, 0, UnitStrategyTypeEnum.Defense, TechnologyAdvanceEnum.None),	// 1
 			new UnitDefinition(UnitTypeEnum.Phalanx, "Phalanx", TechnologyAdvanceEnum.Gunpowder, UnitMovementTypeEnum.Land, 1, 0, 1, 2, 2, 0, 0, UnitStrategyTypeEnum.Defense, TechnologyAdvanceEnum.BronzeWorking),	// 2
@@ -247,9 +261,11 @@ namespace OpenCivOne
 			new UnitDefinition(UnitTypeEnum.Transport, "Transport", TechnologyAdvanceEnum.NewFutureTechnology, UnitMovementTypeEnum.Water, 4, 0, 0, 3, 5, 0, 8, UnitStrategyTypeEnum.SeaTransport, TechnologyAdvanceEnum.Industrialization),	// 24
 			new UnitDefinition(UnitTypeEnum.Nuclear, "Nuclear", TechnologyAdvanceEnum.NewFutureTechnology, UnitMovementTypeEnum.Air, 16, 1, 99, 0, 16, 0, 0, UnitStrategyTypeEnum.LandAttack, TechnologyAdvanceEnum.Rocketry),	// 25
 			new UnitDefinition(UnitTypeEnum.Diplomat, "Diplomat", TechnologyAdvanceEnum.NewFutureTechnology, UnitMovementTypeEnum.Land, 2, 0, 0, 0, 3, 0, 0, UnitStrategyTypeEnum.Neutral, TechnologyAdvanceEnum.Writing),	// 26
-			new UnitDefinition(UnitTypeEnum.Caravan, "Caravan", TechnologyAdvanceEnum.NewFutureTechnology, UnitMovementTypeEnum.Land, 1, 0, 0, 1, 5, 0, 0, UnitStrategyTypeEnum.Neutral, TechnologyAdvanceEnum.Trade)}; // 27
+			new UnitDefinition(UnitTypeEnum.Caravan, "Caravan", TechnologyAdvanceEnum.NewFutureTechnology, UnitMovementTypeEnum.Land, 1, 0, 0, 1, 5, 0, 0, UnitStrategyTypeEnum.Neutral, TechnologyAdvanceEnum.Trade) // 27
+		};
 
-		private ImprovementDefinition[] improvementTypes = new ImprovementDefinition[] {
+		private ImprovementDefinition[] improvementTypes =
+		{
 			new ImprovementDefinition(0, "NONE", 8, 0, TechnologyAdvanceEnum.None, TechnologyAdvanceEnum.None),
 			new ImprovementDefinition(1, "Palace", 20, 5, TechnologyAdvanceEnum.Masonry, TechnologyAdvanceEnum.None),
 			new ImprovementDefinition(2, "Barracks", 4, 0, TechnologyAdvanceEnum.None, TechnologyAdvanceEnum.None),
@@ -274,9 +290,11 @@ namespace OpenCivOne
 			new ImprovementDefinition(21, "Nuclear Plant", 16, 2, TechnologyAdvanceEnum.NuclearPower, TechnologyAdvanceEnum.None),
 			new ImprovementDefinition(22, "SS Structural", 8, 0, TechnologyAdvanceEnum.SpaceFlight, TechnologyAdvanceEnum.None),
 			new ImprovementDefinition(23, "SS Component", 16, 0, TechnologyAdvanceEnum.Plastics, TechnologyAdvanceEnum.None),
-			new ImprovementDefinition(24, "SS Module", 32, 0, TechnologyAdvanceEnum.Robotics, TechnologyAdvanceEnum.None) };
+			new ImprovementDefinition(24, "SS Module", 32, 0, TechnologyAdvanceEnum.Robotics, TechnologyAdvanceEnum.None)
+		};
 
-		private TechnologyAdvanceDefinition[] technologyAdvanceTypes = new TechnologyAdvanceDefinition[] {
+		private TechnologyAdvanceDefinition[] technologyAdvanceTypes =
+		{
 			new TechnologyAdvanceDefinition(TechnologyAdvanceEnum.Alphabet, "Alphabet", TechnologyAdvanceEnum.None, TechnologyAdvanceEnum.None),
 			new TechnologyAdvanceDefinition(TechnologyAdvanceEnum.CodeOfLaws, "Code of Laws", TechnologyAdvanceEnum.Alphabet, TechnologyAdvanceEnum.None),
 			new TechnologyAdvanceDefinition(TechnologyAdvanceEnum.Currency, "Currency", TechnologyAdvanceEnum.BronzeWorking, TechnologyAdvanceEnum.None),
@@ -348,9 +366,11 @@ namespace OpenCivOne
 			new TechnologyAdvanceDefinition(TechnologyAdvanceEnum.FutureTechnology2, "2", TechnologyAdvanceEnum.NewFutureTechnology, TechnologyAdvanceEnum.NewFutureTechnology),
 			new TechnologyAdvanceDefinition(TechnologyAdvanceEnum.FutureTechnology3, "3", TechnologyAdvanceEnum.NewFutureTechnology, TechnologyAdvanceEnum.NewFutureTechnology),
 			new TechnologyAdvanceDefinition(TechnologyAdvanceEnum.FutureTechnology4, "4", TechnologyAdvanceEnum.NewFutureTechnology, TechnologyAdvanceEnum.NewFutureTechnology),
-			new TechnologyAdvanceDefinition(TechnologyAdvanceEnum.FutureTechnology5, "Future Tech.", TechnologyAdvanceEnum.NewFutureTechnology, TechnologyAdvanceEnum.NewFutureTechnology)};
+			new TechnologyAdvanceDefinition(TechnologyAdvanceEnum.FutureTechnology5, "Future Tech.", TechnologyAdvanceEnum.NewFutureTechnology, TechnologyAdvanceEnum.NewFutureTechnology)
+		};
 
-		private TerrainModification[] terrainModifications = new TerrainModification[] {
+		private TerrainModification[] terrainModifications =
+		{
 			new TerrainModification(TerrainTypeEnum.Desert, -2, 5, -2, 5, false, false),
 			new TerrainModification(TerrainTypeEnum.Plains, -2, 5, 2, 15, true, true),
 			new TerrainModification(TerrainTypeEnum.Grassland, -2, 5, 2, 10, false, true),
@@ -362,9 +382,11 @@ namespace OpenCivOne
 			new TerrainModification(TerrainTypeEnum.Swamp, 10, 15, 2, 15, false, false),
 			new TerrainModification(TerrainTypeEnum.Jungle, 10, 15, 2, 15, false, false),
 			new TerrainModification(TerrainTypeEnum.Water, -1, 0, -1, 0, false, false),
-			new TerrainModification(TerrainTypeEnum.River, -2, 5, -1, 0, false, true)};
+			new TerrainModification(TerrainTypeEnum.River, -2, 5, -1, 0, false, true)
+		};
 
-		private TerrainDefinition[] terrainTypes = new TerrainDefinition[]{
+		private TerrainDefinition[] terrainTypes = 
+		{
 			new TerrainDefinition(TerrainTypeEnum.Desert, "Desert", 1, 2, 0, 1, 0, 1, 14),
 			new TerrainDefinition(TerrainTypeEnum.Plains, "Plains", 1, 2, 1, 1, 0, 1, 6),
 			new TerrainDefinition(TerrainTypeEnum.Grassland, "Grassland", 1, 2, 2, 1, 0, 1, 10),
@@ -389,9 +411,11 @@ namespace OpenCivOne
 			new TerrainDefinition(TerrainTypeEnum.ResourceOil, "Oil", 2, 3, 1, 4, 0, 0, 3),
 			new TerrainDefinition(TerrainTypeEnum.ResourceGems, "Gems", 2, 3, 1, 0, 4, 0, 11),
 			new TerrainDefinition(TerrainTypeEnum.ResourceFish, "Fish", 1, 2, 3, 0, 2, 0, 1),
-			new TerrainDefinition(TerrainTypeEnum.ResourceRiver, "River", 1, 3, 2, 1, 1, 2, 9)};
+			new TerrainDefinition(TerrainTypeEnum.ResourceRiver, "River", 1, 3, 2, 1, 1, 2, 9)
+		};
 
-		private ImprovementDefinition[] wonderTypes = new ImprovementDefinition[] {
+		private ImprovementDefinition[] wonderTypes =
+		{
 			new ImprovementDefinition(0, "NONE", 8, 0, TechnologyAdvanceEnum.None, TechnologyAdvanceEnum.None),
 			new ImprovementDefinition(1, "Pyramids", 30, 0, TechnologyAdvanceEnum.Masonry, TechnologyAdvanceEnum.Communism),
 			new ImprovementDefinition(2, "Hanging Gardens", 30, 0, TechnologyAdvanceEnum.Pottery, TechnologyAdvanceEnum.Invention),
@@ -413,7 +437,8 @@ namespace OpenCivOne
 			new ImprovementDefinition(18, "United Nations", 60, 0, TechnologyAdvanceEnum.Communism, TechnologyAdvanceEnum.None),
 			new ImprovementDefinition(19, "Apollo Program", 60, 0, TechnologyAdvanceEnum.SpaceFlight, TechnologyAdvanceEnum.None),
 			new ImprovementDefinition(20, "SETI Program", 60, 0, TechnologyAdvanceEnum.Computers, TechnologyAdvanceEnum.None),
-			new ImprovementDefinition(21, "Cure for Cancer", 60, 0, TechnologyAdvanceEnum.GeneticEngineering, TechnologyAdvanceEnum.None) };
+			new ImprovementDefinition(21, "Cure for Cancer", 60, 0, TechnologyAdvanceEnum.GeneticEngineering, TechnologyAdvanceEnum.None)
+		};
 
 		public GameData()
 		{

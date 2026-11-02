@@ -86,6 +86,7 @@
 	<None Remove="..\CONTRIBUTING\CONTRIBUTING.md" />
 	<None Remove="..\CONTRIBUTING\roadmap.md" />
 	<None Remove="..\CONTRIBUTING\AI_policy.md" />
+	<None Remove="IRB\RNG\p4mrridy.ysc~" />
   </ItemGroup>
 
   <ItemGroup>
