@@ -1259,7 +1259,7 @@ namespace OpenCivOne
 								if (this.parent.GameData.Cities[nearestCityID].ActualSize >= 3 || terrainType != TerrainTypeEnum.Hills ||
 									this.parent.MapManagement.F0_2aea_1836_CellHasSpecialResource(unitX, unitY))
 								{
-									if ((this.parent.GameData.DebugFlags & 0x2) != 0)
+									if ((this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit1) != RuleDebugFlagEnum.None)
 									{
 										// Instruction address 0x25fb:0x2070, size: 5
 										TerrainImprovementFlagsEnum preferredImprovement = this.parent.PlayerTurn.F0_1403_3f68_GetPreferredImprovement(unitX, unitY);
@@ -1320,7 +1320,8 @@ namespace OpenCivOne
 							return '\x0';
 						}
 
-						if (nearestCityDistance <= 1 && this.parent.GameData.Cities[nearestCityID].PlayerID == playerID && (this.parent.GameData.DebugFlags & 0x2) != 0)
+						if (nearestCityDistance <= 1 && this.parent.GameData.Cities[nearestCityID].PlayerID == playerID && 
+							(this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit1) != RuleDebugFlagEnum.None)
 						{
 							for (int i = 1; i < 9; i++)
 							{

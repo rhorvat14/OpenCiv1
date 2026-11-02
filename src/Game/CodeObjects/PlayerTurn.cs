@@ -841,7 +841,7 @@ namespace OpenCivOne
 					if (unit == null || unitID >= 128) break;
 
 					if (unit.UnitType != UnitTypeEnum.Settler ||
-						(this.parent.GameData.DebugFlags & 0x2) == 0 ||
+						(this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit1) == RuleDebugFlagEnum.None ||
 						this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y).HasFlag(TerrainImprovementFlagsEnum.Irrigation))
 					{
 						// Instruction address 0x1403:0x15ce, size: 5

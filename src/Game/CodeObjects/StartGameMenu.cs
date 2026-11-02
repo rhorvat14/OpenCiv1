@@ -102,7 +102,7 @@ namespace OpenCivOne
 			}
 
 			this.parent.GameData.Year = -4000;
-			this.parent.GameData.DebugFlags = 0xf;
+			this.parent.GameData.RuleDebugFlags = RuleDebugFlagEnum.DefaultValue;
 
 			for (int i = 0; i < 128; i++)
 			{

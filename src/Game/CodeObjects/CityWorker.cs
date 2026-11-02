@@ -333,7 +333,8 @@ namespace OpenCivOne
 							city.FoodCount = 0;
 						}
 
-						if (city.ActualSize > 10 && !city.HasImprovement(ImprovementEnum.Aqueduct) && (this.parent.GameData.DebugFlags & 0x4) != 0)
+						if (city.ActualSize > 10 && !city.HasImprovement(ImprovementEnum.Aqueduct) && 
+							(this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit2) != RuleDebugFlagEnum.None)
 						{
 							city.ActualSize--;
 
@@ -387,7 +388,8 @@ namespace OpenCivOne
 								if ((this.parent.GameData.Players[this.Var_6548_PlayerID].GovernmentType == GovernmentTypeEnum.Monarchy ||
 									this.parent.GameData.Players[this.Var_6548_PlayerID].GovernmentType == GovernmentTypeEnum.Communist ||
 									this.parent.GameData.Players[this.Var_6548_PlayerID].GovernmentType == GovernmentTypeEnum.Republic ||
-									this.parent.GameData.Players[this.Var_6548_PlayerID].GovernmentType == GovernmentTypeEnum.Democracy) && (this.parent.GameData.DebugFlags & 2) != 0)
+									this.parent.GameData.Players[this.Var_6548_PlayerID].GovernmentType == GovernmentTypeEnum.Democracy) && 
+									(this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit1) != RuleDebugFlagEnum.None)
 								{
 									this.parent.Var_d2f6++;
 								}
@@ -1667,7 +1669,7 @@ namespace OpenCivOne
 					this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, 100, resourcesY - 2, 222, resourcesY - 2, 1);
 				}
 
-				if ((this.parent.GameData.DebugFlags & 0x2) == 0)
+				if ((this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit1) == RuleDebugFlagEnum.None)
 				{
 					this.parent.Var_70e4_CityUnhappyCitizenCount = 0;
 					this.parent.Var_70e2_CityHappyCitizenCount = 0;
@@ -1712,7 +1714,8 @@ namespace OpenCivOne
 								if ((this.parent.GameData.Players[this.Var_6548_PlayerID].GovernmentType == GovernmentTypeEnum.Monarchy ||
 									this.parent.GameData.Players[this.Var_6548_PlayerID].GovernmentType == GovernmentTypeEnum.Communist ||
 									this.parent.GameData.Players[this.Var_6548_PlayerID].GovernmentType == GovernmentTypeEnum.Republic ||
-									this.parent.GameData.Players[this.Var_6548_PlayerID].GovernmentType == GovernmentTypeEnum.Democracy) && (this.parent.GameData.DebugFlags & 0x2) != 0)
+									this.parent.GameData.Players[this.Var_6548_PlayerID].GovernmentType == GovernmentTypeEnum.Democracy) && 
+										(this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit1) != RuleDebugFlagEnum.None)
 								{
 									this.parent.Var_d2f6++;
 								}
@@ -3340,7 +3343,7 @@ namespace OpenCivOne
 						{
 							this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].ResearchTechnologyID = -1;
 
-							if ((this.parent.GameData.DebugFlags & 0x8) != 0)
+							if ((this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit3) != RuleDebugFlagEnum.None)
 							{
 								// Instruction address 0x1d12:0x6344, size: 5
 								this.parent.GameEngine.F0_1ade_1584_SelectNextResearchField(this.Var_6548_PlayerID, 0);
@@ -3398,7 +3401,7 @@ namespace OpenCivOne
 						{
 							this.parent.GameData.Players[this.Var_6548_PlayerID].ResearchProgress = 0;
 
-							if ((this.parent.GameData.DebugFlags & 0x8) != 0)
+							if ((this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit3) != RuleDebugFlagEnum.None)
 							{
 								// Instruction address 0x1d12:0x64ab, size: 5
 								this.parent.GameEngine.F0_1ade_1584_SelectNextResearchField(this.Var_6548_PlayerID, 0);
@@ -3695,7 +3698,7 @@ namespace OpenCivOne
 				// Instruction address 0x1d12:0x6b26, size: 5
 				TerrainImprovementFlagsEnum improvements = this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(x, y);
 
-				if ((this.parent.GameData.DebugFlags & 0x2) == 0)
+				if ((this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit1) == RuleDebugFlagEnum.None)
 				{
 					improvements = (terrainType == TerrainTypeEnum.Desert || terrainType == TerrainTypeEnum.Plains ||
 						terrainType == TerrainTypeEnum.Grassland) ? TerrainImprovementFlagsEnum.Irrigation : TerrainImprovementFlagsEnum.Mines;

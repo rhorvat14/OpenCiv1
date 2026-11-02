@@ -1432,7 +1432,7 @@ namespace OpenCivOne
 				}
 			}
 
-			if (playerID != this.parent.GameData.HumanPlayerID && (this.parent.GameData.DebugFlags & 0x4) != 0)
+			if (playerID != this.parent.GameData.HumanPlayerID && (this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit2) != RuleDebugFlagEnum.None)
 			{
 				int totalTaxRate = this.parent.GameData.Players[playerID].ScienceTaxRate + this.parent.GameData.Players[playerID].TaxRate;
 				int remainingTax = 10 - totalTaxRate;
@@ -1676,7 +1676,7 @@ namespace OpenCivOne
 					}
 				}
 
-				if ((this.parent.GameData.DebugFlags & 0x4) != 0)
+				if ((this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit2) != RuleDebugFlagEnum.None)
 				{
 					for (int i = 1; i < 25; i++)
 					{

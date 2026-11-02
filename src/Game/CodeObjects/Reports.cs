@@ -1565,7 +1565,7 @@ namespace OpenCivOne
 
 					if (i == this.parent.GameData.HumanPlayerID ||
 						this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Diplomacy[i].HasFlag(DiplomacyFlagsEnum.EmbassyEstablished) ||
-						(this.parent.GameData.DebugFlags & 0x2) != 0)
+						(this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit1) != RuleDebugFlagEnum.None)
 					{
 						// Instruction address 0x0000:0x0ddd, size: 5
 						this.parent.DrawTools.DrawStringWithShadow($"{this.parent.GameData.Players[i].Nation}: {this.parent.GameData.Players[i].Name}",
@@ -1687,7 +1687,7 @@ namespace OpenCivOne
 
 					if (selectedPlayerID != -1 && selectedPlayerID != this.parent.GameData.HumanPlayerID &&
 						(this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Diplomacy[selectedPlayerID].HasFlag(DiplomacyFlagsEnum.EmbassyEstablished) ||
-							(this.parent.GameData.DebugFlags & 0x2) != 0))
+							(this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit1) != RuleDebugFlagEnum.None))
 					{
 						F14_0000_1164_IntelligenceReport(selectedPlayerID);
 
@@ -1807,7 +1807,7 @@ namespace OpenCivOne
 
 			yPosition += 8;
 
-			if (this.parent.GameData.DifficultyLevel <= 1 || (this.parent.GameData.DebugFlags & 0x2) != 0)
+			if (this.parent.GameData.DifficultyLevel <= 1 || (this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit1) != RuleDebugFlagEnum.None)
 			{
 				// Instruction address 0x0000:0x14a9, size: 5
 				this.parent.DrawTools.DrawStringToScreen0($"Military:\x008f {this.parent.GameData.Players[playerID].UnitCount} units.", 16, yPosition, 9);

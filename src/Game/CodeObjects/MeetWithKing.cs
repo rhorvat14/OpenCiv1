@@ -849,7 +849,7 @@ namespace OpenCivOne
 			goto L165d;
 
 		L084e:
-			if ((this.oParent.GameData.DebugFlags & 0x1) != 0) goto L0869;
+			if ((this.oParent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit0) != RuleDebugFlagEnum.None) goto L0869;
 
 			this.oCPU.WriteUInt16(this.oCPU.SS.UInt16, (ushort)(this.oCPU.BP.UInt16 - 0x24), 0x1);
 			this.oCPU.WriteUInt16(this.oCPU.SS.UInt16, (ushort)(this.oCPU.BP.UInt16 - 0x8), 0x0);
