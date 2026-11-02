@@ -26,7 +26,7 @@ namespace OpenCivOne
 
 		// Game settings
 		public GameSettings GameSettingFlags = new GameSettings();
-		public short DebugFlags = 0;
+		public RuleDebugFlagEnum RuleDebugFlags = 0;
 
 		// Game map
 		private GBitmap map = new GBitmap(320, 200);

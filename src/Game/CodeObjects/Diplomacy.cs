@@ -524,7 +524,7 @@ namespace OpenCivOne
 			//this.oCPU.Log.EnterBlock($"F0_2517_0b1d({playerID1}, {playerID2})");
 
 			// function body
-			if ((this.parent.GameData.DebugFlags & 0x1) != 0)
+			if ((this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit0) != RuleDebugFlagEnum.None)
 			{
 				if ((this.parent.GameData.Players[playerID1].Diplomacy[this.parent.GameData.HumanPlayerID] & (DiplomacyFlagsEnum.Contact | DiplomacyFlagsEnum.Peace)) != DiplomacyFlagsEnum.Contact ||
 					this.parent.GameData.Players[playerID1].MilitaryPower >= this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].MilitaryPower ||

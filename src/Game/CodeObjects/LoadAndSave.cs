@@ -560,7 +560,7 @@ namespace OpenCivOne
 
 				this.parent.GameData.MaximumTechnologyCount = ReadInt16(reader);
 				this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].FutureTechnologyCount = ReadInt16(reader);
-				this.parent.GameData.DebugFlags = ReadInt16(reader);
+				this.parent.GameData.RuleDebugFlags = (RuleDebugFlagEnum)ReadInt16(reader);
 
 				for (int i = 0; i < this.parent.GameData.Players.Length; i++)
 				{
@@ -1120,7 +1120,7 @@ namespace OpenCivOne
 
 				WriteInt16(writer, this.parent.GameData.MaximumTechnologyCount);
 				WriteInt16(writer, this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].FutureTechnologyCount);
-				WriteInt16(writer, this.parent.GameData.DebugFlags);
+				WriteInt16(writer, (short)this.parent.GameData.RuleDebugFlags);
 
 				for (int i = 0; i < this.parent.GameData.Players.Length; i++)
 				{
