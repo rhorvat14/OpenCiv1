@@ -579,9 +579,12 @@ namespace OpenCivOne
 					byte[] buffer = new byte[180];
 					reader.Read(buffer, 0, 180);
 
-					for (int j = 0; j < 180; j++)
+					for (int j = 0; j < 15; j++)
 					{
-						this.parent.GameData.Players[i].SpaceshipData[j] = (sbyte)buffer[j];
+						for (int k = 0; k < 12; k++)
+						{
+							this.parent.GameData.Players[i].SpaceshipData[j, k] = (sbyte)buffer[(j * 12) + k];
+						}
 					}
 				}
 
@@ -1135,9 +1138,12 @@ namespace OpenCivOne
 				{
 					byte[] buffer = new byte[180];
 
-					for (int j = 0; j < 180; j++)
+					for (int j = 0; j < 15; j++)
 					{
-						buffer[j] = (byte)this.parent.GameData.Players[i].SpaceshipData[j];
+						for (int k = 0; k < 12; k++)
+						{
+							buffer[(j * 12) + k] = (byte)this.parent.GameData.Players[i].SpaceshipData[j, k];
+						}
 					}
 
 					writer.Write(buffer, 0, 180);

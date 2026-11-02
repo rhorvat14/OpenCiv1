@@ -991,7 +991,7 @@ namespace OpenCivOne
 								{
 									if (this.Var_6548_PlayerID == this.parent.GameData.HumanPlayerID)
 									{
-										this.parent.Spaceship.F18_0000_0f83_SelectSpaceshipPart(this.Var_6548_PlayerID, newProductionID - 22);
+										this.parent.Spaceship.F18_0000_0f83_AddSpaceshipPart(this.Var_6548_PlayerID, newProductionID - 22);
 									}
 									else
 									{

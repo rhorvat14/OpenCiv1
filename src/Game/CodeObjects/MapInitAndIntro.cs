@@ -1,4 +1,5 @@
 using Avalonia.Media;
+using IRB.RNG;
 using IRB.VirtualCPU;
 using OpenCivOne.Graphics;
 
@@ -56,7 +57,7 @@ namespace OpenCivOne
 			//this.oCPU.Log.EnterBlock("F7_0000_0012_GameIntro()");
 
 			// function body
-			RandomMT19937 rng = new RandomMT19937(this.parent.GameData.RandomSeed);
+			MT19937 rng = new MT19937(this.parent.GameData.RandomSeed);
 
 			if (this.parent.Var_d76a_EarthMap)
 			{

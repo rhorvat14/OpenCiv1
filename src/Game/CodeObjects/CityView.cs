@@ -1,3 +1,4 @@
+using IRB.RNG;
 using IRB.VirtualCPU;
 using OpenCivOne.Graphics;
 using System;
@@ -70,7 +71,7 @@ namespace OpenCivOne
 			}
 
 			// RNG based on city name
-			RandomMT19937 oRNG = new RandomMT19937(this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID).GetHashCode());
+			MT19937 oRNG = new MT19937(this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID).GetHashCode());
 
 			x1 = 9;
 			y1 = 11;

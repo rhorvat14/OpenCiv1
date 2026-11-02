@@ -998,7 +998,7 @@ namespace OpenCivOne
 			{
 				for (int j = 0; j < 12; j++)
 				{
-					this.parent.GameData.Players[playerID].SpaceshipData[(12 * i) + j] = -1;
+					this.parent.GameData.Players[playerID].SpaceshipData[i, j] = -1;
 				}
 			}
 		}

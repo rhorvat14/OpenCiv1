@@ -1,6 +1,5 @@
-using System;
-using System.IO;
 using System.Text;
+using IRB.RNG;
 using IRB.VirtualCPU;
 
 namespace OpenCivOne
@@ -9,7 +8,7 @@ namespace OpenCivOne
 	{
 		private OpenCivOneGame oParent;
 		private VCPU oCPU;
-		private RandomMT19937 oRNG = new RandomMT19937();
+		private MT19937 oRNG = new MT19937();
 
 		public CAPI(OpenCivOneGame parent)
 		{
@@ -1085,7 +1084,7 @@ namespace OpenCivOne
 
 		public void srand(int value)
 		{
-			this.oRNG = new RandomMT19937(value);
+			this.oRNG = new MT19937(value);
 		}
 
 		public short rand()
@@ -1094,7 +1093,7 @@ namespace OpenCivOne
 			return (short)this.oCPU.AX.UInt16;
 		}
 
-		public RandomMT19937 RNG
+		public MT19937 RNG
 		{
 			get { return this.oRNG; }
 		}

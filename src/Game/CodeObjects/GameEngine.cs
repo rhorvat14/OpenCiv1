@@ -335,6 +335,51 @@ namespace OpenCivOne
 			}*/
 			#endregion
 
+			#region For debugging, build spaceship
+			/*int humanPlayerID = this.parent.GameData.HumanPlayerID;
+			//this.parent.GameData.SpaceshipFlags |= (short)(0x1 << humanPlayerID);
+
+			for (int i = 0; i < 15; i++)
+			{
+				for (int j = 0; j < 12; j++)
+				{
+					this.parent.GameData.Players[humanPlayerID].SpaceshipData[i, j] = -1;
+				}
+			}
+
+			bool buildSpaceship = true;
+
+			while (buildSpaceship)
+			{
+				int partType = 0; // 0 - SS Structural, 1 - SS Component or 2 - SS Module
+
+				partType = this.parent.MenuBoxDialog.ShowDialog("Select spaceship part type:\n SS Structural\n SS Component\n SS Module\n Erase and start over", 50, 50);
+
+				switch (partType)
+				{
+					case 0:
+					case 1:
+					case 2:
+						this.parent.Spaceship.F18_0000_0f83_AddSpaceshipPart(humanPlayerID, partType);
+						break;
+
+					case 3:
+						for (int i = 0; i < 15; i++)
+						{
+							for (int j = 0; j < 12; j++)
+							{
+								this.parent.GameData.Players[humanPlayerID].SpaceshipData[i, j] = -1;
+							}
+						}
+						break;
+
+					default:
+						buildSpaceship = false;
+						break;
+				}
+			}*/
+			#endregion
+
 			for (int i = 0; i < 128; i++)
 			{
 				if (this.parent.GameData.Cities[i].Status != CityStatusEnum.Invalid &&

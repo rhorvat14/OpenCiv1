@@ -1,4 +1,5 @@
 ﻿using IRB.Collections.Generic;
+using IRB.RNG;
 using OpenCivOne.Graphics;
 using System.IO.Compression;
 using System.Xml.Serialization;
@@ -84,7 +85,7 @@ namespace OpenCivOne
 			this.iYMedian = this.oSize.Height / 2;
 			this.mapCells = new TerrainMapCellCollection(this);
 
-			RandomMT19937 rng = new RandomMT19937(this.iSeed);
+			MT19937 rng = new MT19937(this.iSeed);
 			GenerateNewMap(rng);
 			GenerateCommonMapData(rng);
 
@@ -216,7 +217,7 @@ namespace OpenCivOne
 			this.iYMedian = this.oSize.Height / 2;
 			this.mapCells = new TerrainMapCellCollection(this);
 
-			RandomMT19937 rng = new RandomMT19937(this.iSeed);
+			MT19937 rng = new MT19937(this.iSeed);
 
 			for (int i = 0; i < this.oSize.Height; i++)
 			{
@@ -285,7 +286,7 @@ namespace OpenCivOne
 		/// Generates entire new map based on given parameters
 		/// This function blocks the current thread untill map generation is complete
 		/// </summary>
-		private void GenerateNewMap(RandomMT19937 rng)
+		private void GenerateNewMap(MT19937 rng)
 		{
 			if (this.oGameData != null)
 			{
@@ -768,7 +769,7 @@ namespace OpenCivOne
 		}
 
 		// Generates Map common data
-		private void GenerateCommonMapData(RandomMT19937 rng)
+		private void GenerateCommonMapData(MT19937 rng)
 		{
 			if (this.oParent != null && this.oGameData != null)
 			{
