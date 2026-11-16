@@ -51,20 +51,6 @@ namespace OpenCivOne
 		/// <summary>
 		/// Draws a string at specified coordinates on screen 0
 		/// </summary>
-		/// <param name="stringPtr"></param>
-		/// <param name="x"></param>
-		/// <param name="y"></param>
-		/// <param name="frontColor"></param>
-		public void DrawStringToScreen0(ushort stringPtr, int x, int y, byte frontColor)
-		{
-			string text = this.CPU.ReadString(VCPU.ToLinearAddress(this.CPU.DS.UInt16, stringPtr));
-
-			DrawStringToScreen0(text, x, y, frontColor);
-		}
-
-		/// <summary>
-		/// Draws a string at specified coordinates on screen 0
-		/// </summary>
 		/// <param name="text"></param>
 		/// <param name="x"></param>
 		/// <param name="y"></param>
@@ -76,18 +62,6 @@ namespace OpenCivOne
 			DrawString(text, x, y, frontColor);
 
 			this.parent.Var_aa_Screen0_Rectangle.Flags = 1;
-		}
-
-		/// <summary>
-		/// Draws a string with shadow at specified coordinates on screen 0
-		/// </summary>
-		/// <param name="stringPtr"></param>
-		/// <param name="x"></param>
-		/// <param name="y"></param>
-		/// <param name="frontColor"></param>
-		public void DrawStringWithShadow(ushort stringPtr, int x, int y, byte frontColor)
-		{
-			this.DrawStringWithShadow(this.CPU.ReadString(VCPU.ToLinearAddress(this.CPU.DS.UInt16, stringPtr)), x, y, frontColor);
 		}
 
 		/// <summary>
@@ -119,20 +93,6 @@ namespace OpenCivOne
 		/// <summary>
 		/// Draws a centered string by rectangle defined at 0xaa on screen 0
 		/// </summary>
-		/// <param name="stringPtr"></param>
-		/// <param name="x"></param>
-		/// <param name="y"></param>
-		/// <param name="frontColor"></param>
-		public void DrawCenteredStringToScreen0(ushort stringPtr, int x, int y, byte frontColor)
-		{
-			string text = this.CPU.ReadString(VCPU.ToLinearAddress(this.CPU.DS.UInt16, stringPtr));
-
-			DrawCenteredStringToScreen0(text, x, y, frontColor);
-		}
-
-		/// <summary>
-		/// Draws a centered string by rectangle defined at 0xaa on screen 0
-		/// </summary>
 		/// <param name="text"></param>
 		/// <param name="x"></param>
 		/// <param name="y"></param>
@@ -157,11 +117,23 @@ namespace OpenCivOne
 		/// <param name="frontColor"></param>
 		public void DrawCenteredStringWithShadowToScreen0(string text, int x, int y, byte frontColor)
 		{
+			DrawCenteredStringWithShadowToScreen0(text, x, y, frontColor, 0);
+		}
+
+		/// <summary>
+		/// Draws a centered string with shadow by rectangle defined at 0xaa on screen 0
+		/// </summary>
+		/// <param name="text"></param>
+		/// <param name="x"></param>
+		/// <param name="y"></param>
+		/// <param name="frontColor"></param>
+		public void DrawCenteredStringWithShadowToScreen0(string text, int x, int y, byte frontColor, byte shadowColor)
+		{
 			x -= GetStringWidth(text) / 2;
 
 			this.parent.Var_aa_Screen0_Rectangle.Flags = 0;
 
-			DrawString(text, x + 1, y + 1, 0);
+			DrawString(text, x + 1, y + 1, shadowColor);
 			DrawString(text, x, y, frontColor);
 
 			this.parent.Var_aa_Screen0_Rectangle.Flags = 1;

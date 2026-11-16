@@ -168,6 +168,18 @@ namespace OpenCivOne
 		}
 
 		/// <summary>
+		/// Returns the timer value
+		/// </summary>
+		/// <returns></returns>
+		public int GetTimerValue()
+		{
+			this.CPU.DoEvents();
+			Thread.Sleep(1);
+
+			return this.parent.Var_5c_TickCount;
+		}
+		
+		/// <summary>
 		/// Waits for specified number of main timer ticks
 		/// </summary>
 		/// <param name="waitTime"></param>

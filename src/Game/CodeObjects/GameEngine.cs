@@ -260,7 +260,7 @@ namespace OpenCivOne
 				int playerPopulation = this.parent.GameEngine.GetPlayerPopulationCount(this.parent.GameData.HumanPlayerID);
 
 				// Instruction address 0x1238:0x04c8, size: 5
-				this.parent.UnitManagement.F0_1866_250e_AddReplayData(11, (byte)humanPlayer.CityCount, (byte)((playerPopulation & 0xff00) >> 8), (byte)(playerPopulation & 0xff));
+				this.parent.Replay.AddReplayData(11, (byte)humanPlayer.CityCount, (byte)((playerPopulation & 0xff00) >> 8), (byte)(playerPopulation & 0xff));
 
 				int[] playerRankings = new int[4];
 
@@ -282,7 +282,7 @@ namespace OpenCivOne
 				}
 
 				// Instruction address 0x1238:0x0556, size: 5
-				this.parent.UnitManagement.F0_1866_250e_AddReplayData(12, (byte)playerRankings[3], (byte)playerRankings[2], (byte)playerRankings[1], (byte)playerRankings[0]);
+				this.parent.Replay.AddReplayData(12, (byte)playerRankings[3], (byte)playerRankings[2], (byte)playerRankings[1], (byte)playerRankings[0]);
 			}
 
 			if (this.parent.GameData.TurnCount >= this.parent.GameData.NextPlayerHistoryRankingTurn)
@@ -435,7 +435,7 @@ namespace OpenCivOne
 
 					this.parent.News.F21_0000_0000_ShowNews(-1, "*** GAME OVER ***\nYour civilization\nhas conquered\nthe entire planet!\n");
 
-					this.parent.Replay.F9_0000_0dde();
+					this.parent.Replay.DisplayHailTheConquerorMessage();
 				}
 
 				if (playerIDSpaceVictory != -1)
@@ -493,7 +493,7 @@ namespace OpenCivOne
 
 			if (this.parent.Var_dc48_GameEndType != 2)
 			{
-				this.parent.Replay.F9_0000_0000();
+				this.parent.Replay.DisplayGameReplay();
 			}
 
 			if ((this.parent.GameData.SpaceshipFlags & 0x100) == 0)
@@ -1154,7 +1154,7 @@ namespace OpenCivOne
 								this.parent.GameData.Cities[cityID].ShieldsCount = 0;
 
 								// Instruction address 0x1238:0x1a6f, size: 5
-								this.parent.UnitManagement.F0_1866_250e_AddReplayData(10, (byte)((sbyte)playerID), (byte)((sbyte)wonderID));
+								this.parent.Replay.AddReplayData(10, (byte)((sbyte)playerID), (byte)((sbyte)wonderID));
 
 								this.parent.GameData.Players[playerID].Coins -= (short)this.parent.CommonTools.CheckValueRange(this.parent.GameData.Players[playerID].Coins / 3, 0,
 									(10 * this.parent.GameData.Wonders[wonderID].Cost) - this.parent.GameData.Cities[cityID].ShieldsCount);
@@ -1488,7 +1488,7 @@ namespace OpenCivOne
 			int playerID = this.parent.GameData.Cities[cityID].PlayerID;
 
 			// Instruction address 0x1ade:0x01b7, size: 5
-			this.parent.UnitManagement.F0_1866_250e_AddReplayData(1, 0xff, (byte)this.parent.GameData.Cities[cityID].NameID, (byte)((sbyte)x), (byte)((sbyte)y));
+			this.parent.Replay.AddReplayData(1, 0xff, (byte)this.parent.GameData.Cities[cityID].NameID, (byte)((sbyte)x), (byte)((sbyte)y));
 
 			if (this.parent.GameData.Cities[cityID].CurrentProductionID >= 0)
 			{
@@ -2857,7 +2857,7 @@ namespace OpenCivOne
 						this.parent.GameData.TechnologyFirstDiscoveredBy[(int)technology] = (short)playerID1;
 
 						// Instruction address 0x1ade:0x21a1, size: 5
-						this.parent.UnitManagement.F0_1866_250e_AddReplayData(5, (byte)playerID1, (byte)technology);
+						this.parent.Replay.AddReplayData(5, (byte)playerID1, (byte)technology);
 
 						for (int i = 1; i < 22; i++)
 						{
@@ -3037,7 +3037,7 @@ namespace OpenCivOne
 				this.parent.GameData.CityNames[cityNameID] = this.parent.GameData.CityNames[cityNameID].TrimEnd(' ', '\x0');
 
 				// Instruction address 0x0000:0x016f, size: 5
-				this.parent.UnitManagement.F0_1866_250e_AddReplayData(1, (byte)((sbyte)playerID), this.parent.GameData.Cities[newCityIndex].NameID, (byte)x, (byte)y);
+				this.parent.Replay.AddReplayData(1, (byte)((sbyte)playerID), this.parent.GameData.Cities[newCityIndex].NameID, (byte)x, (byte)y);
 
 				// Instruction address 0x0000:0x0181, size: 5
 				this.parent.MapManagement.F0_2aea_16ee_ClearTerrainImprovements(x, y, TerrainImprovementFlagsEnum.Fortress | TerrainImprovementFlagsEnum.Mines);

@@ -327,7 +327,7 @@ namespace OpenCivOne
 			if (currentGovernmentType != this.parent.GameData.Players[playerID].GovernmentType)
 			{
 				// Instruction address 0x2517:0x070a, size: 5
-				this.parent.UnitManagement.F0_1866_250e_AddReplayData(8, (byte)playerID, (byte)this.parent.GameData.Players[playerID].GovernmentType);
+				this.parent.Replay.AddReplayData(8, (byte)playerID, (byte)this.parent.GameData.Players[playerID].GovernmentType);
 
 				for (int i = 0; i < 8; i++)
 				{
@@ -461,7 +461,7 @@ namespace OpenCivOne
 				(this.parent.GameData.Players[playerID1].Diplomacy[playerID2] & flags) == DiplomacyFlagsEnum.None)
 			{
 				// Instruction address 0x2517:0x0a5e, size: 5
-				this.parent.UnitManagement.F0_1866_250e_AddReplayData(3, (byte)(((ushort)playerID1 << 4) | (ushort)playerID2));
+				this.parent.Replay.AddReplayData(3, (byte)(((ushort)playerID1 << 4) | (ushort)playerID2));
 			}
 
 			this.parent.GameData.Players[playerID1].Diplomacy[playerID2] |= flags;
@@ -493,7 +493,7 @@ namespace OpenCivOne
 				(this.parent.GameData.Players[playerID1].Diplomacy[playerID2] & flags) != DiplomacyFlagsEnum.None)
 			{
 				// Instruction address 0x2517:0x0ad2, size: 5
-				this.parent.UnitManagement.F0_1866_250e_AddReplayData(2, (byte)((short)((playerID1 << 4) | playerID2)));
+				this.parent.Replay.AddReplayData(2, (byte)((short)((playerID1 << 4) | playerID2)));
 			}
 
 			this.parent.GameData.Players[playerID1].Diplomacy[playerID2] |= flags;

@@ -110,7 +110,7 @@ namespace OpenCivOne
 			if (this.parent.GameData.Cities[cityID].ActualSize != 0)
 			{
 				// Instruction address 0x2459:0x0221, size: 5
-				this.parent.UnitManagement.F0_1866_250e_AddReplayData(9, (byte)playerID, this.parent.GameData.Cities[cityID].NameID, (byte)((sbyte)cityX), (byte)((sbyte)cityY));
+				this.parent.Replay.AddReplayData(9, (byte)playerID, this.parent.GameData.Cities[cityID].NameID, (byte)((sbyte)cityX), (byte)((sbyte)cityY));
 
 				// Instruction address 0x2459:0x0239, size: 5
 				this.parent.AIEngine.F0_25fb_3401_PlayerClearContinentPolicies(playerID, UnitStrategyTypeEnum.Settle, cityX, cityY, 4);

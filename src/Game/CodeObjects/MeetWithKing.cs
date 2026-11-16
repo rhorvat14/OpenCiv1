@@ -2590,9 +2590,8 @@ namespace OpenCivOne
 				this.oCPU.INC_UInt16(this.oCPU.ReadUInt16(this.oCPU.SS.UInt16, (ushort)(this.oCPU.BP.UInt16 - 0x12))));
 			this.oCPU.CMP_UInt16(this.oCPU.ReadUInt16(this.oCPU.SS.UInt16, (ushort)(this.oCPU.BP.UInt16 - 0x12)), 0x4);
 			if (this.oCPU.Flags.L) goto L1ea5;
-			this.oCPU.BX.UInt16 = (ushort)this.oParent.GameData.Players[playerID].NationalityID;
-			this.oCPU.AX.LowUInt8 = this.oCPU.ReadUInt8(this.oCPU.DS.UInt16, (ushort)(this.oCPU.BX.UInt16 + 0x3938));
-			this.oCPU.CBW(this.oCPU.AX);
+
+			this.oCPU.AX.Int16 = (short)this.oParent.Array_3938_NationalityIDToLeaderID[this.oParent.GameData.Players[playerID].NationalityID];
 			this.oCPU.WriteUInt16(this.oCPU.DS.UInt16, 0x67f8, this.oCPU.AX.UInt16);
 			
 			// Instruction address 0x0000:0x1f10, size: 5

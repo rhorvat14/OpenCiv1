@@ -1,14 +1,12 @@
 using IRB.RNG;
 using IRB.VirtualCPU;
 using OpenCivOne.Graphics;
-using System;
 
 namespace OpenCivOne
 {
 	public class CityView
 	{
 		private OpenCivOneGame parent;
-		private VCPU CPU;
 
 		private int[] Array_4f42_Offsets = { -96, -36, 0, -56};
 
@@ -43,7 +41,6 @@ namespace OpenCivOne
 		public CityView(OpenCivOneGame parent)
 		{
 			this.parent = parent;
-			this.CPU = parent.CPU;
 		}
 		
 		/// <summary>
@@ -957,11 +954,8 @@ namespace OpenCivOne
 				// Instruction address 0x0000:0x1875, size: 5
 				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 100, 320, 100, this.parent.Var_aa_Screen0_Rectangle, 0, 100);
 
-				while (this.parent.Var_5c_TickCount < 10)
-				{
-					this.CPU.DoEvents();
-					Thread.Sleep(1);
-				}
+				while (this.parent.CommonTools.GetTimerValue() < 10)
+				{ }
 
 				MouseEvent mouseEvent = this.parent.GetMouseEvent();
 
@@ -1048,11 +1042,8 @@ namespace OpenCivOne
 				// Instruction address 0x0000:0x1a9a, size: 5
 				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 100, 320, 100, this.parent.Var_aa_Screen0_Rectangle, 0, 100);
 
-				while (this.parent.Var_5c_TickCount < 10)
-				{
-					this.CPU.DoEvents();
-					Thread.Sleep(1);
-				}
+				while (this.parent.CommonTools.GetTimerValue() < 10)
+				{ }
 
 				MouseEvent mouseEvent = this.parent.GetMouseEvent();
 
@@ -1128,11 +1119,8 @@ namespace OpenCivOne
 				// Instruction address 0x0000:0x1c5c, size: 5
 				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 100, 320, 100, this.parent.Var_aa_Screen0_Rectangle, 0, 100);
 
-				while (this.parent.Var_5c_TickCount < 10)
-				{
-					this.CPU.DoEvents();
-					Thread.Sleep(1);
-				}
+				while (this.parent.CommonTools.GetTimerValue() < 10)
+				{ }
 
 				MouseEvent mouseEvent = this.parent.GetMouseEvent();
 

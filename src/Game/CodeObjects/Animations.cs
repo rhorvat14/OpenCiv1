@@ -6,11 +6,9 @@ namespace OpenCivOne
 	public class Animations
 	{
 		private OpenCivOneGame parent;
-		private VCPU CPU;
 		public Animations(OpenCivOneGame parent)
 		{
 			this.parent = parent;
-			this.CPU = parent.CPU;
 		}
 
 		/// <summary>
@@ -147,10 +145,8 @@ namespace OpenCivOne
 				// Instruction address 0x0000:0x109f, size: 5
 				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 120, 320, 40, this.parent.Var_aa_Screen0_Rectangle, 0, 120);
 
-				while (this.parent.Var_5c_TickCount < 10)
-				{
-					this.CPU.DoEvents();
-				}
+				while (this.parent.CommonTools.GetTimerValue() < 10)
+				{ }
 
 				// Instruction address 0x0000:0x10b9, size: 5
 				if (this.parent.CAPI.kbhit() != 0 || this.parent.GetMouseEvent().Buttons != MouseButtonsEnum.None) break;

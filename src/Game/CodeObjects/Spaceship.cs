@@ -385,13 +385,10 @@ namespace OpenCivOne
 
 			yPosition += 8;
 
-			// Instruction address 0x0000:0x09d4, size: 5
-			this.parent.CAPI.strcpy(0xba06, $"--- {spaceshipSuccess}% ---");
-
 			if (showSpacheshipDetails)
 			{
 				// Instruction address 0x0000:0x0a20, size: 5
-				this.parent.DrawTools.DrawStringToScreen0(0xba06, 242, yPosition, 0);
+				this.parent.DrawTools.DrawStringToScreen0($"--- {spaceshipSuccess}% ---", 242, yPosition, 0);
 			}
 
 			yPosition += 16;
