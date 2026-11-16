@@ -7,12 +7,10 @@ namespace OpenCivOne
 	public class MainIntro
 	{
 		private OpenCivOneGame parent;
-		private VCPU CPU;
 
 		public MainIntro(OpenCivOneGame parent)
 		{
 			this.parent = parent;
-			this.CPU = parent.CPU;
 		}
 
 		/// <summary>
@@ -434,17 +432,13 @@ namespace OpenCivOne
 
 				xOffset++;
 
-				if (this.parent.Var_5c_TickCount > 12 && (i & 0x1) == 0)
+				if (this.parent.CommonTools.GetTimerValue() > 12 && (i & 0x1) == 0)
 				{
 					i++;
-
-					this.CPU.DoEvents();
 				}
 
-				while (this.parent.Var_5c_TickCount < 8)
-				{
-					this.CPU.DoEvents();
-				}
+				while (this.parent.CommonTools.GetTimerValue() < 8)
+				{ }
 			}
 
 			for (int i = 0; i < 24; i++)

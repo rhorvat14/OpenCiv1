@@ -753,7 +753,7 @@ namespace OpenCivOne
 								if ((this.parent.GameData.TechnologyFirstDiscoveredBy[city.CurrentProductionID] & 0x8) == 0)
 								{
 									// Instruction address 0x1d12:0x1640, size: 5
-									this.parent.UnitManagement.F0_1866_250e_AddReplayData(6, (byte)((sbyte)this.Var_6548_PlayerID), (byte)city.CurrentProductionID);
+									this.parent.Replay.AddReplayData(6, (byte)((sbyte)this.Var_6548_PlayerID), (byte)city.CurrentProductionID);
 
 									this.parent.GameData.TechnologyFirstDiscoveredBy[city.CurrentProductionID] |= 8;
 								}
@@ -915,7 +915,7 @@ namespace OpenCivOne
 									this.parent.GameData.WonderCityID[newProductionID - 24] = (short)cityID;
 
 									// Instruction address 0x1d12:0x1bd7, size: 5
-									this.parent.UnitManagement.F0_1866_250e_AddReplayData(10, (byte)((sbyte)this.Var_6548_PlayerID), (byte)((sbyte)(newProductionID - 24)));
+									this.parent.Replay.AddReplayData(10, (byte)((sbyte)this.Var_6548_PlayerID), (byte)((sbyte)(newProductionID - 24)));
 								}
 								else
 								{

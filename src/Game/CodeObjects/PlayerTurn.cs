@@ -1500,7 +1500,7 @@ namespace OpenCivOne
 					if (this.parent.GlobalPreferences.Debug.DebugMode)
 					{
 						this.parent.Reports.F12_0000_0573_ShowPowerGraphReport();
-						this.parent.Replay.F9_0000_0000();
+						this.parent.Replay.DisplayGameReplay();
 					}
 					else
 					{

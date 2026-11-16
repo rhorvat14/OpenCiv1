@@ -229,7 +229,7 @@ namespace OpenCivOne
 					// View replay
 					if ((this.parent.GameData.SpaceshipFlags & 0x100) != 0)
 					{
-						this.parent.Replay.F9_0000_0000();
+						this.parent.Replay.DisplayGameReplay();
 					}
 					break;
 

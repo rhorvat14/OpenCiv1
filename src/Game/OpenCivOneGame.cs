@@ -391,6 +391,34 @@ namespace OpenCivOne
 				}
 			}*/
 
+			/*StreamWriter writer = new("King Faces.txt");
+
+			writer.Write("0x10, 0x48 (x, y) - [");
+			for (int i = 0; i < 14; i++)
+			{
+				ushort ptr = (ushort)(i * 4);
+
+				if (i > 0)
+					writer.Write(", ");
+
+				writer.Write($"new({this.CPU.ReadInt16(0x36fa, (ushort)(0x10 + ptr))}, {this.CPU.ReadInt16(0x36fa, (ushort)(0x48 + ptr))})");
+			}
+			writer.WriteLine("];");
+
+			writer.Write("0x12, 0x4a (x1, y1) - [");
+			for (int i = 0; i < 14; i++)
+			{
+				ushort ptr = (ushort)(i * 4);
+
+				if (i > 0)
+					writer.Write(", ");
+
+				writer.Write($"new({this.CPU.ReadInt16(0x36fa, (ushort)(0x12 + ptr))}, {this.CPU.ReadInt16(0x36fa, (ushort)(0x4a + ptr))})");
+			}
+			writer.WriteLine("];");
+
+			writer.Close();*/
+
 			// Call our StartGame function
 			this.StartGame.StartMainGame();
 
