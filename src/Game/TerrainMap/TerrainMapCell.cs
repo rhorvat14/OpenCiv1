@@ -1,8 +1,8 @@
 ﻿using IRB.Collections.Generic;
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
 using System.Xml.Serialization;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	[Serializable]
 	public class TerrainMapCell : IEquatable<TerrainMapCell>

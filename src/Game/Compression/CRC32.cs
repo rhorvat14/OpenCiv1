@@ -1,7 +1,4 @@
-﻿using Avalonia.Controls.Shapes;
-using System;
-
-namespace OpenCivOne
+﻿namespace OpenCiv1
 {
 	public static class CRC32
 	{

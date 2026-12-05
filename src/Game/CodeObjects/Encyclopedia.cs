@@ -1,13 +1,13 @@
 using System.Text;
 using IRB.Collections.Generic;
-using IRB.VirtualCPU;
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
+using OpenCiv1.UI;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class Encyclopedia
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
 		private string[] gameConcepts = ["Veteran Units", "Fortify", "Irrigation", "Mining", "Roads", "RailRoads", 
 			"Anarchy", "Despotism", "Monarchy", "Communism", "Republic", "Democracy", "Fortress", "Pillage", "Disband", 
@@ -20,7 +20,7 @@ namespace OpenCivOne
 		private int[] unitTypeFileID = [4, 21, 19, 14, 24, 15, 13, 18, 16, 17, 8, 9, 12, 26, 20, 6, 1, 22, 25, 23, 11, 0, 10, 5, 2, 3, 27, 7];
 		private int[] terrainTypeFileID = [6, 7, 8, 9, 10, 11, 0, 2, 3, 1, 4, 5];
 
-		public Encyclopedia(OpenCivOneGame parent)
+		public Encyclopedia(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -235,7 +235,7 @@ namespace OpenCivOne
 			{
 				MouseEvent mouseEvent = this.parent.GetMouseEvent();
 
-				if (mouseEvent.Buttons != MouseButtonsEnum.None || this.parent.CAPI.kbhit() != 0)
+				if (mouseEvent.Buttons != MouseButtonsEnum.None || this.parent.kbhit() != 0)
 				{
 					x = (mouseEvent.Position.X - 10) / topicNameMaximumWidth;
 
@@ -256,7 +256,7 @@ namespace OpenCivOne
 						x = 2;
 					}
 
-					if (this.parent.CAPI.kbhit() != 0)
+					if (this.parent.kbhit() != 0)
 					{
 						// Instruction address 0x0000:0x0480, size: 5
 						this.parent.CommonTools.GetNavigationKey();
@@ -356,7 +356,7 @@ namespace OpenCivOne
 						int fileID = GetTechnologyAdvanceFileID(topicIndex);
 
 						// Instruction address 0x0000:0x0760, size: 5
-						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, $"ICONPG{(fileID / 9) + 1}.PIC", 0);
+						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, $"ICONPG{(fileID / 9) + 1}.PIC", false);
 
 						// Instruction address 0x0000:0x076c, size: 5
 						this.parent.CommonTools.ReadAndSetPalette("ICONPG1.PAL");
@@ -375,7 +375,7 @@ namespace OpenCivOne
 					if (topicIndex > 1 && topicIndex <= 21 && this.parent.Var_3c62 == 0)
 					{
 						// Instruction address 0x0000:0x0928, size: 5
-						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "CITYPIX2.PIC", 0);
+						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "CITYPIX2.PIC", false);
 
 						// Instruction address 0x0000:0x0934, size: 5
 						this.parent.CommonTools.ReadAndSetPalette("HILL.PAL");
@@ -411,7 +411,7 @@ namespace OpenCivOne
 						int fileID = GetUnitTypeFileID(topicIndex);
 
 						// Instruction address 0x0000:0x0a14, size: 5
-						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, $"ICONPG{(char)('A' + (fileID / 6))}.PIC", 0);
+						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, $"ICONPG{(char)('A' + (fileID / 6))}.PIC", false);
 
 						// Instruction address 0x0000:0x0a20, size: 5
 						this.parent.CommonTools.ReadAndSetPalette("ICONPGA.PAL");
@@ -438,7 +438,7 @@ namespace OpenCivOne
 						int fileID = GetTerrainTypeFileID(topicIndex);
 
 						// Instruction address 0x0000:0x0ae8, size: 5
-						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, $"ICONPGT{((fileID / 6) + 1)}.PIC", 0);
+						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, $"ICONPGT{((fileID / 6) + 1)}.PIC", false);
 
 						// Instruction address 0x0000:0x0aff, size: 5
 						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "SP256.PAL", out palette);
@@ -490,7 +490,7 @@ namespace OpenCivOne
 					this.parent.DrawTools.DrawTextBlock(12, 76, content, 296, 1);
 
 					// Instruction address 0x0000:0x0878, size: 5
-					this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+					this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 					// Instruction address 0x0000:0x0894, size: 5
 					this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 8, 76, 304, 116, (byte)colour);
@@ -811,7 +811,7 @@ namespace OpenCivOne
 			this.parent.Var_aa_Screen0_Rectangle.FontID = 1;
 
 			// Instruction address 0x0000:0x1663, size: 5
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			this.parent.Var_3c62 = 0;
 

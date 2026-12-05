@@ -1,7 +1,6 @@
 ﻿using Avalonia;
-using OpenCivOne.UI;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
     public static class Program
 	{

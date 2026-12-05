@@ -1,20 +1,17 @@
-using IRB.VirtualCPU;
-using OpenCivOne.Graphics;
-using System.Diagnostics;
+using OpenCiv1.Graphics;
+using OpenCiv1.UI;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class MenuBoxDialog
 	{
-		private OpenCivOneGame parent;
-		private VCPU CPU;
+		private OpenCiv1Game parent;
 
 		private string[] Array_2fa6 = { "Spies report:", "Diplomats report:", "Travelers report:", "Defense Minister reports:", "Domestic Advisor reports:", "Foreign Minister reports:", "Science Advisor reports:" };
 
-		public MenuBoxDialog(OpenCivOneGame parent)
+		public MenuBoxDialog(OpenCiv1Game parent)
 		{
 			this.parent = parent;
-			this.CPU = parent.CPU;
 		}
 
 		/// <summary>
@@ -37,11 +34,6 @@ namespace OpenCivOne
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 
 			return dialogResult;
-		}
-
-		public int F0_2d05_0031_ShowMenuBox(ushort stringPtr, int x, int y, bool windowFrame, bool helpOption, bool emptyKeyboardAndMouse)
-		{
-			return F0_2d05_0031_ShowMenuBox(this.CPU.ReadString(this.CPU.DS.UInt16, stringPtr), x, y, windowFrame, helpOption, emptyKeyboardAndMouse);
 		}
 
 		/// <summary>
@@ -329,7 +321,7 @@ namespace OpenCivOne
 				{
 					if (this.parent.Var_3936 != -1)
 					{
-						this.parent.MeetWithKing.F6_0000_1b33();
+						this.parent.LeaderInteraction.F6_0000_1b33();
 					}
 
 					//this.parent.Var_db3a_MouseButton = 0;
@@ -389,7 +381,7 @@ namespace OpenCivOne
 					}
 
 					// Instruction address 0x2d05:0x01db, size: 5
-					if (this.parent.CAPI.kbhit() != 0)
+					if (this.parent.kbhit() != 0)
 					{
 						// Instruction address 0x2d05:0x01e5, size: 3
 						int pressedKey = this.parent.CommonTools.GetNavigationKey();
@@ -532,6 +524,30 @@ namespace OpenCivOne
 			this.parent.Var_db38 = 0;
 
 			return -1;
+		}
+
+		/// <summary>
+		/// Shows the inline menu with options to choose from
+		/// </summary>
+		/// <param name="stringPtr"></param>
+		/// <param name="x"></param>
+		/// <param name="y"></param>
+		/// <returns></returns>
+		public int ShowInlineDialog(string menuText, int x, int y)
+		{
+			//this.oCPU.Log.EnterBlock($"F6_0000_251d(0x{stringPtr:x4}, {x}, {y})");
+
+			// function body
+			// Instruction address 0x0000:0x2546, size: 5
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 128, 320, 72, this.parent.Var_19d4_Screen1_Rectangle, 0, 128);
+
+			// Instruction address 0x0000:0x2567, size: 5
+			int selectedChoice = F0_2d05_0031_ShowMenuBox(menuText, x, y, false, false, true);
+
+			// Instruction address 0x0000:0x2595, size: 5
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 128, 320, 72, this.parent.Var_aa_Screen0_Rectangle, 0, 128);
+
+			return selectedChoice;
 		}
 	}
 }

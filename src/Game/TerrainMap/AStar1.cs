@@ -1,4 +1,4 @@
-﻿using OpenCivOne.Graphics;
+﻿using OpenCiv1.Graphics;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class AStar1
 	{

@@ -1,12 +1,13 @@
+using OpenCiv1.UI;
 using System.Text;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class StartGameMenu
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
-		public StartGameMenu(OpenCivOneGame parent)
+		public StartGameMenu(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -112,7 +113,7 @@ namespace OpenCivOne
 
 			for (int i = 0; i < 256; i++)
 			{
-				this.parent.GameData.CityPositions[i] = OpenCivOneGame.InvalidPosition;
+				this.parent.GameData.CityPositions[i] = OpenCiv1Game.InvalidPosition;
 			}
 
 			for (int i = 0; i < 72; i++)
@@ -197,7 +198,7 @@ namespace OpenCivOne
 			this.parent.GameData.Players[this.parent.GameData.HumanPlayerID & 7].ResearchTechnologyID = -1;
 
 			// Instruction address 0x0000:0x0410, size: 5
-			this.parent.GameData.NextPlayerHistoryRankingTurn += (short)this.parent.CAPI.RNG.Next(50);
+			this.parent.GameData.NextPlayerHistoryRankingTurn += (short)this.parent.GameRNG.Next(50);
 
 			for (int i = 0; i < 12; i++)
 			{
@@ -240,7 +241,7 @@ namespace OpenCivOne
 			else
 			{
 				// Instruction address 0x0000:0x047f, size: 5
-				this.parent.GameData.HumanPlayerID = (short)(this.parent.CAPI.RNG.Next(this.parent.GameData.AIOpponentCount) + 1);
+				this.parent.GameData.HumanPlayerID = (short)(this.parent.GameRNG.Next(this.parent.GameData.AIOpponentCount) + 1);
 
 				this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Name =
 					this.parent.GameData.Nations[this.parent.GameData.HumanPlayerID].Leader;
@@ -347,7 +348,7 @@ namespace OpenCivOne
 			this.parent.DrawTools.DrawTextBlock(88, 81, startText.ToString().Replace('^', '\n'), 150, 0);
 
 			// Instruction address 0x0000:0x07bd, size: 5
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 		}
 
 		/// <summary>
@@ -388,7 +389,7 @@ namespace OpenCivOne
 				this.parent.GameData.Players[playerID].UnitCount = 0;
 				this.parent.GameData.Players[playerID].MapCellCount = 1;
 				this.parent.GameData.Players[playerID].SettlerCount = 1;
-				this.parent.GameData.Players[playerID].ContactPlayerCountdown = -1;
+				this.parent.GameData.Players[playerID].ContactPlayerCount = -1;
 
 				for (int i = 0; i < this.parent.GameData.Players[playerID].TechnologyAcquiredFrom.Length; i++)
 				{
@@ -436,7 +437,7 @@ namespace OpenCivOne
 						if (this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(this.parent.GameData.HumanPlayerID, (TechnologyAdvanceEnum)i) &&
 							(this.parent.GameData.TechnologyFirstDiscoveredBy[i] & 0x7) != 0 &&
 							(this.parent.GameData.TechnologyFirstDiscoveredBy[i] & 0x7) != this.parent.GameData.HumanPlayerID &&
-							this.parent.CAPI.RNG.Next(2) == 0)
+							this.parent.GameRNG.Next(2) == 0)
 						{
 							// Instruction address 0x0000:0x09b2, size: 5
 							this.parent.GameEngine.F0_1ade_1d2e_ResearchFinished(playerID, playerID, (TechnologyAdvanceEnum)i);
@@ -458,7 +459,7 @@ namespace OpenCivOne
 								while (!flag)
 								{
 									// Instruction address 0x0000:0x09f9, size: 5
-									this.parent.GameData.Players[playerID].NationalityID = (short)this.parent.CAPI.RNG.Next(16);
+									this.parent.GameData.Players[playerID].NationalityID = (short)this.parent.GameRNG.Next(16);
 									flag = true;
 
 									if ((this.parent.GameData.Players[playerID].NationalityID & 7) != playerID)
@@ -490,8 +491,8 @@ namespace OpenCivOne
 
 					L0a5e:
 						// Instruction address 0x0000:0x0a62, size: 5
-						xStart = this.parent.CAPI.RNG.Next(64) + 8;
-						yStart = this.parent.CAPI.RNG.Next(34) + 8;
+						xStart = this.parent.GameRNG.Next(64) + 8;
+						yStart = this.parent.GameRNG.Next(34) + 8;
 
 						if (this.parent.MapManagement.GetTerrainType(xStart, yStart) == TerrainTypeEnum.Water ||
 							this.parent.MapManagement.F0_2aea_1894_CellHasMinorTribeHut(xStart, yStart, this.parent.MapManagement.GetTerrainType(xStart, yStart))) goto L0a5e;
@@ -684,7 +685,7 @@ namespace OpenCivOne
 						$"{this.parent.GameData.Players[playerID].Nationality}\ncivilization\nhas died out!\n", 100, 80);
 
 					// Instruction address 0x0000:0x0f3d, size: 5
-					this.parent.Segment_2459.F0_2459_05ee_SpaceshipArrivalFailed(playerID);
+					this.parent.Actions.F0_2459_05ee_SpaceshipArrivalFailed(playerID);
 
 					// The replay stream stores the destroyer as a player index byte and the replay
 					// reader indexes Players[] with it, so the "no attacker" sentinel must not reach
@@ -726,7 +727,7 @@ namespace OpenCivOne
 
 			// function body
 			// Instruction address 0x0000:0x147c, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SP299.PIC", 0);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SP299.PIC", false);
 
 			// Instruction address 0x0000:0x14a4, size: 5
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 160, 50, 160, 150, this.parent.Var_19e8_Screen2_Rectangle, 160, 50);
@@ -738,7 +739,7 @@ namespace OpenCivOne
 			}
 
 			// Instruction address 0x0000:0x14f7, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "TER257.PIC", 0);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "TER257.PIC", false);
 
 			for (int i = 0; i < 10; i++)
 			{
@@ -780,7 +781,7 @@ namespace OpenCivOne
 			}
 
 			// Instruction address 0x0000:0x16c2, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SP257.PIC", 0);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SP257.PIC", false);
 
 			byte[] palette;
 
@@ -929,7 +930,7 @@ namespace OpenCivOne
 			}
 
 			// Instruction address 0x0000:0x1b60, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, $"GOVT{governmentFileID}{(ancientGovernment ? 'A' : 'M')}.PIC", 0);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, $"GOVT{governmentFileID}{(ancientGovernment ? 'A' : 'M')}.PIC", false);
 
 			// Instruction address 0x0000:0x1b84, size: 5
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 160, 60, this.parent.Var_19e8_Screen2_Rectangle, 160, 140);
@@ -979,7 +980,7 @@ namespace OpenCivOne
 				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 
 				// Instruction address 0x0000:0x1d0b, size: 5
-				this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+				this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 			}
 		}
 

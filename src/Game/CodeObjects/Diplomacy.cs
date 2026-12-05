@@ -1,17 +1,14 @@
-using IRB.VirtualCPU;
 using System.Text;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class Diplomacy
 	{
-		private OpenCivOneGame parent;
-		private VCPU oCPU;
+		private OpenCiv1Game parent;
 
-		public Diplomacy(OpenCivOneGame parent)
+		public Diplomacy(OpenCiv1Game parent)
 		{
 			this.parent = parent;
-			this.oCPU = parent.CPU;
 		}
 
 		/// <summary>
@@ -62,7 +59,7 @@ namespace OpenCivOne
 
 			for (int i = 1; i < 8; i++)
 			{
-				if (this.parent.GameData.Players[playerID].Diplomacy[i].HasFlag(DiplomacyFlagsEnum.PeaceTreaty) && this.parent.CAPI.RNG.Next(3) == 0)
+				if (this.parent.GameData.Players[playerID].Diplomacy[i].HasFlag(DiplomacyFlagsEnum.PeaceTreaty) && this.parent.GameRNG.Next(3) == 0)
 				{
 					this.parent.GameData.Players[playerID].Diplomacy[i] |= DiplomacyFlagsEnum.PeaceTreaty | DiplomacyFlagsEnum.Peace;
 					this.parent.GameData.Players[playerID].Diplomacy[i] ^= DiplomacyFlagsEnum.PeaceTreaty | DiplomacyFlagsEnum.Peace;
@@ -112,7 +109,7 @@ namespace OpenCivOne
 						!this.parent.GameData.Players[playerID].Diplomacy[this.parent.GameData.HumanPlayerID].HasFlag(DiplomacyFlagsEnum.EverFought))
 					{
 						if (this.parent.GameData.Players[playerID].MilitaryPower * 2 < this.parent.GameData.Players[i].MilitaryPower &&
-							this.parent.MeetWithKing.F6_0000_16cd(playerID, -1, 0) == 0)
+							this.parent.LeaderInteraction.F6_0000_16cd_MeetWithEmissary(playerID, -1, 0) == 0)
 						{
 							// Instruction address 0x2517:0x0355, size: 5
 							int helpAmount = this.parent.CommonTools.CheckValueRange(this.parent.GameData.Players[playerID].Coins / 100, 1, 10) * 50;
@@ -124,9 +121,9 @@ namespace OpenCivOne
 							this.parent.Array_30b8[2] = $"{helpAmount}";
 
 							this.parent.Var_3936 = 1;
-							this.parent.MeetWithKing.Var_d76c = 12;
+							this.parent.LeaderInteraction.Var_d76c = 12;
 
-							if (this.parent.MeetWithKing.F6_0000_251d_ShowInlineDialog(this.parent.LanguageTools.F0_2f4d_044f_GetTextFromKingSection("*HELPME"), 36, 139) == 1)
+							if (this.parent.MenuBoxDialog.ShowInlineDialog(this.parent.LanguageTools.F0_2f4d_044f_GetTextFromKingSection("*HELPME"), 36, 139) == 1)
 							{
 								this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Coins -= (short)helpAmount;
 								this.parent.GameData.Players[playerID].Coins += (short)helpAmount;
@@ -137,12 +134,12 @@ namespace OpenCivOne
 								this.parent.GameData.Players[i].Diplomacy[this.parent.GameData.HumanPlayerID] |= DiplomacyFlagsEnum.Vendetta;
 							}
 
-							this.parent.MeetWithKing.F6_0000_16ac();
+							this.parent.LeaderInteraction.F6_0000_16ac_RestoreGameScreen();
 						}
 
 						if (this.parent.GameData.Players[i].MilitaryPower > this.parent.GameData.Players[playerID].MilitaryPower &&
 							this.parent.GameData.Players[playerID].MilitaryPower * 2 >= this.parent.GameData.Players[i].MilitaryPower &&
-							this.parent.MeetWithKing.F6_0000_16cd(playerID, -1, 0) == 0)
+							this.parent.LeaderInteraction.F6_0000_16cd_MeetWithEmissary(playerID, -1, 0) == 0)
 						{
 							// Instruction address 0x2517:0x0475, size: 5
 							this.parent.Array_30b8[1] = this.parent.GameData.Players[i].Nation;
@@ -159,9 +156,9 @@ namespace OpenCivOne
 							}
 
 							this.parent.Var_3936 = 1;
-							this.parent.MeetWithKing.Var_d76c = 12;
+							this.parent.LeaderInteraction.Var_d76c = 12;
 
-							if (this.parent.MeetWithKing.F6_0000_251d_ShowInlineDialog(this.parent.LanguageTools.F0_2f4d_044f_GetTextFromKingSection("*CRUSADE"), 36, 139) == 1)
+							if (this.parent.MenuBoxDialog.ShowInlineDialog(this.parent.LanguageTools.F0_2f4d_044f_GetTextFromKingSection("*CRUSADE"), 36, 139) == 1)
 							{
 								// Instruction address 0x2517:0x028d, size: 3
 								F0_2517_0a30_SetDiplomacyFlags(playerID, this.parent.GameData.HumanPlayerID, DiplomacyFlagsEnum.Peace);
@@ -171,10 +168,10 @@ namespace OpenCivOne
 
 								this.parent.GameData.Players[i].Diplomacy[this.parent.GameData.HumanPlayerID] |= DiplomacyFlagsEnum.Vendetta;
 
-								this.parent.GameData.Players[playerID].ContactPlayerCountdown = (short)(parent.GameData.TurnCount + 16);
+								this.parent.GameData.Players[playerID].ContactPlayerCount = (short)(parent.GameData.TurnCount + 16);
 							}
 
-							this.parent.MeetWithKing.F6_0000_16ac();
+							this.parent.LeaderInteraction.F6_0000_16ac_RestoreGameScreen();
 						}
 					}
 
@@ -354,18 +351,18 @@ namespace OpenCivOne
 				if (playerID1 == this.parent.GameData.HumanPlayerID)
 				{
 					if (!this.parent.GameData.Players[playerID1].Diplomacy[playerID2].HasFlag(DiplomacyFlagsEnum.Contact) ||
-						this.parent.GameData.TurnCount - this.parent.GameData.Players[playerID2].ContactPlayerCountdown >= 16)
+						this.parent.GameData.TurnCount - this.parent.GameData.Players[playerID2].ContactPlayerCount >= 16)
 					{
-						this.parent.MeetWithKing.F6_0000_0000(playerID2, x, y, 0);
+						this.parent.LeaderInteraction.MeetTheLeader(playerID2, this.parent.GameData.HumanPlayerID, x, y, false);
 					}
 				}
 
 				if (playerID2 == this.parent.GameData.HumanPlayerID)
 				{
 					if (!this.parent.GameData.Players[playerID1].Diplomacy[playerID2].HasFlag(DiplomacyFlagsEnum.Contact) ||
-						this.parent.GameData.TurnCount - this.parent.GameData.Players[playerID1].ContactPlayerCountdown >= 16)
+						this.parent.GameData.TurnCount - this.parent.GameData.Players[playerID1].ContactPlayerCount >= 16)
 					{
-						this.parent.MeetWithKing.F6_0000_0000(playerID1, x, y, 0);
+						this.parent.LeaderInteraction.MeetTheLeader(playerID1, this.parent.GameData.HumanPlayerID, x, y, false);
 					}
 				}
 
@@ -489,8 +486,9 @@ namespace OpenCivOne
 			//this.oCPU.Log.EnterBlock($"F0_2517_0aa1_ClearDiplomacyFlags({playerID1}, {playerID2}, {flags})");
 
 			// function body
-			if (flags == DiplomacyFlagsEnum.Peace &&
-				(this.parent.GameData.Players[playerID1].Diplomacy[playerID2] & flags) != DiplomacyFlagsEnum.None)
+			if (flags == DiplomacyFlagsEnum.Peace && 
+				((this.parent.GameData.Players[playerID1].Diplomacy[playerID2] & flags) != DiplomacyFlagsEnum.None) || 
+					(this.parent.GameData.Players[playerID2].Diplomacy[playerID1] & flags) != DiplomacyFlagsEnum.None)
 			{
 				// Instruction address 0x2517:0x0ad2, size: 5
 				this.parent.Replay.AddReplayData(2, (byte)((short)((playerID1 << 4) | playerID2)));

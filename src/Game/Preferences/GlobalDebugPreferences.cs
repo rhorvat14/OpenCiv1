@@ -1,5 +1,5 @@
 ﻿
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class GlobalDebugPreferences
 	{

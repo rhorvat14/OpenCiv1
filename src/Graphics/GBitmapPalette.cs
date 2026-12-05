@@ -1,7 +1,7 @@
 ﻿using Avalonia.Media;
 using System;
 
-namespace OpenCivOne.Graphics
+namespace OpenCiv1.Graphics
 {
 	public class GBitmapPalette
 	{

@@ -3,11 +3,10 @@ using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using IRB.Collections.Generic;
-using OpenCivOne;
-using OpenCivOne.UI;
+using OpenCiv1.UI;
 using System.Text.Json;
 
-namespace OpenCivOne;
+namespace OpenCiv1.UI;
 
 /// <summary>
 /// A dialog box that manages game names and game saves.
@@ -16,7 +15,7 @@ namespace OpenCivOne;
 public partial class LoadGameDialog : Window
 {
 	private bool windowClosed = false;
-	private OpenCivOneGame? parent = null;
+	private OpenCiv1Game? parent = null;
 	private string gameListPath = "";
 	private BDictionary<string, string> gameList = new();
 	private BDictionary<string, GameData?> saveGameList = new();
@@ -26,12 +25,12 @@ public partial class LoadGameDialog : Window
         InitializeComponent();
 	}
 
-	public LoadGameDialog(OpenCivOneGame game)
+	public LoadGameDialog(OpenCiv1Game game)
 	{
 		InitializeComponent();
 
 		this.parent = game;
-		this.gameListPath = $"{this.parent.SavePath}{Path.DirectorySeparatorChar}GameList.json";
+		this.gameListPath = $"{OpenCiv1Game.SavePath}{Path.DirectorySeparatorChar}GameList.json";
 
 		this.Closed += this.LoadGameDialog_Closed;
 		this.lstGameNames.SelectionChanged += this.LstGameNames_SelectionChanged;

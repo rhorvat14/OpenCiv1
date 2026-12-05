@@ -1,6 +1,6 @@
-﻿using OpenCivOne.Graphics;
+﻿using OpenCiv1.Graphics;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class GameData
 	{

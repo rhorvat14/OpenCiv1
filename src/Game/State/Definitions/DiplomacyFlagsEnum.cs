@@ -1,4 +1,4 @@
-﻿namespace OpenCivOne
+﻿namespace OpenCiv1
 {
 	[Flags]
 	public enum DiplomacyFlagsEnum

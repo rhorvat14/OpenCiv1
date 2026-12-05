@@ -1,10 +1,10 @@
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class Secession
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
-		public Secession(OpenCivOneGame parent)
+		public Secession(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -94,7 +94,7 @@ namespace OpenCivOne
 			if ((newPlayerID > this.parent.GameData.AIOpponentCount + 1) || (nationalityID & ((newPlayerID != 7) ? 1 : 0)) != 0 || nationalityID > 15)
 			{
 				// Instruction address 0x0000:0x0173, size: 5
-				if (this.parent.CAPI.RNG.Next(2) != 0)
+				if (this.parent.GameRNG.Next(2) != 0)
 				{
 					this.parent.GameData.Players[newPlayerID].NationalityID = (short)newPlayerID;
 				}
@@ -151,7 +151,7 @@ namespace OpenCivOne
 				this.parent.GameData.Players[playerID].DiscoveredTechnologyFlags[i] = this.parent.GameData.Players[playerID].DiscoveredTechnologyFlags[i];
 			}
 
-			this.parent.GameData.Players[newPlayerID].ContactPlayerCountdown = (short)Math.Max(this.parent.GameData.TurnCount - 8, 0);
+			this.parent.GameData.Players[newPlayerID].ContactPlayerCount = (short)Math.Max(this.parent.GameData.TurnCount - 8, 0);
 			this.parent.GameData.Players[playerID].Diplomacy[newPlayerID] |= DiplomacyFlagsEnum.Contact;
 			this.parent.GameData.Players[playerID].Diplomacy[newPlayerID] |= DiplomacyFlagsEnum.Contact | DiplomacyFlagsEnum.Vendetta;
 

@@ -1,7 +1,7 @@
 ﻿using System;
 using IRB.Collections.Generic;
 
-namespace OpenCivOne.Graphics
+namespace OpenCiv1.Graphics
 {
 	[Serializable]
 	public class GFont

@@ -1,14 +1,14 @@
-using IRB.VirtualCPU;
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
+using OpenCiv1.UI;
 using System.Text;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class Actions
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
-		public Actions(OpenCivOneGame parent)
+		public Actions(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -30,7 +30,7 @@ namespace OpenCivOne
 
 			if (playerID == this.parent.GameData.HumanPlayerID)
 			{
-				this.parent.GameData.Players[cityPlayerID].ContactPlayerCountdown = -2;
+				this.parent.GameData.Players[cityPlayerID].ContactPlayerCount = -2;
 			}
 
 			if (cityPlayerID != this.parent.GameData.HumanPlayerID && 
@@ -61,7 +61,7 @@ namespace OpenCivOne
 
 			if (cityPlayerID == this.parent.GameData.HumanPlayerID)
 			{
-				this.parent.GameData.Players[playerID].ContactPlayerCountdown = -1;
+				this.parent.GameData.Players[playerID].ContactPlayerCount = -1;
 			}
 
 			// Instruction address 0x2459:0x0108, size: 5
@@ -85,7 +85,7 @@ namespace OpenCivOne
 
 				if (!flag)
 				{
-					this.parent.GameData.Cities[cityID].ImprovementFlags &= (uint)(0xaaaa >> this.parent.CAPI.RNG.Next(2));
+					this.parent.GameData.Cities[cityID].ImprovementFlags &= (uint)(0xaaaa >> this.parent.GameRNG.Next(2));
 				}
 
 				if (!flag || this.parent.GameData.Cities[cityID].ActualSize > 1)
@@ -370,7 +370,7 @@ namespace OpenCivOne
 							}
 							else
 							{
-								selectedTechnology = this.parent.MeetWithKing.F6_0000_251d_ShowInlineDialog(menuText.ToString(), 36, 139);
+								selectedTechnology = this.parent.MenuBoxDialog.ShowInlineDialog(menuText.ToString(), 36, 139);
 							}
 						}
 
@@ -389,7 +389,7 @@ namespace OpenCivOne
 							}
 							else
 							{
-								this.parent.MeetWithKing.F6_0000_251d_ShowInlineDialog(
+								this.parent.MenuBoxDialog.ShowInlineDialog(
 									$"{this.parent.GameData.Players[playerID1].Nation} take\n{this.parent.GameData.TechnologyAdvances[latestTechnology].Name}.\n", 36, 139);
 							}
 						}
@@ -435,12 +435,12 @@ namespace OpenCivOne
 
 			MouseEvent mouseEvent;
 
-			while ((mouseEvent = this.parent.GetMouseEvent()).Buttons == MouseButtonsEnum.None && this.parent.CAPI.kbhit() == 0) { }
+			while ((mouseEvent = this.parent.GetMouseEvent()).Buttons == MouseButtonsEnum.None && this.parent.kbhit() == 0) { }
 
-			if (mouseEvent.Buttons == MouseButtonsEnum.None && this.parent.CAPI.getch() == 0)
+			if (mouseEvent.Buttons == MouseButtonsEnum.None && this.parent.getch() == 0)
 			{
 				// Instruction address 0x2459:0x0942, size: 5
-				return this.parent.CAPI.getch();
+				return this.parent.getch();
 			}
 
 			return -1;

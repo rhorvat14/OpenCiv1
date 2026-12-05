@@ -5,7 +5,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Title>OpenCivOne project - Free and Open Source (FOSS) preservation effort and rewrite of the iconic Civilization Game designed by Sid Meier and Bruce Shelley in year 1991</Title>
+    <Title>OpenCiv1 project - Free and Open Source (FOSS) preservation effort and rewrite of the iconic Civilization Game designed by Sid Meier and Bruce Shelley in year 1991</Title>
     <Version>1.475.6.7</Version>
     <Copyright>Copyright (c) 2023-2026 by Rajko Horvat</Copyright>
     <PackageProjectUrl>https://codeberg.org/rhorvat/OpenCivOne</PackageProjectUrl>
@@ -34,7 +34,7 @@
     <PackageReference Include="Avalonia" Version="12.1.4" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
-	<PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.4" />
+	 <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.4" />
   </ItemGroup>
 
   <ItemGroup>
@@ -43,24 +43,25 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>CommonResources.resx</DependentUpon>
     </Compile>
-    <Compile Update="Resources\Resources.Designer.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
-    </Compile>
+	 <Compile Update="UI\MessageBox\MessageBoxResources.Designer.cs">
+	   <DesignTime>True</DesignTime>
+	   <AutoGen>True</AutoGen>
+	   <DependentUpon>MessageBoxResources.resx</DependentUpon>
+	 </Compile>
     <Compile Update="App.axaml.cs">
       <DependentUpon>App.axaml</DependentUpon>
     </Compile>
     <Compile Update="UI\MainWindow.axaml.cs">
       <DependentUpon>MainWindow.axaml</DependentUpon>
     </Compile>
+    <Compile Update="UI\EditBox.axaml.cs">
+      <DependentUpon>EditBox.axaml</DependentUpon>
+    </Compile>
     <Compile Update="UI\LoadGameDialog.axaml.cs">
       <DependentUpon>LoadGameDialog.axaml</DependentUpon>
     </Compile>
-    <Compile Update="UI\MessageBox\MessageBoxResources.Designer.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>MessageBoxResources.resx</DependentUpon>
+    <Compile Update="UI\MessageBox\MessageBox.axaml.cs">
+      <DependentUpon>MessageBox.axaml</DependentUpon>
     </Compile>
   </ItemGroup>
 
@@ -68,10 +69,6 @@
     <EmbeddedResource Update="Resources\CommonResources.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>
       <LastGenOutput>CommonResources.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Resources\Resources.resx">
-      <Generator>PublicResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <EmbeddedResource Update="UI\MessageBox\MessageBoxResources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
@@ -86,7 +83,6 @@
 	<None Remove="..\CONTRIBUTING\CONTRIBUTING.md" />
 	<None Remove="..\CONTRIBUTING\roadmap.md" />
 	<None Remove="..\CONTRIBUTING\AI_policy.md" />
-	<None Remove="IRB\RNG\p4mrridy.ysc~" />
   </ItemGroup>
 
   <ItemGroup>
@@ -108,10 +104,6 @@
     <Content Include="..\CONTRIBUTING\AI_policy.md">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Content>
-  </ItemGroup>
-
-  <ItemGroup>
-    <EditorConfigFiles Remove=".editorconfig" />
   </ItemGroup>
 
   <ItemGroup>

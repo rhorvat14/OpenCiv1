@@ -1,7 +1,7 @@
-using OpenCivOne.Graphics;
-using OpenCivOne.UI;
+using OpenCiv1.Graphics;
+using OpenCiv1.UI;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class MapManagement
 	{
@@ -21,7 +21,7 @@ namespace OpenCivOne
 		// Layer 9: Per-Civ land exploration and active units, 160:0
 		// Layer 10: Mini-map render, 240:0
 
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 		private GameData gameData;
 
 		// Local variables used exclusively inside this section
@@ -31,7 +31,7 @@ namespace OpenCivOne
 		/// <summary>Number of cities currently visible on the screen</summary>
 		private List<CityInfo> VisibleCities = new List<CityInfo>();
 
-		public MapManagement(OpenCivOneGame parent)
+		public MapManagement(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 			this.gameData = parent.GameData;
@@ -45,7 +45,7 @@ namespace OpenCivOne
 		/// </summary>
 		public void LoadEarthMap()
 		{
-			GBitmap? earthMap = GBitmap.FromPICFile(this.parent.ResourcePath + "MAP.PIC", true);
+			GBitmap? earthMap = GBitmap.FromPICFile(OpenCiv1Game.ResourcePath + "MAP.PIC", true);
 
 			if (earthMap == null)
 			{
@@ -151,7 +151,7 @@ namespace OpenCivOne
 
 			// Draw Visible Map on screen
 
-			/*int cellDrawOrder = this.parent.CAPI.RNG.Next(256);
+			/*int cellDrawOrder = this.parent.GameRNG.Next(256);
 
 			for (int i = 0; i < 256; i++)
 			{
@@ -213,7 +213,7 @@ namespace OpenCivOne
 
 				// Instruction address 0x2aea:0x018d, size: 5
 				this.parent.DrawTools.DrawStringWithShadow(
-					this.parent.LanguageTools.F0_2f4d_04f7_TrimStringToWidth(this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityInfo.CityID), 327 - cityInfo.ScreenPos.X),
+					this.parent.LanguageTools.F0_2f4d_04f7_TrimStringToWidth(this.parent.Actions.F0_2459_08c6_GetCityName(cityInfo.CityID), 327 - cityInfo.ScreenPos.X),
 					this.parent.CommonTools.CheckValueRange(cityInfo.ScreenPos.X - 8, 80, 999), cityInfo.ScreenPos.Y + 16, 11);
 			}
 
@@ -1046,7 +1046,7 @@ namespace OpenCivOne
 			if (activeUnitID != -1)
 			{
 				// Instruction address 0x2aea:0x13ed, size: 5
-				this.parent.Segment_29f3.F0_29f3_0b66_AddUnitToStack(playerID, unitID, activeUnitID);
+				this.parent.AttackActions.F0_29f3_0b66_AddUnitToStack(playerID, unitID, activeUnitID);
 			}
 		
 			// Instruction address 0x2aea:0x140b, size: 3
@@ -1068,7 +1068,7 @@ namespace OpenCivOne
 			if (this.parent.GameData.Players[playerID].Units[unitID].NextUnitID != -1)
 			{
 				// Instruction address 0x2aea:0x1433, size: 5
-				this.parent.Segment_29f3.F0_29f3_0bc9_RemoveUnitFromStack(playerID, unitID);
+				this.parent.AttackActions.F0_29f3_0bc9_RemoveUnitFromStack(playerID, unitID);
 			}
 			else
 			{

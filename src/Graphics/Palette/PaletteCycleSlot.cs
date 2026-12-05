@@ -1,6 +1,6 @@
 ﻿using Avalonia.Media;
 
-namespace OpenCivOne.Graphics
+namespace OpenCiv1.Graphics
 {
 	public class PaletteCycleSlot
 	{

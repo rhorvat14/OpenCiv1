@@ -1,12 +1,12 @@
 using IRB.RNG;
-using IRB.VirtualCPU;
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
+using OpenCiv1.UI;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class CityView
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
 		private int[] Array_4f42_Offsets = { -96, -36, 0, -56};
 
@@ -38,7 +38,7 @@ namespace OpenCivOne
 			new(63, 1, 124, 54),
 			new(240, 60, 266, 114)};
 
-		public CityView(OpenCivOneGame parent)
+		public CityView(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -68,7 +68,7 @@ namespace OpenCivOne
 			}
 
 			// RNG based on city name
-			MT19937 oRNG = new MT19937(this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID).GetHashCode());
+			MT19937 oRNG = new MT19937(this.parent.Actions.F0_2459_08c6_GetCityName(cityID).GetHashCode());
 
 			x1 = 9;
 			y1 = 11;
@@ -293,7 +293,7 @@ namespace OpenCivOne
 			do
 			{
 				// Instruction address 0x0000:0x091b, size: 5
-				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "HILL.PIC", 0);
+				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "HILL.PIC", false);
 
 				for (int i = 1; i < 8; i++)
 				{
@@ -480,7 +480,7 @@ namespace OpenCivOne
 				{
 					// Instruction address 0x0000:0x0db1, size: 5
 					this.parent.DrawTools.DrawCenteredStringWithShadowToScreen0(
-						$"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)} ({this.parent.GameEngine.YearToString(this.parent.GameData.Year)})", 160, 2, 15);
+						$"{this.parent.Actions.F0_2459_08c6_GetCityName(cityID)} ({this.parent.GameEngine.YearToString(this.parent.GameData.Year)})", 160, 2, 15);
 				}
 				else
 				{
@@ -509,7 +509,7 @@ namespace OpenCivOne
 					if (wonderID != -3)
 					{
 						// Instruction address 0x0000:0x0e6c, size: 5
-						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "HILL.PIC", 1);
+						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "HILL.PIC", true);
 					}
 
 					// Instruction address 0x0000:0x0e8c, size: 5
@@ -538,7 +538,7 @@ namespace OpenCivOne
 					F19_0000_111f_DrawCityPopulation(cityID, 24, 140, 256);
 				}
 
-				if (wonderID <= -1 || this.parent.CAPI.kbhit() != 0 || this.parent.PeekMouseEvent().Buttons != MouseButtonsEnum.None)
+				if (wonderID <= -1 || this.parent.kbhit() != 0 || this.parent.PeekMouseEvent().Buttons != MouseButtonsEnum.None)
 					break;
 
 				wonderID = -1;
@@ -547,7 +547,7 @@ namespace OpenCivOne
 				// Instruction address 0x0000:0x0f3d, size: 5
 				this.parent.CommonTools.WaitTimer(60);
 			}
-			while (this.parent.CAPI.kbhit() == 0 && this.parent.PeekMouseEvent().Buttons == MouseButtonsEnum.None);
+			while (this.parent.kbhit() == 0 && this.parent.PeekMouseEvent().Buttons == MouseButtonsEnum.None);
 
 			if (wonderID == -2)
 			{
@@ -556,7 +556,7 @@ namespace OpenCivOne
 			}
 			else
 			{
-				if (this.parent.CAPI.kbhit() != 0)
+				if (this.parent.kbhit() != 0)
 				{
 					// Instruction address 0x0000:0x0f84, size: 5
 					this.parent.CommonTools.ClearKeyboardAndMouseEvents();
@@ -564,7 +564,7 @@ namespace OpenCivOne
 				else
 				{
 					// Instruction address 0x0000:0x0f7d, size: 5
-					this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+					this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 				}
 
 				// Instruction address 0x0000:0x0f94, size: 5
@@ -663,7 +663,7 @@ namespace OpenCivOne
 
 			// function body
 			// Instruction address 0x0000:0x1133, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "POP.PIC", 0);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "POP.PIC", false);
 
 			int[] bitmaps = new int[9];
 
@@ -776,7 +776,7 @@ namespace OpenCivOne
 
 			// function body
 			// Instruction address 0x0000:0x1394, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "CITYPIX1.PIC", 0);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "CITYPIX1.PIC", false);
 
 			for (int i = 0; i < 5; i++)
 			{
@@ -810,12 +810,12 @@ namespace OpenCivOne
 			if (this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, TechnologyAdvanceEnum.Combustion))
 			{
 				// Instruction address 0x0000:0x14b9, size: 5
-				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "CITYPIX3.PIC", 0);
+				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "CITYPIX3.PIC", false);
 			}
 			else
 			{
 				// Instruction address 0x0000:0x14b9, size: 5
-				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "CITYPIX2.PIC", 0);
+				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "CITYPIX2.PIC", false);
 			}
 
 			for (int i = 0; i < 23; i++)
@@ -828,7 +828,7 @@ namespace OpenCivOne
 			}
 
 			// Instruction address 0x0000:0x1576, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "WONDERS.PIC", 0);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "WONDERS.PIC", false);
 
 			for (int i = 1; i < 22; i++)
 			{
@@ -842,7 +842,7 @@ namespace OpenCivOne
 			}
 
 			// Instruction address 0x0000:0x15d2, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "WONDERS2.PIC", 0);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "WONDERS2.PIC", false);
 
 			for (int i = 1; i < 22; i++)
 			{
@@ -903,12 +903,12 @@ namespace OpenCivOne
 				if (this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, TechnologyAdvanceEnum.Automobile))
 				{
 					// Instruction address 0x0000:0x16e0, size: 5
-					this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "INVADERS.PIC", 0);
+					this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "INVADERS.PIC", false);
 				}
 				else
 				{
 					// Instruction address 0x0000:0x16e0, size: 5
-					this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "INVADER2.PIC", 0);
+					this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "INVADER2.PIC", false);
 				}
 
 				for (int i = 0; i < 10; i++)
@@ -920,7 +920,7 @@ namespace OpenCivOne
 			else
 			{
 				// Instruction address 0x0000:0x174b, size: 5
-				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "INVADER3.PIC", 0);
+				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "INVADER3.PIC", false);
 
 				for (int i = 0; i < 10; i++)
 				{
@@ -959,7 +959,7 @@ namespace OpenCivOne
 
 				MouseEvent mouseEvent = this.parent.GetMouseEvent();
 
-				if (this.parent.CAPI.kbhit() != 0 || mouseEvent.Buttons != MouseButtonsEnum.None)
+				if (this.parent.kbhit() != 0 || mouseEvent.Buttons != MouseButtonsEnum.None)
 					break;
 			}
 
@@ -993,7 +993,7 @@ namespace OpenCivOne
 			if (this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(this.parent.GameData.HumanPlayerID, TechnologyAdvanceEnum.University))
 			{
 				// Instruction address 0x0000:0x18f3, size: 5
-				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "RIOT.PIC", 0);
+				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "RIOT.PIC", false);
 
 				for (int i = 0; i < 10; i++)
 				{
@@ -1004,7 +1004,7 @@ namespace OpenCivOne
 			else
 			{
 				// Instruction address 0x0000:0x195d, size: 5
-				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "RIOT2.PIC", 0);
+				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "RIOT2.PIC", false);
 
 				for (int i = 0; i < 10; i++)
 				{
@@ -1048,7 +1048,7 @@ namespace OpenCivOne
 				MouseEvent mouseEvent = this.parent.GetMouseEvent();
 
 				// Instruction address 0x0000:0x1ab4, size: 5
-				if (this.parent.CAPI.kbhit() != 0 || mouseEvent.Buttons != MouseButtonsEnum.None)
+				if (this.parent.kbhit() != 0 || mouseEvent.Buttons != MouseButtonsEnum.None)
 					break;
 			}
 
@@ -1077,12 +1077,12 @@ namespace OpenCivOne
 			if (!this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(this.parent.GameData.HumanPlayerID, TechnologyAdvanceEnum.Industrialization))
 			{
 				// Instruction address 0x0000:0x1b13, size: 5
-				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "LOVE1.PIC", 0);
+				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "LOVE1.PIC", false);
 			}
 			else
 			{
 				// Instruction address 0x0000:0x1b13, size: 5
-				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "LOVE2.PIC", 0);
+				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "LOVE2.PIC", false);
 			}
 
 			int[] bitmaps = new int[10];
@@ -1124,7 +1124,7 @@ namespace OpenCivOne
 
 				MouseEvent mouseEvent = this.parent.GetMouseEvent();
 
-				if (this.parent.CAPI.kbhit() != 0 || mouseEvent.Buttons != MouseButtonsEnum.None)
+				if (this.parent.kbhit() != 0 || mouseEvent.Buttons != MouseButtonsEnum.None)
 					break;
 			}
 
