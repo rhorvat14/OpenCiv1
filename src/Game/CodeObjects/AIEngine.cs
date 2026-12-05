@@ -1,10 +1,10 @@
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class AIEngine
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
 		private int[,] MapUnitRoles = new int[20, 13];
 
@@ -22,7 +22,7 @@ namespace OpenCivOne
 		public int AIPlayerFlags = 0;
 		public bool MakeContactWithPlayer = false;
 
-		public AIEngine(OpenCivOneGame parent)
+		public AIEngine(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -748,7 +748,7 @@ namespace OpenCivOne
 
 							if (this.parent.GameData.Cities[nearestCityID].PlayerID == this.parent.GameData.HumanPlayerID)
 							{
-								this.parent.GameData.Players[playerID].ContactPlayerCountdown = -2;
+								this.parent.GameData.Players[playerID].ContactPlayerCount = -2;
 							}
 
 							return (i ^ 0x4);
@@ -1112,14 +1112,14 @@ namespace OpenCivOne
 												}
 
 												unit.RemainingMoves = 0;
-												unit.GoToDestination = OpenCivOneGame.InvalidPosition;
+												unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 
 												return 'u';
 											}
 
 											if ((this.parent.GameData.TurnCount & 0x3) == 0)
 											{
-												unit.GoToDestination = OpenCivOneGame.InvalidPosition;
+												unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 											}
 											break;
 										}
@@ -1212,7 +1212,7 @@ namespace OpenCivOne
 							{
 								for (int i = 2; i < 24; i++)
 								{
-									direction = this.parent.MoveDirections[this.parent.CAPI.RNG.Next(9)];
+									direction = this.parent.MoveDirections[this.parent.GameRNG.Next(9)];
 
 									// Instruction address 0x25fb:0x1ed9, size: 5
 									int newX = this.parent.MapManagement.AdjustXPosition((direction.X * i) + unit.Position.X);
@@ -1266,14 +1266,14 @@ namespace OpenCivOne
 
 										if (preferredImprovement == TerrainImprovementFlagsEnum.Irrigation)
 										{
-											unit.GoToDestination = OpenCivOneGame.InvalidPosition;
+											unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 
 											return 'i';
 										}
 
 										if (preferredImprovement == TerrainImprovementFlagsEnum.Mines)
 										{
-											unit.GoToDestination = OpenCivOneGame.InvalidPosition;
+											unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 
 											return 'm';
 										}
@@ -1288,7 +1288,7 @@ namespace OpenCivOne
 											terrainType == TerrainTypeEnum.Invalid || terrainType == TerrainTypeEnum.Desert ||
 												terrainType == TerrainTypeEnum.Plains || terrainType == TerrainTypeEnum.Grassland))
 										{
-											unit.GoToDestination = OpenCivOneGame.InvalidPosition;
+											unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 
 											return 'r';
 										}
@@ -1299,7 +1299,7 @@ namespace OpenCivOne
 											(((terrainImprovements & TerrainImprovementFlagsEnum.Road) == TerrainImprovementFlagsEnum.Road) ? 1 : 2) <=
 											this.parent.CityWorker.F0_1d12_6abc_GetCityResourceCount(playerID, unit.HomeCityID, unitX, unitY, CityResourceTypeEnum.Production))
 										{
-											unit.GoToDestination = OpenCivOneGame.InvalidPosition;
+											unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 
 											return 'r';
 										}
@@ -1430,7 +1430,7 @@ namespace OpenCivOne
 						}
 
 						// Instruction address 0x25fb:0x243c, size: 5
-						direction = this.parent.MoveDirections[this.parent.CAPI.RNG.Next(20) + 1];
+						direction = this.parent.MoveDirections[this.parent.GameRNG.Next(20) + 1];
 
 						int newX = this.parent.MapManagement.AdjustXPosition(unit.Position.X + direction.X);
 						int newY = unit.Position.Y + direction.Y;
@@ -1451,7 +1451,7 @@ namespace OpenCivOne
 									return '\x0';
 								}
 
-								unit.GoToDestination = OpenCivOneGame.InvalidPosition;
+								unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 							}
 						}
 					}
@@ -1583,7 +1583,7 @@ namespace OpenCivOne
 									{
 										if (unit.VisibleByPlayer != 0 || terrainType == TerrainTypeEnum.Water)
 										{
-											actionScore = this.parent.CAPI.RNG.Next(5);
+											actionScore = this.parent.GameRNG.Next(5);
 
 											if (selectedActiveUnitID != -1 && newCityPlayerID == playerID)
 											{
@@ -1611,17 +1611,17 @@ namespace OpenCivOne
 										{
 											if (unitRoleType != UnitStrategyTypeEnum.LandAttack)
 											{
-												actionScore = this.parent.CAPI.RNG.Next(3) - this.parent.GameData.Terrains[(int)newTerrainType].DefenseBonus;
+												actionScore = this.parent.GameRNG.Next(3) - this.parent.GameData.Terrains[(int)newTerrainType].DefenseBonus;
 											}
 											else
 											{
-												actionScore = this.parent.CAPI.RNG.Next(3) - (this.parent.GameData.Terrains[(int)newTerrainType].MovementCost * 2);
+												actionScore = this.parent.GameRNG.Next(3) - (this.parent.GameData.Terrains[(int)newTerrainType].MovementCost * 2);
 											}
 										}
 
 										if (this.parent.GameData.Units[(int)unit.UnitType].MovementType == UnitMovementTypeEnum.Air)
 										{
-											actionScore = this.parent.CAPI.RNG.Next(3);
+											actionScore = this.parent.GameRNG.Next(3);
 										}
 									}
 									else
@@ -1684,7 +1684,7 @@ namespace OpenCivOne
 														{
 															if (this.parent.UnitManagement.F0_1866_1251_GetStackUnitValueSum(newCityPlayerID, selectedActiveUnitID, UnitStackValueTypeEnum.UnitCount) < 2)
 															{
-																if (this.parent.CAPI.RNG.Next(8) == 0 || this.parent.GameData.Cities[nearestCityID].PlayerID == this.parent.GameData.HumanPlayerID)
+																if (this.parent.GameRNG.Next(8) == 0 || this.parent.GameData.Cities[nearestCityID].PlayerID == this.parent.GameData.HumanPlayerID)
 																{
 																	if ((this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(newX, newY) & TerrainImprovementFlagsEnum.City) == TerrainImprovementFlagsEnum.None)
 																	{
@@ -1706,7 +1706,7 @@ namespace OpenCivOne
 													(this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(newX, newY) & TerrainImprovementFlagsEnum.City) == TerrainImprovementFlagsEnum.City)
 												{
 													// Instruction address 0x25fb:0x2ad8, size: 5
-													int attackScore = this.parent.Segment_29f3.F0_29f3_000e_AttackUnit(playerID, unitID, newCityPlayerID, selectedActiveUnitID, false);
+													int attackScore = this.parent.AttackActions.F0_29f3_000e_AttackUnit(playerID, unitID, newCityPlayerID, selectedActiveUnitID, false);
 
 													// Instruction address 0x25fb:0x2aec, size: 5
 													attackScore = (this.parent.UnitManagement.F0_1866_1251_GetStackUnitValueSum(newCityPlayerID, selectedActiveUnitID, UnitStackValueTypeEnum.Cost) + 1) * attackScore;
@@ -1743,7 +1743,7 @@ namespace OpenCivOne
 																{
 																	if (this.parent.UnitManagement.F0_1866_1251_GetStackUnitValueSum(newCityPlayerID, selectedActiveUnitID, UnitStackValueTypeEnum.UnitCount) < 2)
 																	{
-																		if (this.parent.CAPI.RNG.Next(4) == 0)
+																		if (this.parent.GameRNG.Next(4) == 0)
 																		{
 																			if ((this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(newX, newY) & TerrainImprovementFlagsEnum.City) == TerrainImprovementFlagsEnum.None)
 																			{
@@ -2231,7 +2231,7 @@ namespace OpenCivOne
 
 							// Instruction address 0x25fb:0x3867, size: 5
 							this.parent.MenuBoxDialog.ShowDialog("Barbarian raiding party\nlands near " +
-								$"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(this.parent.MapManagement.FindNearestCity(newX, newY))}!\nCitizens are alarmed.\n", 100, 32);
+								$"{this.parent.Actions.F0_2459_08c6_GetCityName(this.parent.MapManagement.FindNearestCity(newX, newY))}!\nCitizens are alarmed.\n", 100, 32);
 						}
 
 						unit.VisibleByPlayer |= this.parent.GameData.MapVisibility[newX, newY];
@@ -2256,7 +2256,7 @@ namespace OpenCivOne
 					{
 						if (this.parent.GameData.Cities[i].Status != CityStatusEnum.Invalid)
 						{
-							int currentCityProfit = (this.parent.Segment_2459.F0_2459_0687_GetCityTreasury(i) + 50) / 
+							int currentCityProfit = (this.parent.Actions.F0_2459_0687_GetCityTreasury(i) + 50) / 
 								(this.parent.MapManagement.GetDistance(unitX, unitY, this.parent.GameData.Cities[i].Position) + 1);
 
 							if (currentCityProfit > maximumCityProfit)
@@ -2339,7 +2339,7 @@ namespace OpenCivOne
 				unit.GoToNextDirection = (short)this.parent.UnitGoTo.GetNextGoToMove(playerID, unitID);
 			}
 		
-			unit.GoToDestination = OpenCivOneGame.InvalidPosition;
+			unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 
 			if (unit.UnitType == UnitTypeEnum.Diplomat)
 			{
@@ -2415,7 +2415,7 @@ namespace OpenCivOne
 								this.parent.MapManagement.F0_2aea_1369_GetCityOwner(newX, newY) == playerID)
 							{
 								// Instruction address 0x25fb:0x3d09, size: 5
-								int attackScore = this.parent.CAPI.RNG.Next(6);
+								int attackScore = this.parent.GameRNG.Next(6);
 
 								if ((this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(newX, newY) & (TerrainImprovementFlagsEnum.Irrigation | TerrainImprovementFlagsEnum.Mines)) != TerrainImprovementFlagsEnum.None)
 								{
@@ -2495,7 +2495,7 @@ namespace OpenCivOne
 								attackScore += ((playerID == activeUnitPlayerID) ? 99 : -99);
 							}
 
-							attackScore += this.parent.GameData.Terrains[(int)terrainType].MovementCost + this.parent.CAPI.RNG.Next(4) + (nearestDistance * 4);
+							attackScore += this.parent.GameData.Terrains[(int)terrainType].MovementCost + this.parent.GameRNG.Next(4) + (nearestDistance * 4);
 
 							if (attackScore > bestScore)
 							{

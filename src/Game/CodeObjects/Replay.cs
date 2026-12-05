@@ -1,13 +1,12 @@
 using Avalonia.Media;
-using IRB.VirtualCPU;
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
 using System.Text;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class Replay
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
 		private int[] playerIDs = new int[128];
 		private GPoint[] playerPositions = new GPoint[128];
@@ -16,7 +15,7 @@ namespace OpenCivOne
 		private int leaderCount = 0;
 		private int[] leaderIDs = new int[14];
 
-		public Replay(OpenCivOneGame parent)
+		public Replay(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -363,7 +362,7 @@ namespace OpenCivOne
 					}
 
 					// !!! To do: Implement cancel button!
-					if (replyType == 2 && this.parent.CAPI.getch() == 0x1b)
+					if (replyType == 2 && this.parent.getch() == 0x1b)
 						break;
 				}
 
@@ -602,7 +601,7 @@ namespace OpenCivOne
 			this.parent.CommonTools.ClearKeyboardAndMouseEvents();
 
 			// Instruction address 0x0000:0x0f3a, size: 5
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			// Instruction address 0x0000:0x0f43, size: 5
 			this.parent.CommonTools.PlayTune(1, 0);
@@ -628,7 +627,7 @@ namespace OpenCivOne
 			int leaderID = this.parent.Array_3938_NationalityIDToLeaderID[this.parent.GameData.Players[playerID].NationalityID];
 			
 			// Instruction address 0x0000:0x0ff5, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, $"KING{leaderID:00}.PIC", 0);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, $"KING{leaderID:00}.PIC", false);
 
 			// Instruction address 0x0000:0x1011, size: 5
 			int leaderBitmap = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, 181, 67, 139, 133);
@@ -640,7 +639,7 @@ namespace OpenCivOne
 			int leaderFace2 = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, 1, 151, 59, 49);
 
 			// Instruction address 0x0000:0x1061, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SLAM1.PIC", 0);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SLAM1.PIC", false);
 
 			// Instruction address 0x0000:0x1079, size: 5
 			this.parent.CommonTools.TransformPaletteToColor(5, Color.FromRgb(0, 0, 0));
@@ -649,7 +648,7 @@ namespace OpenCivOne
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 
 			// Instruction address 0x0000:0x10ce, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 133, "SLAM2.PIC", 0);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 133, "SLAM2.PIC", false);
 
 			for (int i = 0; i < 14; i++)
 			{
@@ -666,8 +665,8 @@ namespace OpenCivOne
 			// Instruction address 0x0000:0x11b3, size: 5
 			this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, 90, 0, leaderBitmap);
 
-			int faceX = this.parent.Array_36fa_10_KingFace[leaderID].X - 90 - this.parent.Array_36fa_12_KingFace[leaderID].X;
-			int faceY = this.parent.Array_36fa_10_KingFace[leaderID].Y - 64 - this.parent.Array_36fa_12_KingFace[leaderID].Y;
+			int faceX = this.parent.Array_36fa_10_48[leaderID].X - 90 - this.parent.Array_36fa_12_4a[leaderID].X;
+			int faceY = this.parent.Array_36fa_10_48[leaderID].Y - 64 - this.parent.Array_36fa_12_4a[leaderID].Y;
 			
 			// Instruction address 0x0000:0x11cb, size: 5
 			this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, faceX, faceY - 2, leaderFace1);
@@ -717,10 +716,10 @@ namespace OpenCivOne
 			this.parent.CommonTools.ResetWaitTimer();
 
 			// Instruction address 0x0000:0x12ab, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SLAM1.PIC", 0);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SLAM1.PIC", false);
 
 			// Instruction address 0x0000:0x12c5, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 133, "SLAM2.PIC", 0);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 133, "SLAM2.PIC", false);
 
 			for (int i = 0; i < 14; i++)
 			{

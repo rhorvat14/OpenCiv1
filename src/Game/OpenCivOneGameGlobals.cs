@@ -1,8 +1,8 @@
-﻿using OpenCivOne.Graphics;
+﻿using OpenCiv1.Graphics;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
-	partial class OpenCivOneGame
+	partial class OpenCiv1Game
 	{
 		#region Global variables
 		public GSize ScreenSize = new GSize(320, 200);
@@ -36,15 +36,41 @@ namespace OpenCivOne
 
 		public bool RefreshScreenMap = false;
 
-		public GPoint[] Array_36fa_10_KingFace = [
-			new(250, 101), new(242, 96), new(253, 114), new(244, 109), new(241, 102), 
-			new(245, 123), new(232, 107), new(231, 114), new(234, 102), new(230, 115), 
-			new(240, 102), new(241, 120), new(226, 99), new(242, 101)];
+		public int[] Array_3938_NationalityIDToLeaderID = { 3, 10, 7, 12, 1, 4, 13, 2, 3, 8, 3, 11, 9, 6, 0, 5 };
 
-		public GPoint[] Array_36fa_12_KingFace = [
-			new(27, 6), new(13, 1), new(30, 15), new(23, 14), new(23, 16), 
-			new(25, 11), new(15, 9), new(13, 11), new(14, 10), new(16, 14), 
-			new(20, 14), new(27, 12), new(8, 11), new(21, 16)];
+		public int[] Array_36fa_0_LeaderFontID = { 0, 0, 1, 2, 1, 2, 0, 1, 0, 2, 0, 2, 1, 0 };
+
+		// 0x10, 0x48 (x, y)
+		public GPoint[] Array_36fa_10_48 = {
+			new(250, 101), new(242, 96), new(253, 114), new(244, 109), new(241, 102),
+			new(245, 123), new(232, 107), new(231, 114), new(234, 102), new(230, 115),
+			new(240, 102), new(241, 120), new(226, 99), new(242, 101)};
+
+		// 0x12, 0x4a (x1, y1)
+		public GPoint[] Array_36fa_12_4a = {
+			new(27, 6), new(13, 1), new(30, 15), new(23, 14), new(23, 16),
+			new(25, 11), new(15, 9), new(13, 11), new(14, 10), new(16, 14),
+			new(20, 14), new(27, 12), new(8, 11), new(21, 16)};
+
+		// 0x80, 0xf0 (x, y)
+		public GPoint[,] Array_36fa_80_f0 = {
+			{ new(41, 125), new(104, 121), new(189, 124), new(277, 117) },
+			{ new(44, 115), new(121, 121), new(203, 116), new(283, 118) },
+			{ new(36, 126), new(119, 116), new(195, 115), new(275, 117) },
+			{ new(37, 122), new(114, 119), new(196, 119), new(275, 112) },
+			{ new(29, 118), new(119, 115), new(195, 123), new(275, 120) },
+			{ new(36, 115), new(113, 117), new(202, 118), new(272, 115) },
+			{ new(35, 117), new(111, 118), new(193, 118), new(282, 121) }};
+
+		// 0x82, 0xf2 (x1, y1)
+		public GPoint[,] Array_36fa_82_f2 = {
+			{ new(169, 8), new(167, 34), new(174, 61), new(167, 85) },
+			{ new(175, 9), new(178, 36), new(177, 63), new(176, 84) },
+			{ new(170, 11), new(170, 33), new(171, 61), new(170, 86) },
+			{ new(172, 8), new(172, 36), new(166, 63), new(168, 85) },
+			{ new(166, 10), new(167, 35), new(174, 60), new(173, 87) },
+			{ new(170, 9), new(174, 37), new(169, 62), new(170, 84) },
+			{ new(176, 10), new(168, 33), new(168, 61), new(174, 84) }};
 
 		public int Var_42 = 0; // ushort
 		public int Var_44 = 0; // ushort
@@ -144,8 +170,6 @@ namespace OpenCivOne
 			new(0, 0), new(44, 12), new(42, 42), new(33, 16), new(5, 23), new(66, 19), new(31, 14), new(49, 19) };
 
 		public int Var_3934 = -1;
-
-		public int[] Array_3938_NationalityIDToLeaderID = { 3, 10, 7, 12, 1, 4, 13, 2, 3, 8, 3, 11, 9, 6, 0, 5 };
 
 		public int Var_3936 = -1;
 		public int Var_3c62 = 0;

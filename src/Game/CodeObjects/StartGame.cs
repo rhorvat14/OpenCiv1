@@ -1,13 +1,13 @@
 using Avalonia.Media;
 using System.Diagnostics;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class StartGame
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
-		public StartGame(OpenCivOneGame parent)
+		public StartGame(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -42,7 +42,7 @@ namespace OpenCivOne
 			if (this.parent.Var_6b32_SelectedGameType == 0 || this.parent.Var_6b32_SelectedGameType == 2 || this.parent.Var_6b32_SelectedGameType == 3)
 			{
 				// Instruction address 0x11a8:0x08a8, size: 5
-				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "DIFFS.PIC", 1);
+				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "DIFFS.PIC", true);
 
 				this.parent.StartGameMenu.F5_0000_0000_InitNewGameData();
 			}
@@ -127,7 +127,7 @@ namespace OpenCivOne
 						this.parent.Graphics.F0_VGA_06b7_DrawScreenToScreen0WithEffect(0);
 
 						// Instruction address 0x11a8:0x054e, size: 5
-						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SP299.PIC", 0);
+						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SP299.PIC", false);
 
 						// Instruction address 0x11a8:0x0576, size: 5
 						this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 160, 50, 160, 150, this.parent.Var_19e8_Screen2_Rectangle, 160, 50);
@@ -156,7 +156,7 @@ namespace OpenCivOne
 						this.parent.Graphics.F0_VGA_06b7_DrawScreenToScreen0WithEffect(0);
 
 						// Instruction address 0x11a8:0x054e, size: 5
-						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SP299.PIC", 0);
+						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SP299.PIC", false);
 
 						// Instruction address 0x11a8:0x0576, size: 5
 						this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 160, 50, 160, 150, this.parent.Var_19e8_Screen2_Rectangle, 160, 50);
@@ -171,7 +171,7 @@ namespace OpenCivOne
 						this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, 0);
 
 						// Instruction address 0x11a8:0x05e1, size: 5
-						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "CUSTOM.PIC", 1);
+						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "CUSTOM.PIC", true);
 
 						// Instruction address 0x11a8:0x0611, size: 5
 						this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
@@ -253,7 +253,7 @@ namespace OpenCivOne
 						this.parent.Graphics.F0_VGA_06b7_DrawScreenToScreen0WithEffect(0);
 
 						// Instruction address 0x11a8:0x054e, size: 5
-						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SP299.PIC", 0);
+						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SP299.PIC", false);
 
 						// Instruction address 0x11a8:0x0576, size: 5
 						this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 160, 50, 160, 150, this.parent.Var_19e8_Screen2_Rectangle, 160, 50);
@@ -288,7 +288,7 @@ namespace OpenCivOne
 			this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, 0);
 
 			// Instruction address 0x11a8:0x0867, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "SP257.PIC", 1);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "SP257.PIC", true);
 
 			// Instruction address 0x11a8:0x086f, size: 5
 			this.parent.CommonTools.AddDefaultPaletteCycleSlots();

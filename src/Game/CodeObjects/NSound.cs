@@ -1,39 +1,34 @@
-using IRB.VirtualCPU;
-
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class NSound
 	{
-		private OpenCivOneGame parent;
-		private VCPU CPU;
-		private ushort bufferPosition = 0;
+		private OpenCiv1Game parent;
+		private int bufferPosition = 0;
 
-		public NSound(OpenCivOneGame parent)
+		public NSound(OpenCiv1Game parent)
 		{
 			this.parent = parent;
-			this.CPU = parent.CPU;
 		}
 
 		/// <summary>
 		/// ?
 		/// </summary>
 		/// <returns></returns>
-		public ushort F0_0000_0048_InitSound()
+		public int F0_0000_0048_InitSound()
 		{
 			//this.oCPU.Log.EnterBlock("'F0_0000_0048_InitSound'(Cdecl, Far) at 0x0000:0x0048");
 
 			// function body
 			bufferPosition = 0;
-			this.CPU.AX.UInt16 = 0;
 
-			return this.CPU.AX.UInt16;
+			return 0;
 		}
 
 		/// <summary>
 		/// ?
 		/// </summary>
 		/// <returns></returns>
-		public ushort F0_0000_0055_SoundWorker()
+		public int F0_0000_0055_SoundWorker()
 		{
 			//this.oCPU.Log.EnterBlock("'F0_0000_0055_SoundWorker'(Cdecl, Far) at 0x0000:0x0055");
 
@@ -57,14 +52,12 @@ namespace OpenCivOne
 		/// ?
 		/// </summary>
 		/// <returns></returns>
-		public ushort F0_0000_005d_SoundTimer()
+		public int F0_0000_005d_SoundTimer()
 		{
 			//this.oCPU.Log.EnterBlock("'F0_0000_005d_SoundTimer'(Cdecl, Far) at 0x0000:0x005d");
 
 			// function body
-			this.CPU.AX.UInt16 = bufferPosition;
-
-			return this.CPU.AX.UInt16;
+			return bufferPosition;
 		}
 
 		/// <summary>
@@ -84,14 +77,12 @@ namespace OpenCivOne
 		/// ?
 		/// </summary>
 		/// <returns></returns>
-		public ushort F0_0000_006a_CloseSound()
+		public int F0_0000_006a_CloseSound()
 		{
 			//this.oCPU.Log.EnterBlock("'F0_0000_006a_CloseSound'(Cdecl, Far) at 0x0000:0x006a");
 
 			// function body
-			this.CPU.AX.UInt16 = 0;
-
-			return this.CPU.AX.UInt16;
+			return 0;
 		}
 	}
 }

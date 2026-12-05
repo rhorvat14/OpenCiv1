@@ -1,12 +1,12 @@
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class AttackActions
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
-		public AttackActions(OpenCivOneGame parent)
+		public AttackActions(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -137,19 +137,19 @@ namespace OpenCivOne
 
 			if (playerID1 == this.parent.GameData.HumanPlayerID && F0_29f3_0c9e_ConfirmAttackAction(playerID2) == -1)
 			{
-				this.parent.GameData.Players[playerID1].Units[unitID1].GoToDestination = OpenCivOneGame.InvalidPosition;
+				this.parent.GameData.Players[playerID1].Units[unitID1].GoToDestination = OpenCiv1Game.InvalidPosition;
 
 				return -1;
 			}
 		
 			int local_24 = 0;
 
-			if (this.parent.CAPI.RNG.Next(attackStrength) > this.parent.CAPI.RNG.Next(defenseStrength))
+			if (this.parent.GameRNG.Next(attackStrength) > this.parent.GameRNG.Next(defenseStrength))
 			{
 				local_24 = 16;
 			}
 
-			if (barbarianCityAttack && local_24 != 0 && this.parent.CAPI.RNG.Next(attackStrength) < this.parent.CAPI.RNG.Next(defenseStrength))
+			if (barbarianCityAttack && local_24 != 0 && this.parent.GameRNG.Next(attackStrength) < this.parent.GameRNG.Next(defenseStrength))
 			{
 				local_24 = 0;
 			}
@@ -473,7 +473,7 @@ namespace OpenCivOne
 					this.parent.GameData.Players[playerID1].UnitsDestroyed[playerID2]++;
 				}
 
-				if (this.parent.CAPI.RNG.Next(2) == 0)
+				if (this.parent.GameRNG.Next(2) == 0)
 				{
 					return 1;
 				}
@@ -488,7 +488,7 @@ namespace OpenCivOne
 			// Instruction address 0x29f3:0x0b31, size: 5
 			this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID1, unitID1);
 
-			if (this.parent.CAPI.RNG.Next(2) != 0)
+			if (this.parent.GameRNG.Next(2) != 0)
 			{
 				this.parent.GameData.Players[playerID2].Units[unitID2].Status |= UnitStatusEnum.Veteran;
 			}
@@ -640,7 +640,7 @@ namespace OpenCivOne
 						if (this.parent.GameData.Cities[cityID].HasImprovement(ImprovementEnum.SDIDefense))
 						{
 							// Instruction address 0x29f3:0x0e40, size: 5
-							this.parent.MenuBoxDialog.ShowDialog($"SDI protects {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}.\n", 80, 100);
+							this.parent.MenuBoxDialog.ShowDialog($"SDI protects {this.parent.Actions.F0_2459_08c6_GetCityName(cityID)}.\n", 80, 100);
 
 							activeUnitID = -1;
 						}
@@ -698,7 +698,7 @@ namespace OpenCivOne
 					}
 					else
 					{
-						if (this.parent.MapManagement.GetTerrainType(newX, newY) != TerrainTypeEnum.Water && this.parent.CAPI.RNG.Next(3) != 0)
+						if (this.parent.MapManagement.GetTerrainType(newX, newY) != TerrainTypeEnum.Water && this.parent.GameRNG.Next(3) != 0)
 						{
 							// Instruction address 0x29f3:0x0efa, size: 5
 							this.parent.CityWorker.F0_1d12_6d33_AddPollutionToCell(newX, newY);

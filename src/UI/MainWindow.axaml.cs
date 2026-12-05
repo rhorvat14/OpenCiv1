@@ -6,18 +6,17 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using IRB.Collections.Generic;
-using IRB.VirtualCPU;
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
 using System.Runtime.InteropServices;
 using ThreadState = System.Threading.ThreadState;
 
-namespace OpenCivOne.UI
+namespace OpenCiv1.UI
 {
 	public partial class MainWindow : Window
 	{
 		private bool closing = false;
 
-		private OpenCivOneGame game;
+		private OpenCiv1Game game;
 		private DispatcherTimer timer;
 		private Thread gameThread;
 		private Exception? gameException = null;
@@ -44,7 +43,7 @@ namespace OpenCivOne.UI
 			InitializeComponent();
 
 #if !DEBUG
-			MessageBox.Show("This Alpha Release of OpenCivOne project " +
+			MessageBox.Show("This Alpha Release of OpenCiv1 project " +
 				"most certainly has bugs, but most functions should work normally, and has no sound at this point. " +
 				"It is compatible with old civ.exe and can save/load original game files.\n\n\n" +
 				"Technicalities:\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR " +
@@ -56,10 +55,10 @@ namespace OpenCivOne.UI
 				"Warning", MessageBoxIcon.Warning, MessageBoxButtons.OK);
 #endif
 
-			Thread.CurrentThread.Name = "OpenCivOne main thread";
+			Thread.CurrentThread.Name = "OpenCiv1 main thread";
 
 			// Initialize game state
-			this.game = new OpenCivOneGame(this);
+			this.game = new OpenCiv1Game(this);
 
 			// Main Windows events
 			this.Closing += this.MainWindow_Closing;
@@ -81,7 +80,7 @@ namespace OpenCivOne.UI
 
 			// Initialize game thread where we have all the fun ;)
 			this.gameThread = new Thread(new ThreadStart(GameThread));
-			this.gameThread.Name = "OpenCivOne game thread";
+			this.gameThread.Name = "OpenCiv1 game thread";
 			this.gameThread.Start();
 		}
 
@@ -98,12 +97,12 @@ namespace OpenCivOne.UI
 					}
 					else
 					{
-						MessageBox.Show(this, "There was an error in the OpenCivOne game engine, " +
+						MessageBox.Show(this, "There was an error in the OpenCiv1 game engine, " +
 							"the details about the error will be in the Exception.log file.", "Game engine error", MessageBoxIcon.Error, MessageBoxButtons.OK);
 
 						try
 						{
-							StreamWriter writer = new StreamWriter($"{VCPU.AssemblyPath}Exception.log", true);
+							StreamWriter writer = new StreamWriter($"{OpenCiv1Game.MainPath}{Path.DirectorySeparatorChar}Exception.log", true);
 
 							writer.WriteLine("---------------------------");
 							writer.WriteLine($"Message: {ex.Message}");
@@ -114,8 +113,8 @@ namespace OpenCivOne.UI
 						}
 						catch (Exception ex1)
 						{
-							MessageBox.Show(this, $"Could not write the Exception.log file. The exception (when trying to open a file) was: {ex1.Message}",
-								"Game engine error", MessageBoxIcon.Error, MessageBoxButtons.OK);
+							MessageBox.Show(this, $"Could not write the Exception.log file. The exception was: {ex1.Message}",
+								"File write error", MessageBoxIcon.Error, MessageBoxButtons.OK);
 						}
 					}
 				}
@@ -126,15 +125,6 @@ namespace OpenCivOne.UI
 
 			if (!this.closing)
 			{
-				if (this.game.CPU.Pause && !this.gamePaused.IsVisible)
-				{
-					this.gamePaused.IsVisible = true;
-				}
-				else if (!this.game.CPU.Pause && this.gamePaused.IsVisible)
-				{
-					this.gamePaused.IsVisible = false;
-				}
-
 				RedrawScreens(false);
 			}
 		}
@@ -142,7 +132,7 @@ namespace OpenCivOne.UI
 		#region Keyboard and Mouse events
 		private void MainWindow_KeyDown(object? sender, Avalonia.Input.KeyEventArgs e)
 		{
-			lock (OpenCivOneGame.KeyboardAndMouseLock)
+			lock (OpenCiv1Game.KeyboardAndMouseLock)
 			{
 				e.Handled = true;
 
@@ -354,10 +344,6 @@ namespace OpenCivOne.UI
 							this.game.Keys.Enqueue(0x1800);
 							break;
 
-						case Key.P:
-							this.game.CPU.Pause = !this.game.CPU.Pause;
-							break;
-
 						case Key.Q:
 							this.game.Keys.Enqueue(0x1000);
 							break;
@@ -399,7 +385,7 @@ namespace OpenCivOne.UI
 				{
 					this.lastMouseEvent = new MouseEvent(currentPosition, currentButtons);
 
-					lock (OpenCivOneGame.KeyboardAndMouseLock)
+					lock (OpenCiv1Game.KeyboardAndMouseLock)
 					{
 						if (currentButtons == MouseButtonsEnum.None)
 						{
@@ -459,7 +445,7 @@ namespace OpenCivOne.UI
 				{
 					this.lastMouseEvent = new MouseEvent(currentPosition, currentButtons);
 
-					lock (OpenCivOneGame.KeyboardAndMouseLock)
+					lock (OpenCiv1Game.KeyboardAndMouseLock)
 					{
 
 						if (currentButtons == MouseButtonsEnum.None)
@@ -520,7 +506,7 @@ namespace OpenCivOne.UI
 				{
 					this.lastMouseEvent = new MouseEvent(currentPosition, currentButtons);
 
-					lock (OpenCivOneGame.KeyboardAndMouseLock)
+					lock (OpenCiv1Game.KeyboardAndMouseLock)
 					{
 						if (currentButtons == MouseButtonsEnum.None)
 						{
@@ -568,11 +554,11 @@ namespace OpenCivOne.UI
 		{
 			if (!this.closing)
 			{
-				if (MessageBox.Show(this, "Are you sure you want to exit OpenCivOne?\nCurrent game, if any, will not be automatically saved!", "Exit application",
+				if (MessageBox.Show(this, "Are you sure you want to exit OpenCiv1?\nCurrent game, if any, will not be automatically saved!", "Exit application",
 					MessageBoxIcon.Question, MessageBoxButtons.OKCancel, MessageBoxDefaultButton.Button2) == MessageBoxResult.OK)
 				{
 					this.closing = true;
-					this.game.CPU.OnApplicationExit();
+					this.game.OnApplicationExit();
 				}
 				else
 				{
@@ -629,7 +615,7 @@ namespace OpenCivOne.UI
 		{
 			if (this.game != null)
 			{
-				lock (VCPU.GraphicsLock)
+				lock (OpenCiv1Game.KeyboardAndMouseLock)
 				{
 					int iColumn = 0;
 					int iRow = 0;
@@ -743,7 +729,7 @@ namespace OpenCivOne.UI
 #endif
 			if (savePreferences)
 			{
-				this.game.GlobalPreferences.SerializeToJSON(this.game, this.game.MainPath);
+				this.game.GlobalPreferences.SerializeToJSON(this.game, OpenCiv1Game.MainPath);
 			}
 		}
 	}

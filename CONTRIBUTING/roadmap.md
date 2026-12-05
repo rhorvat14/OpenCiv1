@@ -2,9 +2,9 @@
 
 <ul>
 <li>Reaching the initial playability of the game (passed),</li>
-<li>Rewrite of the game code, functionalities and features (in progress...):</li>
+<li>Rewrite of the game code, functionalities and features (rewrite finished, code cleanup in progress):</li>
 <ul>
-<li>Rewrite disassembly to native C#: phase out VCPU and CAPI namespaces entirely,</li>
+<li>Rewrite disassembly to native C#: phase out VCPU and CAPI namespaces entirely (finished),</li>
 <li>Recheck the variable types,</li>
 <li>Give meaningful names to remaining functions,</li>
 <li>Remove comments related to disassembly in rewritten functions,</li>

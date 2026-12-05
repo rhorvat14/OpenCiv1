@@ -1,17 +1,14 @@
-using IRB.VirtualCPU;
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class DrawTools
 	{
-		private OpenCivOneGame parent;
-		private VCPU CPU;
+		private OpenCiv1Game parent;
 
-		public DrawTools(OpenCivOneGame parent)
+		public DrawTools(OpenCiv1Game parent)
 		{
 			this.parent = parent;
-			this.CPU = parent.CPU;
 		}
 
 		/// <summary>
@@ -22,8 +19,6 @@ namespace OpenCivOne
 		public int GetStringWidth(string text)
 		{
 			int width = this.parent.Graphics.GetDrawStringSize(this.parent.Var_aa_Screen0_Rectangle.FontID, text).Width;
-
-			this.CPU.AX.UInt16 = (ushort)((short)width);
 
 			return width;
 		}
@@ -38,11 +33,6 @@ namespace OpenCivOne
 		public void DrawString(string text, int x, int y, byte frontColor)
 		{
 			this.parent.Var_aa_Screen0_Rectangle.FrontColor = frontColor;
-
-			if (this.CPU.ReadUInt16(this.CPU.DS.UInt16, 0x6b8c) != 0x0)
-			{
-				x *= 2;
-			}
 
 			// Instruction address 0x1182:0x0053, size: 5
 			this.parent.Graphics.F0_VGA_11d7_DrawString(this.parent.Var_aa_Screen0_Rectangle, x, y, text);

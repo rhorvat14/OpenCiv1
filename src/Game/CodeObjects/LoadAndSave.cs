@@ -1,15 +1,15 @@
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
 using System.Text;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class LoadAndSave
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
 		private int gameIndex = 0;
 
-		public LoadAndSave(OpenCivOneGame parent)
+		public LoadAndSave(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -81,7 +81,7 @@ namespace OpenCivOne
 			// function body
 			try
 			{
-				FileStream reader = new FileStream($"{this.parent.ResourcePath}{filename}", FileMode.Open, FileAccess.Read);
+				FileStream reader = new FileStream($"{OpenCiv1Game.ResourcePath}{filename}", FileMode.Open, FileAccess.Read);
 
 				reader.Seek(2, SeekOrigin.Begin);
 				int humanPlayerID = ReadInt16(reader);
@@ -195,13 +195,13 @@ namespace OpenCivOne
 				{
 					this.parent.DrawTools.DrawCenteredStringToScreen0("Game has been saved.", 125, 132, 0);
 					this.parent.DrawTools.DrawCenteredStringToScreen0("Press key to continue.", 125, 142, 0);
-					this.parent.CAPI.getch();
+					this.parent.getch();
 				}
 				else
 				{
 					this.parent.DrawTools.DrawCenteredStringToScreen0("The current game was NOT saved.", 125, 132, 0);
 					this.parent.DrawTools.DrawCenteredStringToScreen0("Press key to continue.", 125, 142, 0);
-					this.parent.CAPI.getch();
+					this.parent.getch();
 				}
 			}
 
@@ -221,14 +221,14 @@ namespace OpenCivOne
 
 			// function body
 			bool bSuccess = false;
-			string filenameWithoutExtension = Path.GetFileNameWithoutExtension(CAPI.GetDOSFileName(filename));
+			string filenameWithoutExtension = Path.GetFileNameWithoutExtension(OpenCiv1Game.GetDOSFileName(filename));
 
 			try
 			{
 				// read map file
 				GBitmap? map;
 
-				if ((map = GBitmap.FromPICFile($"{this.parent.ResourcePath}{filenameWithoutExtension}.MAP", true)) == null)
+				if ((map = GBitmap.FromPICFile($"{OpenCiv1Game.ResourcePath}{filenameWithoutExtension}.MAP", true)) == null)
 					throw new Exception($"Can't read Map file '{filenameWithoutExtension}.MAP'");
 
 				this.parent.GameData.Map = map;
@@ -241,7 +241,7 @@ namespace OpenCivOne
 				this.parent.Graphics.Screens.Add(3, this.parent.GameData.Map);
 
 				// read sve file
-				FileStream reader = new FileStream($"{this.parent.ResourcePath}{filenameWithoutExtension}.SVE", FileMode.Open);
+				FileStream reader = new FileStream($"{OpenCiv1Game.ResourcePath}{filenameWithoutExtension}.SVE", FileMode.Open);
 				this.parent.GameData.TurnCount = ReadInt16(reader);
 				this.parent.GameData.HumanPlayerID = ReadInt16(reader);
 				this.parent.GameData.PlayerFlags = ReadInt16(reader);
@@ -373,7 +373,7 @@ namespace OpenCivOne
 
 				for (int i = 0; i < this.parent.GameData.Players.Length; i++)
 				{
-					this.parent.GameData.Players[i].ContactPlayerCountdown = ReadInt16(reader);
+					this.parent.GameData.Players[i].ContactPlayerCount = ReadInt16(reader);
 				}
 
 				for (int i = 0; i < this.parent.GameData.Players.Length; i++)
@@ -788,15 +788,15 @@ namespace OpenCivOne
 
 			// function body
 			bool bSuccess = false;
-			string filenameWithoutExtension = Path.GetFileNameWithoutExtension(CAPI.GetDOSFileName(filename));
+			string filenameWithoutExtension = Path.GetFileNameWithoutExtension(OpenCiv1Game.GetDOSFileName(filename));
 
 			try
 			{
 				// write map file
-				this.parent.GameData.Map.SaveToPIC($"{this.parent.ResourcePath}{filenameWithoutExtension}.MAP", false);
+				this.parent.GameData.Map.SaveToPIC($"{OpenCiv1Game.ResourcePath}{filenameWithoutExtension}.MAP", false);
 
 				// write sve file
-				FileStream writer = new FileStream($"{this.parent.ResourcePath}{filenameWithoutExtension}.SVE", FileMode.Create);
+				FileStream writer = new FileStream($"{OpenCiv1Game.ResourcePath}{filenameWithoutExtension}.SVE", FileMode.Create);
 				WriteInt16(writer, this.parent.GameData.TurnCount);
 				WriteInt16(writer, this.parent.GameData.HumanPlayerID);
 				WriteInt16(writer, this.parent.GameData.PlayerFlags);
@@ -928,7 +928,7 @@ namespace OpenCivOne
 
 				for (int i = 0; i < this.parent.GameData.Players.Length; i++)
 				{
-					WriteInt16(writer, this.parent.GameData.Players[i].ContactPlayerCountdown);
+					WriteInt16(writer, this.parent.GameData.Players[i].ContactPlayerCount);
 				}
 
 				for (int i = 0; i < this.parent.GameData.Players.Length; i++)

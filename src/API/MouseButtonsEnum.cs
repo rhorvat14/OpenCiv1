@@ -1,4 +1,4 @@
-﻿namespace IRB.VirtualCPU
+﻿namespace OpenCiv1
 {
 	[Flags]
 	public enum MouseButtonsEnum

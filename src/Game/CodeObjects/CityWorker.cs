@@ -1,11 +1,11 @@
-using IRB.VirtualCPU;
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
+using OpenCiv1.UI;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class CityWorker
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
 		// Local variables used exclusively inside this section
 
@@ -24,7 +24,7 @@ namespace OpenCivOne
 		//private ushort Var_deb6 = 0;
 		private GPoint[] cityMapOffsets = [new(0, -1), new(2, 0), new(0, 1), new(1, 2)];
 
-		public CityWorker(OpenCivOneGame parent)
+		public CityWorker(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -218,7 +218,7 @@ namespace OpenCivOne
 					this.parent.Var_aa_Screen0_Rectangle.FontID = 2;
 
 					// Instruction address 0x1d12:0x056f, size: 5
-					this.parent.DrawTools.DrawCenteredStringToScreen0($"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)} " +
+					this.parent.DrawTools.DrawCenteredStringToScreen0($"{this.parent.Actions.F0_2459_08c6_GetCityName(cityID)} " +
 						$"(Population:{this.parent.GameEngine.PopulationValueToString(cityPopulation)})", 104, 2, 15);
 
 					// Instruction address 0x1d12:0x0587, size: 5
@@ -288,7 +288,7 @@ namespace OpenCivOne
 							this.parent.CommonTools.PlayTune(36, 0);
 
 							this.parent.News.F21_0000_0000_ShowNews(cityID,
-								$"Food storage exhausted\nin {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}!\n{((lostUnitID != -1) ? "Settlers lost." : "Famine feared.")}\n");
+								$"Food storage exhausted\nin {this.parent.Actions.F0_2459_08c6_GetCityName(cityID)}!\n{((lostUnitID != -1) ? "Settlers lost." : "Famine feared.")}\n");
 
 							// Instruction address 0x1d12:0x07f4, size: 5
 							this.parent.CommonTools.PlayTune(1, 0);
@@ -344,7 +344,7 @@ namespace OpenCivOne
 
 								// Instruction address 0x1d12:0x094d, size: 5
 								this.parent.MenuBoxDialog.ShowDialog(
-									$"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)} requires an AQUEDUCT\nfor further growth.\n", 100, 80);
+									$"{this.parent.Actions.F0_2459_08c6_GetCityName(cityID)} requires an AQUEDUCT\nfor further growth.\n", 100, 80);
 							}
 						}
 
@@ -507,7 +507,7 @@ namespace OpenCivOne
 							this.parent.Var_2f9e_MessageBoxStyle = MenuBoxReportTypeEnum.DomesticAdvisorReport;
 
 							// Instruction address 0x1d12:0x0e5b, size: 5
-							this.parent.MenuBoxDialog.ShowDialog($"Population decrease\nin {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}.\n", 100, 80);
+							this.parent.MenuBoxDialog.ShowDialog($"Population decrease\nin {this.parent.Actions.F0_2459_08c6_GetCityName(cityID)}.\n", 100, 80);
 
 							this.parent.Var_b1e8 = 1;
 						}
@@ -799,7 +799,7 @@ namespace OpenCivOne
 										}
 
 										// Instruction address 0x1d12:0x180e, size: 5
-										this.parent.Segment_2459.F0_2459_0948_CaravanArrivesAtDestinationCity(this.Var_6548_PlayerID, newUnitID, selectedTradeCityID);
+										this.parent.Actions.F0_2459_0948_CaravanArrivesAtDestinationCity(this.Var_6548_PlayerID, newUnitID, selectedTradeCityID);
 									}
 
 									if (city.CurrentProductionID == 26)
@@ -825,7 +825,7 @@ namespace OpenCivOne
 													unitDistance = 3;
 												}
 
-												if (minimumUnitDistance > unitDistance || (minimumUnitDistance == unitDistance && this.parent.CAPI.RNG.Next(++selectionVariance) == 0))
+												if (minimumUnitDistance > unitDistance || (minimumUnitDistance == unitDistance && this.parent.GameRNG.Next(++selectionVariance) == 0))
 												{
 													// Instruction address 0x1d12:0x191e, size: 5
 													TerrainTypeEnum terrainType = this.parent.MapManagement.GetTerrainType(
@@ -879,7 +879,7 @@ namespace OpenCivOne
 
 									if (city.CurrentProductionID == 25 && this.parent.GameData.Players[this.Var_6548_PlayerID].ActiveUnits[(int)UnitTypeEnum.Nuclear] == 1)
 									{
-										this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].ContactPlayerCountdown = -1;
+										this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].ContactPlayerCount = -1;
 									}
 
 									// Instruction address 0x1d12:0x1aab, size: 5
@@ -895,7 +895,7 @@ namespace OpenCivOne
 										this.parent.Var_2f9e_MessageBoxStyle = MenuBoxReportTypeEnum.DefenseMinisterReport;
 
 										// Instruction address 0x1d12:0x1b58, size: 5
-										this.parent.MenuBoxDialog.ShowDialog($"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)} builds " +
+										this.parent.MenuBoxDialog.ShowDialog($"{this.parent.Actions.F0_2459_08c6_GetCityName(cityID)} builds " +
 											$"{this.parent.GameData.Units[city.CurrentProductionID].Name}.\n", 80, 80);
 									}
 								}
@@ -934,7 +934,7 @@ namespace OpenCivOne
 									this.parent.CommonTools.PlayTune(36, 0);
 
 									this.parent.News.F21_0000_0000_ShowNews(-1,
-										$"Sensors report a\nNUCLEAR WEAPONS test\nnear {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}!\n");
+										$"Sensors report a\nNUCLEAR WEAPONS test\nnear {this.parent.Actions.F0_2459_08c6_GetCityName(cityID)}!\n");
 
 									this.parent.CommonTools.PlayTune(1, 0);
 								}
@@ -963,12 +963,12 @@ namespace OpenCivOne
 										(newProductionID <= 21 || newProductionID > 24) && (city.Status & CityStatusEnum.AutoProduction) == CityStatusEnum.None && newProductionID != 1)
 									{
 										this.parent.CityView.F19_0000_0000_ShowCityLayout(cityID, newProductionID,
-											$"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)} builds\n{this.parent.GameData.GetImprovementType(newProductionID).Name}.\n");
+											$"{this.parent.Actions.F0_2459_08c6_GetCityName(cityID)} builds\n{this.parent.GameData.GetImprovementType(newProductionID).Name}.\n");
 									}
 									else
 									{
 										this.parent.News.F21_0000_0000_ShowNews(cityID,
-											$"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)} builds\n{this.parent.GameData.GetImprovementType(newProductionID).Name}.\n");
+											$"{this.parent.Actions.F0_2459_08c6_GetCityName(cityID)} builds\n{this.parent.GameData.GetImprovementType(newProductionID).Name}.\n");
 									}
 
 									city.ShieldsCount = 0;
@@ -1067,7 +1067,7 @@ namespace OpenCivOne
 											// Instruction address 0x1d12:0x20f8, size: 5
 											this.parent.MenuBoxDialog.ShowDialog($"Diplomats report:\n" +
 												$"{this.parent.GameData.Players[this.Var_6548_PlayerID].Nationality} capital\nmoved to " +
-												$"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}.\n", 80, 80);
+												$"{this.parent.Actions.F0_2459_08c6_GetCityName(cityID)}.\n", 80, 80);
 										}
 										else
 										{
@@ -1075,7 +1075,7 @@ namespace OpenCivOne
 
 											// Instruction address 0x1d12:0x20f8, size: 5
 											this.parent.MenuBoxDialog.ShowDialog($"{this.parent.GameData.Players[this.Var_6548_PlayerID].Nationality}" +
-												$" capital\nmoved to {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}.\n", 80, 80);
+												$" capital\nmoved to {this.parent.Actions.F0_2459_08c6_GetCityName(cityID)}.\n", 80, 80);
 										}
 
 										this.parent.GameData.Players[this.Var_6548_PlayerID].XStart = (short)city.Position.X;
@@ -1780,7 +1780,7 @@ namespace OpenCivOne
 										this.parent.Var_2f9e_MessageBoxStyle = MenuBoxReportTypeEnum.DefenseMinisterReport;
 
 										// Instruction address 0x1d12:0x3657, size: 5
-										this.parent.MenuBoxDialog.ShowDialog($"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}" +
+										this.parent.MenuBoxDialog.ShowDialog($"{this.parent.Actions.F0_2459_08c6_GetCityName(cityID)}" +
 											$" can't support\n{this.parent.GameData.Units[(int)this.parent.GameData.Players[this.Var_6548_PlayerID].Units[selectedUnit].UnitType].Name}" +
 											".\n Unit Disbanded.\n", 100, 80);
 									}
@@ -1887,7 +1887,7 @@ namespace OpenCivOne
 						// Instruction address 0x1d12:0x3969, size: 5
 						this.parent.MapManagement.F0_2aea_0fb3_DrawUnitWithStatus(this.Var_6548_PlayerID, (short)i, cityUnitX, cityUnitY);
 
-						string cityName = this.parent.Segment_2459.F0_2459_08c6_GetCityName(this.parent.GameData.Players[this.Var_6548_PlayerID].Units[i].HomeCityID);
+						string cityName = this.parent.Actions.F0_2459_08c6_GetCityName(this.parent.GameData.Players[this.Var_6548_PlayerID].Units[i].HomeCityID);
 
 						cityName = (cityName.Length > 3) ? (cityName.Substring(0, 3) + "."): cityName;
 
@@ -2280,13 +2280,13 @@ namespace OpenCivOne
 								if (this.parent.GameData.Cities[tradeCityID].PlayerID != this.Var_6548_PlayerID)
 								{
 									// Instruction address 0x1d12:0x4765, size: 5
-									this.parent.DrawTools.DrawStringToScreen0($"{{{this.parent.Segment_2459.F0_2459_08c6_GetCityName(tradeCityID)}:+" +
+									this.parent.DrawTools.DrawStringToScreen0($"{{{this.parent.Actions.F0_2459_08c6_GetCityName(tradeCityID)}:+" +
 										$"{(city.BaseTrade + this.parent.GameData.Cities[tradeCityID].BaseTrade + 4) / 8}}} ", 98, (i * 6) + 179, 10);
 								}
 								else
 								{
 									// Instruction address 0x1d12:0x4765, size: 5
-									this.parent.DrawTools.DrawStringToScreen0($"{{{this.parent.Segment_2459.F0_2459_08c6_GetCityName(tradeCityID)}:+" +
+									this.parent.DrawTools.DrawStringToScreen0($"{{{this.parent.Actions.F0_2459_08c6_GetCityName(tradeCityID)}:+" +
 										$"{((city.BaseTrade + this.parent.GameData.Cities[tradeCityID].BaseTrade + 4) / 16)}}} ", 98, (i * 6) + 179, 10);
 								}
 							}
@@ -2364,7 +2364,7 @@ namespace OpenCivOne
 						while ((mouseEvent = this.parent.GetMouseEvent()).Buttons == MouseButtonsEnum.None)
 						{
 							// Instruction address 0x1d12:0x49b5, size: 5
-							if (this.parent.CAPI.kbhit() != 0 || flag_b8)
+							if (this.parent.kbhit() != 0 || flag_b8)
 								break;
 
 							if (buttonSelected != 0)
@@ -2390,7 +2390,7 @@ namespace OpenCivOne
 						int pressedKey = -1;
 
 						// Instruction address 0x1d12:0x4a54, size: 5
-						if (this.parent.CAPI.kbhit() == 0)
+						if (this.parent.kbhit() == 0)
 						{
 							if (flag_b8)
 							{
@@ -2669,7 +2669,7 @@ namespace OpenCivOne
 									this.parent.CommonTools.WaitTimer(10);
 								}
 								// Instruction address 0x1d12:0x50c5, size: 5
-								while (this.parent.CAPI.kbhit() == 0);
+								while (this.parent.kbhit() == 0);
 
 								// Instruction address 0x1d12:0x50d2, size: 5
 								pressedKey1 = this.parent.CommonTools.GetNavigationKey();
@@ -2715,7 +2715,7 @@ namespace OpenCivOne
 									this.parent.GameData.Players[this.Var_6548_PlayerID].Units[cityWindowUnitIDs[outsideFreeUnitCount]].ClearStatusFlags(
 										UnitStatusEnum.Sentry | UnitStatusEnum.SettlerBuildRoadOrRail | UnitStatusEnum.Fortifying | UnitStatusEnum.Fortified |
 											UnitStatusEnum.SettlerBuildIrrigation | UnitStatusEnum.SettlerBuildMineOrForest);
-									this.parent.GameData.Players[this.Var_6548_PlayerID].Units[cityWindowUnitIDs[outsideFreeUnitCount]].GoToDestination = OpenCivOneGame.InvalidPosition;
+									this.parent.GameData.Players[this.Var_6548_PlayerID].Units[cityWindowUnitIDs[outsideFreeUnitCount]].GoToDestination = OpenCiv1Game.InvalidPosition;
 								}
 							}
 							while (pressedKey1 != 0x1b); // Escape
@@ -2749,7 +2749,7 @@ namespace OpenCivOne
 									// Instruction address 0x1d12:0x52a0, size: 5
 									this.parent.CommonTools.WaitTimer(10);
 								}
-								while (this.parent.CAPI.kbhit() == 0);
+								while (this.parent.kbhit() == 0);
 
 								// Instruction address 0x1d12:0x52b5, size: 5
 								cityWindowY = this.parent.CommonTools.GetNavigationKey();
@@ -2843,7 +2843,7 @@ namespace OpenCivOne
 
 									this.parent.Var_6b64 = 1;
 								}
-								while (this.parent.CAPI.kbhit() == 0);
+								while (this.parent.kbhit() == 0);
 
 								cityWindowX = newCityWindowUnitX;
 								cityWindowY = newCityWindowUnitY;
@@ -3047,7 +3047,7 @@ namespace OpenCivOne
 								this.parent.GameData.Players[this.Var_6548_PlayerID].Units[cityWindowUnitIDs[selectedUnit]].ClearStatusFlags(UnitStatusEnum.Sentry |
 									UnitStatusEnum.SettlerBuildRoadOrRail | UnitStatusEnum.Fortifying | UnitStatusEnum.Fortified | UnitStatusEnum.SettlerBuildIrrigation |
 									UnitStatusEnum.SettlerBuildMineOrForest);
-								this.parent.GameData.Players[this.Var_6548_PlayerID].Units[cityWindowUnitIDs[selectedUnit]].GoToDestination = OpenCivOneGame.InvalidPosition;
+								this.parent.GameData.Players[this.Var_6548_PlayerID].Units[cityWindowUnitIDs[selectedUnit]].GoToDestination = OpenCiv1Game.InvalidPosition;
 
 								this.parent.Var_70da_Arr[1] = temp1;
 								this.parent.Var_70da_Arr[2] = temp2;
@@ -3124,7 +3124,7 @@ namespace OpenCivOne
 					}
 
 					// Instruction address 0x1d12:0x5cbd, size: 5
-					this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+					this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 				L5cc2:
 					this.parent.Var_d4cc_MapViewX = mapViewX;
@@ -3148,7 +3148,7 @@ namespace OpenCivOne
 									(city.Status & CityStatusEnum.CivilDisorder) == CityStatusEnum.None && this.parent.Var_6b92 == 0)
 								{
 									this.parent.CityView.F19_0000_0000_ShowCityLayout(cityID, -2,
-										$"Civil Disorder in\n{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}! Mayor\nflees in panic.\n");
+										$"Civil Disorder in\n{this.parent.Actions.F0_2459_08c6_GetCityName(cityID)}! Mayor\nflees in panic.\n");
 
 									this.parent.CityView.F19_0000_18c1_CivilDisorderAnimation();
 
@@ -3162,7 +3162,7 @@ namespace OpenCivOne
 									this.parent.Var_2f9e_MessageBoxStyle = MenuBoxReportTypeEnum.DomesticAdvisorReport;
 
 									// Instruction address 0x1d12:0x5db1, size: 5
-									this.parent.MenuBoxDialog.ShowDialog($"Civil Disorder in\n{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}! Mayor\nflees in panic.\n", 100, 80);
+									this.parent.MenuBoxDialog.ShowDialog($"Civil Disorder in\n{this.parent.Actions.F0_2459_08c6_GetCityName(cityID)}! Mayor\nflees in panic.\n", 100, 80);
 								}
 
 								// Instruction address 0x1d12:0x5dbd, size: 5
@@ -3211,7 +3211,7 @@ namespace OpenCivOne
 										this.parent.CommonTools.PlayTune(36, 0);
 
 										this.parent.News.F21_0000_0000_ShowNews(cityID,
-											$"Discontented citizens of\n{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)} revolt:\nGovernment Collapses!\n");
+											$"Discontented citizens of\n{this.parent.Actions.F0_2459_08c6_GetCityName(cityID)} revolt:\nGovernment Collapses!\n");
 
 										this.parent.GameData.Players[this.Var_6548_PlayerID].Diplomacy[0] |= DiplomacyFlagsEnum.Allied;
 
@@ -3233,7 +3233,7 @@ namespace OpenCivOne
 									this.parent.Var_2f9e_MessageBoxStyle = MenuBoxReportTypeEnum.DomesticAdvisorReport;
 
 									// Instruction address 0x1d12:0x5fb7, size: 5
-									this.parent.MenuBoxDialog.ShowDialog($"Order restored\nin {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}.\n", 100, 80);
+									this.parent.MenuBoxDialog.ShowDialog($"Order restored\nin {this.parent.Actions.F0_2459_08c6_GetCityName(cityID)}.\n", 100, 80);
 								}
 								else
 								{
@@ -3278,7 +3278,7 @@ namespace OpenCivOne
 										{
 											this.parent.CityView.F19_0000_0000_ShowCityLayout(cityID, -2,
 												$"'We love the {this.parent.Array_19b2_GovernmentTypeNames[(int)this.parent.GameData.Players[this.Var_6548_PlayerID].GovernmentType]}'\n" +
-												$"day celebrated in\n{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}!\n");
+												$"day celebrated in\n{this.parent.Actions.F0_2459_08c6_GetCityName(cityID)}!\n");
 
 											this.parent.CityView.F19_0000_1ae1_LoveOurLeaderAnimation();
 
@@ -3289,7 +3289,7 @@ namespace OpenCivOne
 										{
 											this.parent.News.F21_0000_0000_ShowNews(cityID,
 												$"'We love the {this.parent.Array_19b2_GovernmentTypeNames[(int)this.parent.GameData.Players[this.Var_6548_PlayerID].GovernmentType]}'\n" +
-												$"day celebrated in\n{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}!\n");
+												$"day celebrated in\n{this.parent.Actions.F0_2459_08c6_GetCityName(cityID)}!\n");
 										}
 
 										// Instruction address 0x1d12:0x6194, size: 5
@@ -3320,7 +3320,7 @@ namespace OpenCivOne
 
 									this.parent.News.F21_0000_0000_ShowNews(cityID,
 										$"'We love the {this.parent.Array_19b2_GovernmentTypeNames[(int)this.parent.GameData.Players[this.Var_6548_PlayerID].GovernmentType]}'\n" +
-										$"celebration canceled\nin {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}.\n");
+										$"celebration canceled\nin {this.parent.Actions.F0_2459_08c6_GetCityName(cityID)}.\n");
 
 									this.parent.CommonTools.PlayTune(1, 0);
 								}
@@ -3419,10 +3419,10 @@ namespace OpenCivOne
 
 						// Instruction address 0x1d12:0x6530, size: 5
 						if ((local_e0 * 2) >
-							this.parent.CAPI.RNG.Next(256 - ((this.parent.GameData.Players[this.Var_6548_PlayerID].DiscoveredTechnologyCount * this.parent.GameData.DifficultyLevel) / 2)))
+							this.parent.GameRNG.Next(256 - ((this.parent.GameData.Players[this.Var_6548_PlayerID].DiscoveredTechnologyCount * this.parent.GameData.DifficultyLevel) / 2)))
 						{
 							// Instruction address 0x1d12:0x6549, size: 5
-							int cityOffsetIndex = this.parent.CAPI.RNG.Next(20);
+							int cityOffsetIndex = this.parent.GameRNG.Next(20);
 							int newX = this.parent.CityOffsets[cityOffsetIndex].X + cityX;
 							int newY = this.parent.CityOffsets[cityOffsetIndex].Y + cityY;
 
@@ -3443,12 +3443,12 @@ namespace OpenCivOne
 								this.parent.Var_2f9e_MessageBoxStyle = MenuBoxReportTypeEnum.ScienceAdvisorReport;
 
 								// Instruction address 0x1d12:0x6638, size: 5
-								this.parent.MenuBoxDialog.ShowDialog($"Pollution near {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}.\n", 80, 64);
+								this.parent.MenuBoxDialog.ShowDialog($"Pollution near {this.parent.Actions.F0_2459_08c6_GetCityName(cityID)}.\n", 80, 64);
 							}
 						}
 
 						if ((city.Status & CityStatusEnum.CivilDisorder) != CityStatusEnum.None && city.HasImprovement(ImprovementEnum.NuclearPlant) &&
-							!this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(this.Var_6548_PlayerID, TechnologyAdvanceEnum.FusionPower) && this.parent.CAPI.RNG.Next(3) == 0)
+							!this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(this.Var_6548_PlayerID, TechnologyAdvanceEnum.FusionPower) && this.parent.GameRNG.Next(3) == 0)
 						{
 							// Instruction address 0x1d12:0x66a5, size: 5
 							this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(this.parent.GameData.HumanPlayerID, cityX - 8, cityY - 6);
@@ -3456,14 +3456,14 @@ namespace OpenCivOne
 							this.parent.Animations.F22_0000_0967_NukeAnimation(cityX, cityY);
 
 							// Instruction address 0x1d12:0x66c5, size: 5
-							this.parent.Segment_29f3.F0_29f3_0ec3_AddEffectsOfNuclearAttackOrCatastrophe(cityX, cityY);
+							this.parent.AttackActions.F0_29f3_0ec3_AddEffectsOfNuclearAttackOrCatastrophe(cityX, cityY);
 
 							city.RemoveImprovement(ImprovementEnum.NuclearPlant);
 
 							this.parent.CommonTools.PlayTune(36, 0);
 
 							this.parent.News.F21_0000_0000_ShowNews(cityID,
-								$"Nuclear Catastrophe\nin {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}!\nContamination feared!\n");
+								$"Nuclear Catastrophe\nin {this.parent.Actions.F0_2459_08c6_GetCityName(cityID)}!\nContamination feared!\n");
 
 							this.parent.CommonTools.PlayTune(1, 0);
 						}
@@ -3509,7 +3509,7 @@ namespace OpenCivOne
 
 									// Instruction address 0x1d12:0x68a7, size: 5
 									this.parent.MenuBoxDialog.ShowDialog(
-										$"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)}\ncan't maintain\n{this.parent.GameData.GetImprovementType(i + 1).Name}.\n", 100, 80);
+										$"{this.parent.Actions.F0_2459_08c6_GetCityName(cityID)}\ncan't maintain\n{this.parent.GameData.GetImprovementType(i + 1).Name}.\n", 100, 80);
 
 									this.parent.GameData.Players[this.Var_6548_PlayerID].Coins += (short)(10 * this.parent.GameData.GetImprovementType(i + 1).Cost);
 								}

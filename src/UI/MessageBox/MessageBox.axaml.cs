@@ -4,7 +4,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 
-namespace OpenCivOne.UI
+namespace OpenCiv1.UI
 {
 	public partial class MessageBox : Window
 	{

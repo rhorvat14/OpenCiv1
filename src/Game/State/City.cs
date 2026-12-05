@@ -1,7 +1,7 @@
 ﻿using IRB.Collections.Generic;
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class City
 	{

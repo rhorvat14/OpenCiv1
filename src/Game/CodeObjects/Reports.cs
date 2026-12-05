@@ -1,13 +1,13 @@
-using IRB.VirtualCPU;
+using OpenCiv1.UI;
 using System.Text;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class Reports
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
-		public Reports(OpenCivOneGame parent)
+		public Reports(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -146,7 +146,7 @@ namespace OpenCivOne
 			}
 
 			// Instruction address 0x0000:0x037c, size: 5
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			// Instruction address 0x0000:0x0399, size: 5
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
@@ -196,7 +196,7 @@ namespace OpenCivOne
 			}
 
 			// Instruction address 0x0000:0x055e, size: 5
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 		}
@@ -284,7 +284,7 @@ namespace OpenCivOne
 			}
 
 			// Instruction address 0x0000:0x07ea, size: 5
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 		}
@@ -310,7 +310,7 @@ namespace OpenCivOne
 						if (y != 999)
 						{
 							// Instruction address 0x0000:0x0925, size: 5
-							this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+							this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 						}
 
 						// Instruction address 0x0000:0x093e, size: 5
@@ -335,7 +335,7 @@ namespace OpenCivOne
 						}
 						else
 						{*/
-							wonderText = $"{this.parent.GameData.Wonders[i].Name} in {this.parent.Segment_2459.F0_2459_08c6_GetCityName(wonderCityID)}. "+
+							wonderText = $"{this.parent.GameData.Wonders[i].Name} in {this.parent.Actions.F0_2459_08c6_GetCityName(wonderCityID)}. "+
 								$"({this.parent.GameData.Players[wonderPlayerID].Nationality})";
 						//}
 					}
@@ -360,7 +360,7 @@ namespace OpenCivOne
 			}
 
 			// Instruction address 0x0000:0x09cf, size: 5
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 		}
@@ -383,10 +383,10 @@ namespace OpenCivOne
 			this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, 3);
 
 			// Instruction address 0x0000:0x09f8, size: 5
-			int reportType = this.parent.CAPI.RNG.Next(5);
+			int reportType = this.parent.GameRNG.Next(5);
 
 			// Instruction address 0x0000:0x0a5f, size: 5
-			this.parent.DrawTools.DrawCenteredStringToScreen0($"{historicalNames[this.parent.CAPI.RNG.Next(4)]} completes his epic history on", 160, 4, 15);
+			this.parent.DrawTools.DrawCenteredStringToScreen0($"{historicalNames[this.parent.GameRNG.Next(4)]} completes his epic history on", 160, 4, 15);
 
 			// Instruction address 0x0000:0x0aac, size: 5
 			this.parent.DrawTools.DrawCenteredStringToScreen0($"'The {reportTypes[reportType]} Leaders in the World'.", 160, 12, 15);
@@ -504,7 +504,7 @@ namespace OpenCivOne
 			this.parent.CommonTools.ClearKeyboardAndMouseEvents();
 
 			// Instruction address 0x0000:0x0d58, size: 5
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 		}
@@ -895,7 +895,7 @@ namespace OpenCivOne
 			PrintPlayerRank(rankData, yPosition, "");
 
 			// Instruction address 0x0000:0x1953, size: 5
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 		}
@@ -1046,7 +1046,7 @@ namespace OpenCivOne
 
 					// Instruction address 0x0000:0x0b8e, size: 5
 					this.parent.DrawTools.DrawCenteredStringToScreen0(
-						$"{i + 1}. {this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)} " +
+						$"{i + 1}. {this.parent.Actions.F0_2459_08c6_GetCityName(cityID)} " +
 						$"({this.parent.GameData.Players[this.parent.GameData.Cities[cityID].PlayerID].Nationality})", 160, y + 3,
 						this.parent.Array_1946_PlayerColours[this.parent.GameData.Cities[cityID].PlayerID]);
 
@@ -1083,7 +1083,7 @@ namespace OpenCivOne
 			}
 
 			// Instruction address 0x0000:0x0c63, size: 5
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 		}
@@ -1203,7 +1203,7 @@ namespace OpenCivOne
 				}
 			}
 
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 		}
@@ -1263,7 +1263,7 @@ namespace OpenCivOne
 			// Instruction address 0x0000:0x0603, size: 5
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 160, 140, 40, 60, this.parent.Var_aa_Screen0_Rectangle, 278, 2);
 
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 
@@ -1342,7 +1342,7 @@ namespace OpenCivOne
 			// Instruction address 0x0000:0x07e0, size: 5
 			this.parent.DrawTools.DrawRectangle(100, 25, 18, yPosition - 25, this.parent.Array_1946_PlayerColours[this.parent.GameData.HumanPlayerID]);
 
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 		}
@@ -1399,7 +1399,7 @@ namespace OpenCivOne
 					if (yPosition >= 180)
 					{
 						// Instruction address 0x0000:0x09fd, size: 5
-						this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+						this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 						F14_0000_001c_DrawReportScreen("TRADE REPORT", 2);
 
@@ -1413,7 +1413,7 @@ namespace OpenCivOne
 					{
 						// Instruction address 0x0000:0x0a5b, size: 5
 						this.parent.DrawTools.DrawStringWithShadow(
-							this.parent.LanguageTools.F0_2f4d_04f7_TrimStringToWidth(this.parent.Segment_2459.F0_2459_08c6_GetCityName(i), 62), 16, yPosition, 15);
+							this.parent.LanguageTools.F0_2f4d_04f7_TrimStringToWidth(this.parent.Actions.F0_2459_08c6_GetCityName(i), 62), 16, yPosition, 15);
 					}
 
 					if ((this.parent.GameData.Cities[i].Status & CityStatusEnum.CivilDisorder) == CityStatusEnum.None)
@@ -1533,7 +1533,7 @@ namespace OpenCivOne
 
 			yPosition += 12;
 
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 		}
@@ -1652,7 +1652,7 @@ namespace OpenCivOne
 			{
 				MouseEvent mouseEvent;
 
-				while ((mouseEvent = this.parent.GetMouseEvent()).Buttons == MouseButtonsEnum.None && this.parent.CAPI.kbhit() == 0)
+				while ((mouseEvent = this.parent.GetMouseEvent()).Buttons == MouseButtonsEnum.None && this.parent.kbhit() == 0)
 				{
 					Thread.Sleep(10);
 				}
@@ -1661,7 +1661,7 @@ namespace OpenCivOne
 				int selectedPlayerID = -1;
 
 				// Instruction address 0x0000:0x1098, size: 5
-				if (this.parent.CAPI.kbhit() != 0)
+				if (this.parent.kbhit() != 0)
 				{
 					// Instruction address 0x0000:0x10a1, size: 5
 					selectedPlayerID = this.parent.CommonTools.GetNavigationKey();
@@ -1792,7 +1792,7 @@ namespace OpenCivOne
 			}
 
 			// Instruction address 0x0000:0x13a4, size: 5
-			this.parent.DrawTools.DrawStringToScreen0($"Capital:\x008f {this.parent.Segment_2459.F0_2459_08c6_GetCityName(capitalCityID)}", 16, yPosition, 9);
+			this.parent.DrawTools.DrawStringToScreen0($"Capital:\x008f {this.parent.Actions.F0_2459_08c6_GetCityName(capitalCityID)}", 16, yPosition, 9);
 
 			yPosition += 8;
 
@@ -1868,7 +1868,7 @@ namespace OpenCivOne
 				}
 			}
 
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 		}
@@ -1899,7 +1899,7 @@ namespace OpenCivOne
 					if (yPosition > 190)
 					{
 						// Instruction address 0x0000:0x1646, size: 5
-						this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+						this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 						F14_0000_001c_DrawReportScreen("ATTITUDE SURVEY", 9);
 
@@ -1910,7 +1910,7 @@ namespace OpenCivOne
 					this.parent.CityWorker.F0_1d12_0045_ProcessCityState(i, -1);
 
 					// Instruction address 0x0000:0x169d, size: 5
-					this.parent.DrawTools.DrawStringToScreen0($"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(i)}:", 16, yPosition, 15);
+					this.parent.DrawTools.DrawStringToScreen0($"{this.parent.Actions.F0_2459_08c6_GetCityName(i)}:", 16, yPosition, 15);
 
 					int xPosition = 80 + (playerCount & 0x7);
 
@@ -1955,7 +1955,7 @@ namespace OpenCivOne
 				$"Unhappy: {(100 * unhappyCitizenCount) / populationCount}%",
 				16, yPosition + 8, 15);
 
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 		}
@@ -1982,7 +1982,7 @@ namespace OpenCivOne
 					if (yPosition >= 192)
 					{
 						// Instruction address 0x0000:0x1992, size: 5
-						this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+						this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 						F14_0000_001c_DrawReportScreen("CITY STATUS", 8);
 
@@ -1994,7 +1994,7 @@ namespace OpenCivOne
 
 					// Instruction address 0x0000:0x19d9, size: 5
 					this.parent.DrawTools.DrawStringToScreen0(
-						$"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(i)} ({this.parent.GameData.Cities[i].ActualSize})", 8, yPosition, 15);
+						$"{this.parent.Actions.F0_2459_08c6_GetCityName(i)} ({this.parent.GameData.Cities[i].ActualSize})", 8, yPosition, 15);
 
 					// Instruction address 0x0000:0x1ac3, size: 5
 					// '{' is a sign for grain, '|' is a sign for shields, '}' is a sign for hunting? resources
@@ -2027,7 +2027,7 @@ namespace OpenCivOne
 				}
 			}
 
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 		}

@@ -1,11 +1,11 @@
 ﻿using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using IRB.Collections.Generic;
-using OpenCivOne.Compression;
+using OpenCiv1.Compression;
 using System;
 using System.Runtime.CompilerServices;
 
-namespace OpenCivOne.Graphics
+namespace OpenCiv1.Graphics
 {
 	public class GBitmap
 	{

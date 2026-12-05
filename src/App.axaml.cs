@@ -1,10 +1,9 @@
 ﻿using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using Avalonia.Threading;
-using OpenCivOne.UI;
+using OpenCiv1.UI;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
     class App : Application
     {

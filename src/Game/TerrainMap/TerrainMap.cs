@@ -1,10 +1,10 @@
 ﻿using IRB.Collections.Generic;
 using IRB.RNG;
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
 using System.IO.Compression;
 using System.Xml.Serialization;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	[Serializable]
 	public class TerrainMap
@@ -29,7 +29,7 @@ namespace OpenCivOne
 			new GPoint(3, 3), new GPoint(3, -3), new GPoint(-3, 3),
 			new GPoint(-3, -3)};
 
-		private OpenCivOneGame? oParent = null;
+		private OpenCiv1Game? oParent = null;
 		private GameData? oGameData = null;
 
 		private int iSeed;
@@ -55,16 +55,16 @@ namespace OpenCivOne
 			this.mapCells = new TerrainMapCellCollection(this);
 		}
 
-		public TerrainMap(OpenCivOneGame parent, int width, int height) : this(parent, new GSize(width, height))
+		public TerrainMap(OpenCiv1Game parent, int width, int height) : this(parent, new GSize(width, height))
 		{ }
 
-		public TerrainMap(OpenCivOneGame parent, int width, int height, int seed) : this(parent, new GSize(width, height), seed)
+		public TerrainMap(OpenCiv1Game parent, int width, int height, int seed) : this(parent, new GSize(width, height), seed)
 		{ }
 
-		public TerrainMap(OpenCivOneGame parent, GSize size) : this(parent, size, Environment.TickCount)
+		public TerrainMap(OpenCiv1Game parent, GSize size) : this(parent, size, Environment.TickCount)
 		{ }
 
-		public TerrainMap(OpenCivOneGame parent, GSize size, int seed)
+		public TerrainMap(OpenCiv1Game parent, GSize size, int seed)
 		{
 			// sanity check
 			if (size.Width < 0 || size.Width < MinimumMapSize.Width)
@@ -184,7 +184,7 @@ namespace OpenCivOne
 			writer.Close();//*/
 		}
 
-		public TerrainMap(OpenCivOneGame parent, GBitmap bitmap) : this(parent, bitmap, 0)
+		public TerrainMap(OpenCiv1Game parent, GBitmap bitmap) : this(parent, bitmap, 0)
 		{ }
 
 		/// <summary>
@@ -196,7 +196,7 @@ namespace OpenCivOne
 		/// </summary>
 		/// <param name="bitmap"></param>
 		/// <param name="seed"></param>
-		public TerrainMap(OpenCivOneGame parent, GBitmap bitmap, int seed)
+		public TerrainMap(OpenCiv1Game parent, GBitmap bitmap, int seed)
 		{
 			// sanity check
 			if (bitmap.Size.Width < 0 || bitmap.Size.Width < MinimumMapSize.Width)
@@ -1270,7 +1270,7 @@ namespace OpenCivOne
 
 		public GPoint GetMoveOffset(int offsetIndex)
 		{
-			GPoint offset = OpenCivOneGame.InvalidPosition;
+			GPoint offset = OpenCiv1Game.InvalidPosition;
 
 			if (this.oGameData != null)
 			{
@@ -1318,7 +1318,7 @@ namespace OpenCivOne
 
 			FindUnitPath(unit, false);
 
-			return unit.GoToDestination != OpenCivOneGame.InvalidPosition && unit.GoToPath.Count > 0 && unit.GoToPath.Count < maxMoves;
+			return unit.GoToDestination != OpenCiv1Game.InvalidPosition && unit.GoToPath.Count > 0 && unit.GoToPath.Count < maxMoves;
 		}
 
 		#region AStar (A*) Path finding algorithm
@@ -1331,7 +1331,7 @@ namespace OpenCivOne
 		/// <param name="unitType">ID of the unit</param>
 		public void FindUnitPath(Unit unit, bool testVisibility)
 		{
-			if (this.oGameData != null && unit.GoToDestination != OpenCivOneGame.InvalidPosition)
+			if (this.oGameData != null && unit.GoToDestination != OpenCiv1Game.InvalidPosition)
 			{
 				bool destinationReached = false; // remains false if we can't find a path to a destination
 				TerrainMapGroupTypeEnum group1; // The unit can move on this terrain type
@@ -1511,7 +1511,7 @@ namespace OpenCivOne
 				// This may happen when there is no way to destination cell
 				if (!destinationReached)
 				{
-					unit.GoToDestination = OpenCivOneGame.InvalidPosition;
+					unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 				}
 				else
 				{
@@ -1530,7 +1530,7 @@ namespace OpenCivOne
 		#endregion
 
 		[XmlIgnore]
-		public OpenCivOneGame? Parent
+		public OpenCiv1Game? Parent
 		{
 			get => this.oParent;
 			set

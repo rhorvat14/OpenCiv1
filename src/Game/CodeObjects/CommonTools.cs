@@ -1,15 +1,13 @@
-using System;
 using Avalonia.Media;
 using IRB.Collections.Generic;
-using IRB.VirtualCPU;
-using OpenCivOne.Graphics;
+using IRB.RNG;
+using OpenCiv1.Graphics;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class CommonTools
 	{
-		private OpenCivOneGame parent;
-		private VCPU CPU;
+		private OpenCiv1Game parent;
 		private GDriver graphics;
 
 		private bool inTimer = false;
@@ -23,10 +21,9 @@ namespace OpenCivOne
 		private TransformColor[] transformColors = new TransformColor[0];
 		private bool paletteCycleEnabled = false;
 
-		public CommonTools(OpenCivOneGame parent)
+		public CommonTools(OpenCiv1Game parent)
 		{
 			this.parent = parent;
-			this.CPU = parent.CPU;
 			this.graphics = parent.Graphics;
 		}
 
@@ -36,8 +33,8 @@ namespace OpenCivOne
 		public void RandomizeRNG()
 		{
 			// function body
-			this.parent.GameData.RandomSeed = (ushort)(this.parent.CAPI.time(0) & 0x7fff);
-			this.parent.CAPI.srand(this.parent.GameData.RandomSeed);
+			this.parent.GameData.RandomSeed = (ushort)(System.Environment.TickCount & 0x7fff);
+			this.parent.GameRNG = new MT19937(this.parent.GameData.RandomSeed);
 		}
 
 		/// <summary>
@@ -50,7 +47,6 @@ namespace OpenCivOne
 			// function body
 			if (this.timer == null)
 			{
-				this.CPU.EnableTimer = true;
 				this.timer = new Timer(MainGameTimer, null, 10, 10);
 			}
 		}
@@ -75,7 +71,7 @@ namespace OpenCivOne
 		/// </summary>
 		private void MainGameTimer(object? state)
 		{
-			lock (VCPU.GraphicsLock)
+			lock (OpenCiv1Game.KeyboardAndMouseLock)
 			{
 				this.inTimer = true;
 
@@ -173,7 +169,6 @@ namespace OpenCivOne
 		/// <returns></returns>
 		public int GetTimerValue()
 		{
-			this.CPU.DoEvents();
 			Thread.Sleep(1);
 
 			return this.parent.Var_5c_TickCount;
@@ -192,7 +187,6 @@ namespace OpenCivOne
 			int sleepTime = (int)Math.Ceiling(Math.Max(waitTime * 12, 1));
 
 			Thread.Sleep(sleepTime);
-			this.CPU.DoEvents();
 
 			/*waitTime = (short)(Math.Ceiling(0.6 * waitTime));
 
@@ -370,7 +364,7 @@ namespace OpenCivOne
 			}
 
 			// function body
-			lock (VCPU.GraphicsLock)
+			lock (OpenCiv1Game.KeyboardAndMouseLock)
 			{
 				if (this.paletteCycleSlots.ContainsKey(index))
 				{
@@ -428,7 +422,7 @@ namespace OpenCivOne
 					Thread.Sleep(1);
 				}
 
-				lock (VCPU.GraphicsLock)
+				lock (OpenCiv1Game.KeyboardAndMouseLock)
 				{
 					this.paletteCycleSlots.GetValueByKey(index).Active = true;
 				}
@@ -455,7 +449,7 @@ namespace OpenCivOne
 					Thread.Sleep(1);
 				}
 
-				lock (VCPU.GraphicsLock)
+				lock (OpenCiv1Game.KeyboardAndMouseLock)
 				{
 					PaletteCycleSlot slot = this.paletteCycleSlots.GetValueByKey(index);
 
@@ -496,7 +490,7 @@ namespace OpenCivOne
 				this.transformColors = new TransformColor[256];
 				position += 6;
 
-				lock (VCPU.GraphicsLock)
+				lock (OpenCiv1Game.KeyboardAndMouseLock)
 				{
 					while (this.inTimer)
 					{
@@ -521,7 +515,6 @@ namespace OpenCivOne
 
 				while (this.transformFlag)
 				{
-					this.CPU.DoEvents();
 					Thread.Sleep(1);
 				}
 			}
@@ -549,7 +542,7 @@ namespace OpenCivOne
 				HSVColor to = HSVColor.FromColor(color);
 				this.transformColors = new TransformColor[256];
 
-				lock (VCPU.GraphicsLock)
+				lock (OpenCiv1Game.KeyboardAndMouseLock)
 				{
 					while (this.inTimer)
 					{
@@ -571,7 +564,6 @@ namespace OpenCivOne
 
 				while (this.transformFlag)
 				{
-					this.CPU.DoEvents();
 					Thread.Sleep(1);
 				}
 			}
@@ -620,7 +612,7 @@ namespace OpenCivOne
 		/// Refreshes the sound engine status
 		/// </summary>
 		/// <returns></returns>
-		public ushort SoundWorkerTimer()
+		public int SoundWorkerTimer()
 		{
 			//this.oCPU.Log.EnterBlock("Sound overlay 'F0_1000_0a40_SoundWorker'");
 
@@ -645,7 +637,7 @@ namespace OpenCivOne
 		/// Advances the sound engine timer
 		/// </summary>
 		/// <returns></returns>
-		public ushort SoundEngineTimer()
+		public int SoundEngineTimer()
 		{
 			//this.oCPU.Log.EnterBlock("Sound overlay 'F0_1000_0a4e_SoundTimer'");
 
@@ -670,40 +662,11 @@ namespace OpenCivOne
 		}
 
 		/// <summary>
-		/// Updates current mouse position and pressed button state.
-		/// </summary>
-		public void UpdateMouseState()
-		{
-			// function body
-			this.CPU.DoEvents();
-
-			// Instruction address 0x11a8:0x022a, size: 5
-			//this.parent.Var_db3a_MouseButton = this.parent.Var_5872_MouseNewButtons;
-			//this.parent.Var_db3c_MouseXPos = this.parent.Var_586e_MouseNewX;
-			//this.parent.Var_db3e_MouseYPos = this.parent.Var_5870_MouseNewY;
-		}
-
-		/// <summary>
-		/// Handles mouse events
-		/// </summary>
-		public void HandleMouseEvent()
-		{
-			//this.oCPU.Log.EnterBlock("F0_1000_17db_MouseEvent()");
-
-			// function body
-			//this.parent.Var_5872_MouseNewButtons = this.CPU.BX.Int16;
-			//this.parent.Var_586e_MouseNewX = this.CPU.CX.Int16;
-			//this.parent.Var_5870_MouseNewY = this.CPU.DX.Int16;
-		}
-
-		/// <summary>
 		/// Clear keyboard and mouse events and ensure no mouse button is pressed
 		/// </summary>
 		public void ClearKeyboardAndMouseEvents()
 		{
-			this.CPU.DoEvents();
-
-			while (this.parent.CAPI.kbhit() != 0)
+			while (this.parent.kbhit() != 0)
 			{
 				this.parent.CommonTools.GetNavigationKey();
 			}
@@ -716,9 +679,7 @@ namespace OpenCivOne
 		/// </summary>
 		public void ClearKeyboardEventsAndEnsureNoMouseButtonIsPressed()
 		{
-			this.CPU.DoEvents();
-
-			while (this.parent.CAPI.kbhit() != 0)
+			while (this.parent.kbhit() != 0)
 			{
 				this.parent.CommonTools.GetNavigationKey();
 			}
@@ -758,7 +719,7 @@ namespace OpenCivOne
 
 			// function body
 			// Instruction address 0x2d05:0x0acf, size: 5
-			return this.parent.CAPI.getch();
+			return this.parent.getch();
 		}
 	}
 }

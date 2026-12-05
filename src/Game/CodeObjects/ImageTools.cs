@@ -1,103 +1,38 @@
 using System;
-using IRB.VirtualCPU;
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	/// <summary>
 	/// Image loading functions - RLE and LZW compression was used
 	/// </summary>
 	public class ImageTools
 	{
-		private OpenCivOneGame parent;
-		private VCPU CPU;
+		private OpenCiv1Game parent;
 
-		public ImageTools(OpenCivOneGame parent)
+		public ImageTools(OpenCiv1Game parent)
 		{
 			this.parent = parent;
-			this.CPU = parent.CPU;
 		}
 
 		#region New Image loading functions
-		public void F0_2fa1_01a2_LoadBitmapOrPalette(int screenID, int x, int y, ushort filenamePtr, ushort palettePtr)
-		{
-			byte[] palette;
-
-			F0_2fa1_01a2_LoadBitmapOrPalette(screenID, x, y, this.CPU.ReadString(this.CPU.DS.UInt16, filenamePtr), out palette);
-
-			if (palette != null)
-			{
-				ushort startPtr;
-
-				switch (palettePtr)
-				{
-					case 0:
-						startPtr = 0xba08;
-						for (int i = 0; i < palette.Length; i++)
-						{
-							this.CPU.WriteUInt8(this.CPU.DS.UInt16, startPtr++, palette[i]);
-						}
-						break;
-					case 1:
-						startPtr = 0xba06;
-						for (int i = 0; i < palette.Length; i++)
-						{
-							this.CPU.WriteUInt8(this.CPU.DS.UInt16, startPtr++, palette[i]);
-						}
-						break;
-
-					default:
-						startPtr = palettePtr;
-						for (int i = 0; i < palette.Length; i++)
-						{
-							this.CPU.WriteUInt8(this.CPU.DS.UInt16, startPtr++, palette[i]);
-						}
-						break;
-				}
-
-				if (palettePtr == 1 || palettePtr == 0xba06)
-					this.parent.Graphics.SetColorsFromColorStruct(palette);
-			}
-		}
-
-		public void F0_2fa1_01a2_LoadBitmapOrPalette(int screenID, int x, int y, string filename, ushort palettePtr)
+		/// <summary>
+		/// Loads and .pic or .map Image from given filename
+		/// </summary>
+		/// <param name="screenID"></param>
+		/// <param name="x"></param>
+		/// <param name="y"></param>
+		/// <param name="filenamePtr"></param>
+		/// <exception cref="Exception"></exception>
+		public void F0_2fa1_01a2_LoadBitmapOrPalette(int screenID, int x, int y, string filename, bool applyPalette)
 		{
 			byte[] palette;
 
 			F0_2fa1_01a2_LoadBitmapOrPalette(screenID, x, y, filename, out palette);
 
-			if (palette != null)
+			if (applyPalette)
 			{
-				ushort startPtr;
-
-				switch (palettePtr)
-				{
-					case 0:
-						startPtr = 0xba08;
-						for (int i = 0; i < palette.Length; i++)
-						{
-							this.CPU.WriteUInt8(this.CPU.DS.UInt16, startPtr++, palette[i]);
-						}
-						break;
-					case 1:
-						startPtr = 0xba06;
-						for (int i = 0; i < palette.Length; i++)
-						{
-							this.CPU.WriteUInt8(this.CPU.DS.UInt16, startPtr++, palette[i]);
-						}
-						break;
-
-					default:
-						startPtr = palettePtr;
-						for (int i = 0; i < palette.Length; i++)
-						{
-							this.CPU.WriteUInt8(this.CPU.DS.UInt16, startPtr++, palette[i]);
-						}
-						break;
-				}
-
-				if (palettePtr == 1 || palettePtr == 0xba06)
-					this.parent.Graphics.SetColorsFromColorStruct(palette);
+				this.parent.Graphics.SetColorsFromColorStruct(palette);
 			}
 		}
 
@@ -107,12 +42,12 @@ namespace OpenCivOne
 		/// <param name="screenID"></param>
 		/// <param name="x"></param>
 		/// <param name="y"></param>
-		/// <param name="filenamePtr"></param>
-		/// <param name="palettePtr"></param>
+		/// <param name="filename"></param>
+		/// <param name="palette"></param>
 		/// <exception cref="Exception"></exception>
 		public void F0_2fa1_01a2_LoadBitmapOrPalette(int screenID, int x, int y, string filename, out byte[] palette)
 		{
-			string filename1 = this.parent.ResourcePath + CAPI.GetDOSFileName(filename);
+			string filename1 = OpenCiv1Game.ResourcePath + OpenCiv1Game.GetDOSFileName(filename);
 
 			//this.CPU.Log.EnterBlock($"F0_2fa1_01a2_LoadBitmapOrPalette(0x{screenID:x4}, 0x{xPos:x4}, 0x{yPos:x4}, '{filename1}')");
 

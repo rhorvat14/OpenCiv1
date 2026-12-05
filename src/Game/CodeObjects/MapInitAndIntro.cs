@@ -1,14 +1,12 @@
 using Avalonia.Media;
 using IRB.RNG;
-using IRB.VirtualCPU;
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class MapInitAndIntro
 	{
-		private OpenCivOneGame parent;
-		private VCPU CPU;
+		private OpenCiv1Game parent;
 		private MapManagement map;
 
 		private int animationStage = 0;
@@ -42,10 +40,9 @@ namespace OpenCivOne
 			new(0, 2, 8), new(0, 2, 11), new(0, 2, 14), new(0, 2, 17), new(0, 2, 20), new(0, 2, 23), new(0, 2, 26), new(0, 2, 29), new(0, 2, 32), new(0, 2, 35),
 			new(0, 2, 42), new(0, 2, 45)];
 
-		public MapInitAndIntro(OpenCivOneGame parent)
+		public MapInitAndIntro(OpenCiv1Game parent)
 		{
 			this.parent = parent;
-			this.CPU = parent.CPU;
 			this.map = this.parent.MapManagement;
 		}
 
@@ -1298,10 +1295,8 @@ namespace OpenCivOne
 			//this.oCPU.Log.EnterBlock("F7_0000_17cf()");
 
 			// function body
-			this.CPU.DoEvents();
-
 			// Instruction address 0x0000:0x17e4, size: 5
-			if (this.animationStage >= 2 && this.parent.CAPI.kbhit() == 0)
+			if (this.animationStage >= 2 && this.parent.kbhit() == 0)
 			{
 				return false;
 			}
@@ -1310,7 +1305,7 @@ namespace OpenCivOne
 				if (this.animationStage == 0)
 				{
 					// Instruction address 0x0000:0x1869, size: 5
-					this.storyFile = new StreamReader($"{this.parent.ResourcePath}STORY.TXT");
+					this.storyFile = new StreamReader($"{OpenCiv1Game.ResourcePath}STORY.TXT");
 
 					this.animationStage = 1;
 					this.storyText = "";
@@ -1350,7 +1345,7 @@ namespace OpenCivOne
 						}
 					}
 
-					if (this.storyFile != null && !this.storyFile.EndOfStream && this.parent.CAPI.kbhit() == 0)
+					if (this.storyFile != null && !this.storyFile.EndOfStream && this.parent.kbhit() == 0)
 					{
 						if (this.buildImageIndex > 1)
 						{
@@ -1403,7 +1398,7 @@ namespace OpenCivOne
 								this.paletteSlotCount = 0;
 
 								// Instruction address 0x0000:0x1a21, size: 5 
-								this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(2, 0, 0, imageFileName, 0);
+								this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(2, 0, 0, imageFileName, false);
 
 								// Instruction address 0x0000:0x1a39, size: 5
 								this.parent.CommonTools.TransformPaletteToColor(8, Color.FromRgb(0, 0, 0));

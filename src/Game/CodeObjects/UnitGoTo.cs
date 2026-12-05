@@ -1,6 +1,6 @@
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	/// <summary>
 	/// This class encapsulates new GoTo algorithm.
@@ -8,7 +8,7 @@ namespace OpenCivOne
 	/// </summary>
 	public class UnitGoTo
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 		private GameData gameData;
 
 		#region Old unfixable GoTo algorithm
@@ -25,7 +25,7 @@ namespace OpenCivOne
 		public int[,] Arr_7f38_WaterPath = new int[20, 13]; // Divided by 4
 		#endregion
 
-		public UnitGoTo(OpenCivOneGame parent)
+		public UnitGoTo(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 			this.gameData = parent.GameData;
@@ -109,7 +109,7 @@ namespace OpenCivOne
 			{
 				GPoint? newPos = (unit.GoToPath.Count == 0) ? null : unit.GoToPath.Pop();
 
-				if (newPos == null && unit.GoToDestination != OpenCivOneGame.InvalidPosition)
+				if (newPos == null && unit.GoToDestination != OpenCiv1Game.InvalidPosition)
 				{
 					// We have changed unit destination, recompute unit path
 					this.FindGoToPath(unit, testVisibility);
@@ -120,7 +120,7 @@ namespace OpenCivOne
 				if (newPos == null)
 				{
 					// We couldn't find a path for a destination
-					unit.GoToDestination = OpenCivOneGame.InvalidPosition;
+					unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 				}
 				else
 				{
@@ -144,7 +144,7 @@ namespace OpenCivOne
 			else
 			{
 				// When the destination is not valid or the position equals go to position
-				unit.GoToDestination = OpenCivOneGame.InvalidPosition;
+				unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 			}
 
 			unit.GoToNextDirection = (short)direction;
@@ -208,7 +208,7 @@ namespace OpenCivOne
 
 			int distance = -1;
 
-			if (unit.GoToDestination != OpenCivOneGame.InvalidPosition && unit.GoToPath.Count > 0 && unit.GoToPath.Count < maxMoves)
+			if (unit.GoToDestination != OpenCiv1Game.InvalidPosition && unit.GoToPath.Count > 0 && unit.GoToPath.Count < maxMoves)
 			{
 				distance = unit.GoToPath.Count;
 			}
@@ -257,7 +257,7 @@ namespace OpenCivOne
 
 			FindGoToPath(unit, false);
 
-			return unit.GoToDestination != OpenCivOneGame.InvalidPosition && unit.GoToPath.Count > 0 && unit.GoToPath.Count < maxMoves;
+			return unit.GoToDestination != OpenCiv1Game.InvalidPosition && unit.GoToPath.Count > 0 && unit.GoToPath.Count < maxMoves;
 		}
 
 		#region AStar (A*) Path finding algorithm
@@ -268,7 +268,7 @@ namespace OpenCivOne
 		/// <param name="testVisibility">ID of the unit</param>
 		private void FindGoToPath(Unit unit, bool testVisibility)
 		{
-			if (unit.GoToDestination != OpenCivOneGame.InvalidPosition)
+			if (unit.GoToDestination != OpenCiv1Game.InvalidPosition)
 			{
 				// Rules to satisfy:
 				// 1) Source or destination cell position is out of range
@@ -539,7 +539,7 @@ namespace OpenCivOne
 				// This may happen when there is no way to destination cell
 				if (!destinationReached)
 				{
-					unit.GoToDestination = OpenCivOneGame.InvalidPosition;
+					unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 				}
 				else
 				{
@@ -651,8 +651,8 @@ namespace OpenCivOne
 				result = F0_2e31_0c1d_FindShortestPath(unit, param6);
 
 				unit.UnitType = UnitTypeEnum.None;
-				unit.Position = OpenCivOneGame.InvalidPosition;
-				unit.GoToDestination = OpenCivOneGame.InvalidPosition;
+				unit.Position = OpenCiv1Game.InvalidPosition;
+				unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 
 				if (result != -1)
 				{
@@ -672,7 +672,7 @@ namespace OpenCivOne
 		public int F0_2e31_000e_GetNextMove(int playerID, int unitID)
 		{
 			//this.oParent.GoToLog.EnterBlock($"F0_2e31_000e({playerID}, {unitID})");
-			//OpenCivOneGame.LogUnit(this.oParent, this.oParent.GoToLog, playerID, unitID, this.oParent.GameData.HumanPlayerID);
+			//OpenCiv1Game.LogUnit(this.oParent, this.oParent.GoToLog, playerID, unitID, this.oParent.GameData.HumanPlayerID);
 
 			// function body
 			Unit unit;
@@ -747,7 +747,7 @@ namespace OpenCivOne
 
 			if (move.X == 0 && move.Y == 0)
 			{
-				unit.GoToDestination = OpenCivOneGame.InvalidPosition;
+				unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 				unit.GoToNextDirection = -1;
 				unit.RemainingMoves = 0;
 
@@ -836,7 +836,7 @@ namespace OpenCivOne
 
 				if (newMoveDirection == 0)
 				{
-					unit.GoToDestination = OpenCivOneGame.InvalidPosition;
+					unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 					unit.GoToNextDirection = -1;
 
 					return -1;
@@ -859,7 +859,7 @@ namespace OpenCivOne
 		private bool F0_2e31_05e6_ComputeGoToPath(Unit unit)
 		{
 			//this.oParent.GoToLog.EnterBlock($"F0_2e31_05e6({playerID}, {unitID})");
-			//OpenCivOneGame.LogUnit(this.oParent, this.oParent.GoToLog, playerID, unitID, this.oParent.GameData.HumanPlayerID);
+			//OpenCiv1Game.LogUnit(this.oParent, this.oParent.GoToLog, playerID, unitID, this.oParent.GameData.HumanPlayerID);
 
 			// function body
 			bool waterUnit = this.parent.GameData.Units[(int)unit.UnitType].MovementType == UnitMovementTypeEnum.Water;
@@ -1183,7 +1183,7 @@ namespace OpenCivOne
 		private int F0_2e31_0c1d_FindShortestPath(Unit unit, short param3)
 		{
 			//this.oParent.GoToLog.EnterBlock($"F0_2e31_0c1d({playerID}, {unitID}, {param3})");
-			//OpenCivOneGame.LogUnit(this.oParent, this.oParent.GoToLog, playerID, unitID, this.oParent.GameData.HumanPlayerID);
+			//OpenCiv1Game.LogUnit(this.oParent, this.oParent.GoToLog, playerID, unitID, this.oParent.GameData.HumanPlayerID);
 
 			// function body
 			bool waterUnit = this.parent.GameData.Units[(int)unit.UnitType].MovementType == UnitMovementTypeEnum.Water;

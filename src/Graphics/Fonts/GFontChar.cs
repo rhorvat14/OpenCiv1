@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace OpenCivOne.Graphics
+namespace OpenCiv1.Graphics
 {
 	[Serializable]
 	public class GFontChar

@@ -1,10 +1,11 @@
+using OpenCiv1.UI;
 using System.Text;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class Menus
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
 		// Local variables used exclusively inside this section
 		private short Var_654a = 0;
@@ -12,7 +13,7 @@ namespace OpenCivOne
 		// public variables
 		public int Var_d4ca_MenuShortcutKey = 0;
 
-		public Menus(OpenCivOneGame parent)
+		public Menus(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}

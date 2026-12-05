@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class Player
 	{
@@ -13,7 +13,7 @@ namespace OpenCivOne
 		public GovernmentTypeEnum GovernmentType = GovernmentTypeEnum.Anarchy;
 		public short TaxRate = 0;
 		public short MilitaryPower = 0;
-		public short ContactPlayerCountdown = 0;
+		public short ContactPlayerCount = 0;
 		public short XStart = 0;
 
 		// Statistics

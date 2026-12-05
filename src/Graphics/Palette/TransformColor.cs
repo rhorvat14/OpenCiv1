@@ -1,4 +1,4 @@
-﻿namespace OpenCivOne.Graphics
+﻿namespace OpenCiv1.Graphics
 {
 	public class TransformColor
 	{

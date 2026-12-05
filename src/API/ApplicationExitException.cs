@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace IRB.VirtualCPU
+﻿namespace OpenCiv1
 {
 	public class ApplicationExitException : Exception
 	{

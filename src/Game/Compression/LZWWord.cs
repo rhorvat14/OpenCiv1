@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace OpenCivOne.Compression
+namespace OpenCiv1.Compression
 {
 	/// <summary>
 	/// Implementation of dictionary item used by Lempel–Ziv–Welch compression algorithm as implemented in original Civilization game

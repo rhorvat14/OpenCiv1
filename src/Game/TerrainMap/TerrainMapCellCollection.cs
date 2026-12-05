@@ -1,4 +1,4 @@
-﻿using OpenCivOne.Graphics;
+﻿using OpenCiv1.Graphics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Serialization;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class TerrainMapCellCollection : ICollection<TerrainMapCell>
 	{
@@ -44,7 +44,7 @@ namespace OpenCivOne
 			{
 				TerrainMapCell cell = this.aCells[i];
 
-				cell.ParentPos = OpenCivOneGame.InvalidPosition;
+				cell.ParentPos = OpenCiv1Game.InvalidPosition;
 				cell.GCost = double.MaxValue;
 				cell.HCost = double.MaxValue;
 				cell.FCost = double.MaxValue;

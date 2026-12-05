@@ -1,28 +1,25 @@
 using Avalonia.Media;
 using IRB.Collections.Generic;
 using IRB.RNG;
-using IRB.VirtualCPU;
-using OpenCivOne.Resources;
-using OpenCivOne.UI;
+using OpenCiv1.Resources;
+using OpenCiv1.UI;
 using System;
 using System.IO.Compression;
 
-namespace OpenCivOne.Graphics
+namespace OpenCiv1.Graphics
 {
 	public class GDriver
 	{
-		private OpenCivOneGame parent;
-		private VCPU CPU;
+		private OpenCiv1Game parent;
 
 		private BDictionary<int, GBitmap> screens = new BDictionary<int, GBitmap>();
 		private int nextBitmapID = 0xb000;
 		private BDictionary<int, GBitmap> bitmaps = new BDictionary<int, GBitmap>();
 		private GFonts fonts;
 
-		public GDriver(OpenCivOneGame parent)
+		public GDriver(OpenCiv1Game parent)
 		{
 			this.parent = parent;
-			this.CPU = parent.CPU;
 
 			this.screens.Add(0, new GBitmap()); // Main screen
 
@@ -58,7 +55,7 @@ namespace OpenCivOne.Graphics
 			// function body
 			if (!this.screens.ContainsKey(screenID))
 			{
-				lock (VCPU.GraphicsLock)
+				lock (OpenCiv1Game.KeyboardAndMouseLock)
 				{
 					GBitmap bitmap = new GBitmap();
 					bitmap.Visible = false; // additional screens are not shown by default
@@ -102,31 +99,9 @@ namespace OpenCivOne.Graphics
 		#endregion
 
 		#region Palette functions
-		public void F0_VGA_010c_SetColorsByIndexArray(ushort indexArrayPtr)
-		{
-			// function body
-			lock (VCPU.GraphicsLock)
-			{
-				Color[] aColors = new Color[16];
-
-				for (int i = 0; i < 16; i++)
-				{
-					aColors[i] = GBitmap.Palette1[this.CPU.ReadUInt8(this.CPU.DS.UInt16, indexArrayPtr)];
-
-					indexArrayPtr++;
-				}
-
-				// set colors to all planes, as this is what original code does
-				for (int i = 0; i < this.screens.Count; i++)
-				{
-					this.screens[i].Value.SetPaletteFromColorArray(aColors, 0, 0, 16);
-				}
-			}
-		}
-
 		public void SetPaletteColor(byte index, Color color)
 		{
-			lock (VCPU.GraphicsLock)
+			lock (OpenCiv1Game.KeyboardAndMouseLock)
 			{
 				// set colors to all planes, as this is what original code does
 				for (int i = 0; i < this.screens.Count; i++)
@@ -138,7 +113,7 @@ namespace OpenCivOne.Graphics
 
 		public void SetPaletteFromBitmap(GBitmap bitmap)
 		{
-			lock (VCPU.GraphicsLock)
+			lock (OpenCiv1Game.KeyboardAndMouseLock)
 			{
 				// set colors to all planes, as this is what original code does
 				for (int i = 0; i < this.screens.Count; i++)
@@ -150,7 +125,7 @@ namespace OpenCivOne.Graphics
 
 		public Color GetPaletteColor(byte index)
 		{
-			lock (VCPU.GraphicsLock)
+			lock (OpenCiv1Game.KeyboardAndMouseLock)
 			{
 				// set colors to all planes, as this is what original code does
 				if (this.screens.Count > 0)
@@ -160,38 +135,6 @@ namespace OpenCivOne.Graphics
 			}
 
 			return Color.FromUInt32(0);
-		}
-
-		public void F0_VGA_0162_SetColorsFromColorStruct(ushort colorStructPtr)
-		{
-			// function body
-			if (this.CPU.ReadUInt16(this.CPU.DS.UInt16, colorStructPtr) == 0x304d)
-			{
-				int iFrom = this.CPU.ReadUInt8(this.CPU.DS.UInt16, (ushort)(colorStructPtr + 0x4));
-				int iTo = this.CPU.ReadUInt8(this.CPU.DS.UInt16, (ushort)(colorStructPtr + 0x5));
-				int iCount = (iTo - iFrom) + 1;
-				colorStructPtr += 6;
-
-				lock (VCPU.GraphicsLock)
-				{
-					Color[] aColors = new Color[iCount];
-
-					for (int i = 0; i < iCount; i++)
-					{
-						aColors[i] = GBitmap.Color18ToColor(this.CPU.ReadUInt8(this.CPU.DS.UInt16, (ushort)(colorStructPtr + (i * 3))),
-							this.CPU.ReadUInt8(this.CPU.DS.UInt16, (ushort)(colorStructPtr + (i * 3) + 1)),
-						this.CPU.ReadUInt8(this.CPU.DS.UInt16, (ushort)(colorStructPtr + (i * 3) + 2)));
-
-						this.CPU.Log.WriteLine($"Setting palette index {iFrom + i}, #{aColors[i].A:x2}{aColors[i].R:x2}{aColors[i].G:x2}{aColors[i].B:x2}");
-					}
-
-					// set colors to all planes, as this is what original code does
-					for (int i = 0; i < this.screens.Count; i++)
-					{
-						this.screens[i].Value.SetPaletteFromColorArray(aColors, iFrom, iFrom, iCount);
-					}
-				}
-			}
 		}
 
 		public void F0_VGA_0162_SetColorsFromColorStruct(byte[] colorStruct)
@@ -207,7 +150,7 @@ namespace OpenCivOne.Graphics
 
 				colorStructPtr += 6;
 
-				lock (VCPU.GraphicsLock)
+				lock (OpenCiv1Game.KeyboardAndMouseLock)
 				{
 					Color[] aColors = new Color[iCount];
 
@@ -239,7 +182,7 @@ namespace OpenCivOne.Graphics
 				int iCount = (iTo - iFrom) + 1;
 				iStructPos += 6;
 
-				lock (VCPU.GraphicsLock)
+				lock (OpenCiv1Game.KeyboardAndMouseLock)
 				{
 					Color[] aColors = new Color[iCount];
 
@@ -294,7 +237,7 @@ namespace OpenCivOne.Graphics
 						while (iCount < iPixelCount)
 						{
 							// draw it in batches, because of the slow timer
-							lock (VCPU.GraphicsLock)
+							lock (OpenCiv1Game.KeyboardAndMouseLock)
 							{
 								for (int k = 0; k < 80 && iCount < iPixelCount; k++)
 								{
@@ -313,7 +256,7 @@ namespace OpenCivOne.Graphics
 								}
 							}
 
-							if (this.parent.CAPI.kbhit() != 0 || this.parent.PeekMouseEvent().Buttons != MouseButtonsEnum.None)
+							if (this.parent.kbhit() != 0 || this.parent.PeekMouseEvent().Buttons != MouseButtonsEnum.None)
 							{
 								screen0.DrawBitmap(newScreen);
 								break;
@@ -340,7 +283,7 @@ namespace OpenCivOne.Graphics
 					GBitmap screen0 = this.screens.GetValueByKey(0);
 					GBitmap newScreen = this.screens.GetValueByKey(screenID);
 
-					lock (VCPU.GraphicsLock)
+					lock (OpenCiv1Game.KeyboardAndMouseLock)
 					{
 						screen0.DrawBitmap(newScreen);
 					}
@@ -366,7 +309,7 @@ namespace OpenCivOne.Graphics
 
 				if (this.screens.ContainsKey(dstRect.ScreenID))
 				{
-					lock (VCPU.GraphicsLock)
+					lock (OpenCiv1Game.KeyboardAndMouseLock)
 					{
 						GBitmap destBitmap = this.screens.GetValueByKey(dstRect.ScreenID);
 
@@ -389,7 +332,7 @@ namespace OpenCivOne.Graphics
 			int newBitmapID = -1;
 
 			// function body
-			lock (VCPU.GraphicsLock)
+			lock (OpenCiv1Game.KeyboardAndMouseLock)
 			{
 				GBitmap newBitmap = new GBitmap(width, height);
 				GRectangle rect = new GRectangle(x, y, width, height);
@@ -414,7 +357,7 @@ namespace OpenCivOne.Graphics
 			// function body
 			if (this.screens.ContainsKey(screenID))
 			{
-				lock (VCPU.GraphicsLock)
+				lock (OpenCiv1Game.KeyboardAndMouseLock)
 				{
 					GBitmap screen = this.screens.GetValueByKey(screenID);
 					GBitmap bitmap = new GBitmap(width, height);
@@ -428,8 +371,6 @@ namespace OpenCivOne.Graphics
 					this.bitmaps.Add(newBitmapID, bitmap);
 
 					//bitmap.Bitmap.SaveToPIC($"Bitmaps{Path.DirectorySeparatorChar}Image_{this.iNextBitmapID:x4}.png", ImageFormat.Png);
-
-					this.CPU.AX.UInt16 = (ushort)((short)newBitmapID);
 
 					this.nextBitmapID++;
 				}
@@ -449,7 +390,7 @@ namespace OpenCivOne.Graphics
 			{
 				if (this.bitmaps.ContainsKey(bitmapID))
 				{
-					lock (VCPU.GraphicsLock)
+					lock (OpenCiv1Game.KeyboardAndMouseLock)
 					{
 						GBitmap screen = this.screens.GetValueByKey(rect.ScreenID);
 						GBitmap bitmap = this.bitmaps.GetValueByKey(bitmapID);
@@ -459,7 +400,7 @@ namespace OpenCivOne.Graphics
 				}
 				else
 				{
-					this.CPU.Log.WriteLine($"The bitmap 0x{bitmapID:x4} is not allocated");
+					throw new Exception($"The bitmap {bitmapID} is not allocated");
 				}
 			}
 			else
@@ -473,7 +414,7 @@ namespace OpenCivOne.Graphics
 			// function body
 			if (this.screens.ContainsKey(rect.ScreenID))
 			{
-				lock (VCPU.GraphicsLock)
+				lock (OpenCiv1Game.KeyboardAndMouseLock)
 				{
 					GBitmap screen = this.screens.GetValueByKey(rect.ScreenID);
 
@@ -491,7 +432,7 @@ namespace OpenCivOne.Graphics
 			// function body
 			if (this.screens.ContainsKey(dstRect.ScreenID))
 			{
-				lock (VCPU.GraphicsLock)
+				lock (OpenCiv1Game.KeyboardAndMouseLock)
 				{
 					GBitmap screen = this.screens.GetValueByKey(dstRect.ScreenID);
 
@@ -508,7 +449,7 @@ namespace OpenCivOne.Graphics
 		public int LoadIcon(string filename)
 		{
 			byte[] aTemp;
-			GBitmap? bitmap = GBitmap.FromPICFile($"{this.parent.ResourcePath}{filename}", out aTemp, true);
+			GBitmap? bitmap = GBitmap.FromPICFile($"{OpenCiv1Game.ResourcePath}{filename}", out aTemp, true);
 			int bitmapID = -1;
 
 			if (bitmap != null)
@@ -527,17 +468,15 @@ namespace OpenCivOne.Graphics
 			// function body
 			if (this.screens.ContainsKey(screenID))
 			{
-				lock (VCPU.GraphicsLock)
+				lock (OpenCiv1Game.KeyboardAndMouseLock)
 				{
-					this.CPU.AX.UInt16 = this.screens.GetValueByKey(screenID).GetPixel(x, y);
+					return this.screens.GetValueByKey(screenID).GetPixel(x, y);
 				}
 			}
 			else
 			{
 				throw new Exception($"The screen {screenID} is not allocated");
 			}
-
-			return this.CPU.AX.LowUInt8;
 		}
 
 		public void F0_VGA_0550_SetPixel(int screenID, int x, int y, byte frontColor)
@@ -550,7 +489,7 @@ namespace OpenCivOne.Graphics
 			// function body
 			if (this.screens.ContainsKey(screenID))
 			{
-				lock (VCPU.GraphicsLock)
+				lock (OpenCiv1Game.KeyboardAndMouseLock)
 				{
 					GBitmap screen = this.screens.GetValueByKey(screenID);
 
@@ -568,7 +507,7 @@ namespace OpenCivOne.Graphics
 			// function body
 			if (this.screens.ContainsKey(rect.ScreenID))
 			{
-				lock (VCPU.GraphicsLock)
+				lock (OpenCiv1Game.KeyboardAndMouseLock)
 				{
 					GBitmap screen = this.screens.GetValueByKey(rect.ScreenID);
 
@@ -591,7 +530,7 @@ namespace OpenCivOne.Graphics
 			// function body
 			if (this.screens.ContainsKey(screenID))
 			{
-				lock (VCPU.GraphicsLock)
+				lock (OpenCiv1Game.KeyboardAndMouseLock)
 				{
 					this.screens.GetValueByKey(screenID).FillRectangle(rect, frontColor, (PixelWriteModeEnum)pixelMode);
 				}
@@ -605,7 +544,7 @@ namespace OpenCivOne.Graphics
 		public void F0_VGA_009a_ReplaceColor(CRectangle rect, int x, int y, int width, int height, byte oldColor, byte newColor)
 		{
 			// function body
-			lock (VCPU.GraphicsLock)
+			lock (OpenCiv1Game.KeyboardAndMouseLock)
 			{
 				int iLeft = rect.Left + x;
 				int iTop = rect.Top + y;
@@ -626,19 +565,17 @@ namespace OpenCivOne.Graphics
 		public int F0_VGA_115d_GetCharWidth(int fontID, byte ch)
 		{
 			// function body
-			int iValue = GetDrawStringSize(fontID, new string((char)ch, 1)).Width;
-			this.CPU.AX.UInt16 = (ushort)((short)iValue);
+			int width = GetDrawStringSize(fontID, new string((char)ch, 1)).Width;
 
-			return iValue;
+			return width;
 		}
 
 		public int F0_VGA_115d_GetCharWidth(int fontID, char ch)
 		{
 			// function body
-			int iValue = GetDrawStringSize(fontID, new string(ch, 1)).Width;
-			this.CPU.AX.UInt16 = (ushort)((short)iValue);
+			int width = GetDrawStringSize(fontID, new string(ch, 1)).Width;
 
-			return iValue;
+			return width;
 		}
 
 		public GSize GetDrawStringSize(int fontID, string text)
@@ -680,10 +617,9 @@ namespace OpenCivOne.Graphics
 		public int F0_VGA_11ae_GetTextHeight(int fontID)
 		{
 			// function body
-			int iValue = GetDrawStringSize(fontID, "?").Height;
-			this.CPU.AX.UInt16 = (ushort)((short)iValue);
+			int height = GetDrawStringSize(fontID, "?").Height;
 
-			return iValue;
+			return height;
 		}
 
 		public void F0_VGA_11d7_DrawString(CRectangle rect, int x, int y, string text)
@@ -698,7 +634,7 @@ namespace OpenCivOne.Graphics
 
 			if (this.screens.ContainsKey(rect.ScreenID))
 			{
-				lock (VCPU.GraphicsLock)
+				lock (OpenCiv1Game.KeyboardAndMouseLock)
 				{
 					GBitmap screen = this.screens.GetValueByKey(rect.ScreenID);
 					GRectangle rect1 = new GRectangle(rect.Left + x, rect.Top + y, rect.Width, rect.Height);

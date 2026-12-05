@@ -1,12 +1,12 @@
 using System.Text;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class DiplomatActions
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
-		public DiplomatActions(OpenCivOneGame parent)
+		public DiplomatActions(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -26,7 +26,7 @@ namespace OpenCivOne
 			int cityPlayerID = this.parent.GameData.Cities[destinationCityID].PlayerID;
 			bool barbariansInvolved = diplomatPlayerID == 0 || cityPlayerID == 0;
 
-			this.parent.GameData.Players[diplomatPlayerID].Units[diplomatUnitID].GoToDestination = OpenCivOneGame.InvalidPosition;
+			this.parent.GameData.Players[diplomatPlayerID].Units[diplomatUnitID].GoToDestination = OpenCiv1Game.InvalidPosition;
 
 			while (true)
 			{
@@ -56,7 +56,7 @@ namespace OpenCivOne
 
 					// Instruction address 0x0000:0x00d2, size: 5
 					selectedAction = this.parent.MenuBoxDialog.ShowDialog($"{this.parent.GameData.Players[diplomatPlayerID].Nationality} diplomat arrives\nin " +
-						$"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(destinationCityID)}, what would you like to do?\n Establish Embassy\n" +
+						$"{this.parent.Actions.F0_2459_08c6_GetCityName(destinationCityID)}, what would you like to do?\n Establish Embassy\n" +
 						$" Investigate City\n Steal Technology\n Industrial Sabotage\n Incite a Revolt\n Meet with King\n", 80, 80);
 				}
 				else
@@ -97,14 +97,14 @@ namespace OpenCivOne
 					case 2:
 						if (!barbariansInvolved && (this.parent.GameData.Cities[destinationCityID].Status & CityStatusEnum.TechnologyStolen) == CityStatusEnum.None)
 						{
-							if (diplomatPlayerID != this.parent.GameData.HumanPlayerID || this.parent.Segment_29f3.F0_29f3_0c9e_ConfirmAttackAction(cityPlayerID) != -1)
+							if (diplomatPlayerID != this.parent.GameData.HumanPlayerID || this.parent.AttackActions.F0_29f3_0c9e_ConfirmAttackAction(cityPlayerID) != -1)
 							{
 								// Instruction address 0x0000:0x01c6, size: 5
 								this.parent.Diplomacy.F0_2517_0aa1_ClearDiplomacyFlags(diplomatPlayerID, cityPlayerID, DiplomacyFlagsEnum.Peace);
 
 								if (diplomatPlayerID != 0)
 								{
-									int technologyIndex = this.parent.CAPI.RNG.Next(72);
+									int technologyIndex = this.parent.GameRNG.Next(72);
 
 									for (int i = 0; i < 72; i++)
 									{
@@ -146,11 +146,11 @@ namespace OpenCivOne
 						break;
 
 					case 3:
-						if (this.parent.CAPI.RNG.Next(2) != 0 || this.parent.GameData.Cities[destinationCityID].ShieldsCount == 0)
+						if (this.parent.GameRNG.Next(2) != 0 || this.parent.GameData.Cities[destinationCityID].ShieldsCount == 0)
 						{
 							for (int i = 0; i < 99; i++)
 							{
-								int improvementBit = 1 + this.parent.CAPI.RNG.Next(23);
+								int improvementBit = 1 + this.parent.GameRNG.Next(23);
 
 								if (this.parent.GameData.Cities[destinationCityID].HasImprovement(City.BitToImprovementEnum(improvementBit)))
 								{
@@ -161,7 +161,7 @@ namespace OpenCivOne
 									// Instruction address 0x0000:0x0437, size: 5
 									this.parent.MenuBoxDialog.ShowDialog(
 										$"{this.parent.GameData.GetImprovementType(improvementBit + 1).Name} destroyed\n" +
-										$"in {this.parent.Segment_2459.F0_2459_08c6_GetCityName(destinationCityID)}.\n", 80, 80);
+										$"in {this.parent.Actions.F0_2459_08c6_GetCityName(destinationCityID)}.\n", 80, 80);
 
 									// Instruction address 0x0000:0x0141, size: 5
 									this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(diplomatPlayerID, diplomatUnitID);
@@ -180,7 +180,7 @@ namespace OpenCivOne
 							// Instruction address 0x0000:0x0437, size: 5
 							this.parent.MenuBoxDialog.ShowDialog(
 								$"{this.parent.GameData.Units[this.parent.GameData.Cities[destinationCityID].CurrentProductionID].Name} production sabotaged\n" +
-								$"in {this.parent.Segment_2459.F0_2459_08c6_GetCityName(destinationCityID)}.\n", 80, 80);
+								$"in {this.parent.Actions.F0_2459_08c6_GetCityName(destinationCityID)}.\n", 80, 80);
 						}
 						else
 						{
@@ -189,7 +189,7 @@ namespace OpenCivOne
 							// Instruction address 0x0000:0x0437, size: 5
 							this.parent.MenuBoxDialog.ShowDialog(
 								$"{this.parent.GameData.GetImprovementType(-this.parent.GameData.Cities[destinationCityID].CurrentProductionID).Name} production sabotaged\n" +
-								$"in {this.parent.Segment_2459.F0_2459_08c6_GetCityName(destinationCityID)}.\n", 80, 80);
+								$"in {this.parent.Actions.F0_2459_08c6_GetCityName(destinationCityID)}.\n", 80, 80);
 						}
 
 						// Instruction address 0x0000:0x0141, size: 5
@@ -211,7 +211,7 @@ namespace OpenCivOne
 							}
 
 							StringBuilder menuText = new();
-							menuText.Append($"Dissidents in {this.parent.Segment_2459.F0_2459_08c6_GetCityName(destinationCityID)}\nwill revolt for {actionCost} coins.\n");
+							menuText.Append($"Dissidents in {this.parent.Actions.F0_2459_08c6_GetCityName(destinationCityID)}\nwill revolt for {actionCost} coins.\n");
 
 							if (actionCost <= this.parent.GameData.Players[diplomatPlayerID].Coins)
 							{
@@ -266,8 +266,9 @@ namespace OpenCivOne
 					case 5:
 						if (cityPlayerID != 0)
 						{
-							this.parent.MeetWithKing.F6_0000_0000(cityPlayerID,
-								this.parent.GameData.Players[diplomatPlayerID].Units[diplomatUnitID].Position.X, this.parent.GameData.Players[diplomatPlayerID].Units[diplomatUnitID].Position.Y, 1);
+							this.parent.LeaderInteraction.MeetTheLeader(cityPlayerID, this.parent.GameData.HumanPlayerID,
+								this.parent.GameData.Players[diplomatPlayerID].Units[diplomatUnitID].Position.X, 
+								this.parent.GameData.Players[diplomatPlayerID].Units[diplomatUnitID].Position.Y, true);
 						}
 
 						this.parent.GameData.Players[diplomatPlayerID].Units[diplomatUnitID].RemainingMoves = 0;
@@ -447,14 +448,14 @@ namespace OpenCivOne
 						// Instruction address 0x0000:0x0d45, size: 5
 						this.parent.MenuBoxDialog.ShowDialog(
 							$"{this.parent.GameData.Players[cityPlayerID].Nation} declare\nindependence in\n" +
-							$"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(destinationCityID)}\n", 100, 32);
+							$"{this.parent.Actions.F0_2459_08c6_GetCityName(destinationCityID)}\n", 100, 32);
 					}
 					else
 					{
 						// Instruction address 0x0000:0x0d45, size: 5
 						this.parent.MenuBoxDialog.ShowDialog(
 							$"{this.parent.GameData.Players[cityPlayerID].Nation} rebel!\nCivil War in\n" +
-							$"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(destinationCityID)}.\n" +
+							$"{this.parent.Actions.F0_2459_08c6_GetCityName(destinationCityID)}.\n" +
 							$"{this.parent.GameData.Players[actionPlayerID].Nationality} influence\nsuspected.\n", 100, 32);
 					}
 				}
@@ -508,7 +509,7 @@ namespace OpenCivOne
 				}
 
 				// Instruction address 0x0000:0x0e76, size: 5
-				this.parent.Segment_2459.F0_2459_0000_CityTakeover(actionPlayerID, destinationCityID, true);
+				this.parent.Actions.F0_2459_0000_CityTakeover(actionPlayerID, destinationCityID, true);
 
 				this.parent.Var_28bc = false;
 				this.parent.GameData.GameSettingFlags.Value = gameSettings;

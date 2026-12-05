@@ -4,7 +4,7 @@ using System.IO.Compression;
 using System.Xml.Serialization;
 using IRB.Collections.Generic;
 
-namespace OpenCivOne.Graphics
+namespace OpenCiv1.Graphics
 {
 	public class GFonts: BDictionary<int, GFont>
 	{

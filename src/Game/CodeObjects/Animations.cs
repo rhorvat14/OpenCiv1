@@ -1,12 +1,11 @@
 ﻿using Avalonia.Media;
-using IRB.VirtualCPU;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class Animations
 	{
-		private OpenCivOneGame parent;
-		public Animations(OpenCivOneGame parent)
+		private OpenCiv1Game parent;
+		public Animations(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -91,7 +90,7 @@ namespace OpenCivOne
 			this.parent.CommonTools.StopPaletteCycleSlots();
 
 			// Instruction address 0x0000:0x0ee4, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SETTLERS.PIC", 0);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SETTLERS.PIC", false);
 
 			int[] bitmaps = new int[4];
 
@@ -102,13 +101,13 @@ namespace OpenCivOne
 			}
 
 			// Instruction address 0x0000:0x0f2d, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "HILL.PIC", 0);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "HILL.PIC", false);
 
 			// Instruction address 0x0000:0x0f48, size: 5
 			this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, 0);
 
 			// Instruction address 0x0000:0x0f54, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "HILL.PIC", 1);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "HILL.PIC", true);
 
 			// Instruction address 0x0000:0x0f74, size: 5
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
@@ -116,7 +115,7 @@ namespace OpenCivOne
 			this.parent.Var_aa_Screen0_Rectangle.FontID = 6;
 
 			// Instruction address 0x0000:0x0fc9, size: 5
-			this.parent.DrawTools.DrawCenteredStringToScreen0($"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(cityID)} founded in", 160, 4, 0);
+			this.parent.DrawTools.DrawCenteredStringToScreen0($"{this.parent.Actions.F0_2459_08c6_GetCityName(cityID)} founded in", 160, 4, 0);
 			this.parent.DrawTools.DrawCenteredStringToScreen0($"the year {this.parent.GameEngine.YearToString(this.parent.GameData.Year)}.", 160, 20, 0);
 
 			this.parent.Var_aa_Screen0_Rectangle.FontID = 1;
@@ -149,7 +148,7 @@ namespace OpenCivOne
 				{ }
 
 				// Instruction address 0x0000:0x10b9, size: 5
-				if (this.parent.CAPI.kbhit() != 0 || this.parent.GetMouseEvent().Buttons != MouseButtonsEnum.None) break;
+				if (this.parent.kbhit() != 0 || this.parent.GetMouseEvent().Buttons != MouseButtonsEnum.None) break;
 			}
 
 			for (int i = 0; i < 4; i++)
@@ -162,7 +161,7 @@ namespace OpenCivOne
 			this.parent.CommonTools.TransformPaletteToColor(10, Color.FromRgb(0, 0, 0));
 
 			// Instruction address 0x0000:0x1109, size: 5
-			if (this.parent.CAPI.kbhit() == 0)
+			if (this.parent.kbhit() == 0)
 			{
 				this.parent.CityView.F19_0000_0000_ShowCityLayout(cityID, -3, null);
 			}

@@ -1,12 +1,12 @@
 using Avalonia.Media;
-using IRB.VirtualCPU;
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
+using OpenCiv1.UI;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class Palace
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
 		private GRectangle[,,] bitmapRectangles = {
 			// Level 0
@@ -54,7 +54,7 @@ namespace OpenCivOne
 
 		private int[,,] bitmaps = new int[5, 3, 5];
 
-		public Palace(OpenCivOneGame parent)
+		public Palace(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 
@@ -93,7 +93,7 @@ namespace OpenCivOne
 			this.parent.CommonTools.PlayTune(this.parent.GameData.Nations[player.NationalityID].LongTune, 3);
 
 			// Instruction address 0x0000:0x009d, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "CBACK.PIC", 1);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "CBACK.PIC", true);
 
 			// Instruction address 0x0000:0x00bd, size: 5
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
@@ -144,9 +144,9 @@ namespace OpenCivOne
 				{
 					MouseEvent mouseEvent = this.parent.GetMouseEvent();
 
-					if (mouseEvent.Buttons == MouseButtonsEnum.None && this.parent.CAPI.kbhit() == 0) continue;
+					if (mouseEvent.Buttons == MouseButtonsEnum.None && this.parent.kbhit() == 0) continue;
 
-					if (this.parent.CAPI.kbhit() != 0)
+					if (this.parent.kbhit() != 0)
 					{
 						// Instruction address 0x0000:0x02a0, size: 5
 						selectedPalaceSection = this.parent.CommonTools.GetNavigationKey();
@@ -485,9 +485,9 @@ namespace OpenCivOne
 					{
 						MouseEvent mouseEvent = this.parent.GetMouseEvent();
 
-						if (mouseEvent.Buttons == MouseButtonsEnum.None && this.parent.CAPI.kbhit() == 0) continue;
+						if (mouseEvent.Buttons == MouseButtonsEnum.None && this.parent.kbhit() == 0) continue;
 
-						if (this.parent.CAPI.kbhit() != 0)
+						if (this.parent.kbhit() != 0)
 						{
 							// Instruction address 0x0000:0x06f5, size: 5
 							newPalaceSectionType = this.parent.CommonTools.GetNavigationKey() - '1';
@@ -522,7 +522,7 @@ namespace OpenCivOne
 				this.parent.Graphics.F0_VGA_06b7_DrawScreenToScreen0WithEffect(1);
 
 				// Instruction address 0x0000:0x078d, size: 5
-				this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+				this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 			}
 
 			// Instruction address 0x0000:0x07a1, size: 5
@@ -555,19 +555,19 @@ namespace OpenCivOne
 			if (flag)
 			{
 				// Instruction address 0x0000:0x089f, size: 5
-				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SAD.PIC", 0);
+				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SAD.PIC", false);
 			}
 			else
 			{
 				// Instruction address 0x0000:0x089f, size: 5
-				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "CBACK.PIC", 0);
+				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "CBACK.PIC", false);
 			}
 
 			// Draw earth, gravel, stone or marble path
 			if (player.PalaceLevels[10] > 0)
 			{
 				// Instruction address 0x0000:0x08d8, size: 5
-				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 135, $"CBACKS{(char)('0' + player.PalaceLevels[10])}.PIC", 0);
+				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 135, $"CBACKS{(char)('0' + player.PalaceLevels[10])}.PIC", false);
 			}
 
 			int xPosition;
@@ -794,7 +794,7 @@ namespace OpenCivOne
 				this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, 0);
 
 				// Instruction address 0x0000:0x0ce0, size: 5
-				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "SAD.PIC", 1);
+				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "SAD.PIC", true);
 			}
 		}
 
@@ -808,7 +808,7 @@ namespace OpenCivOne
 			// function body
 			for (int i = 0; i < 5; i++)
 			{
-				GBitmap? palace = GBitmap.FromPICFile(this.parent.ResourcePath + CAPI.GetDOSFileName($"CASTLE{(char)('0' + i)}.PIC"), true);
+				GBitmap? palace = GBitmap.FromPICFile(OpenCiv1Game.ResourcePath + OpenCiv1Game.GetDOSFileName($"CASTLE{(char)('0' + i)}.PIC"), true);
 
 				if (palace != null)
 				{

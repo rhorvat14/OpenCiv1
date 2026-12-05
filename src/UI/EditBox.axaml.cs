@@ -5,7 +5,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using SkiaSharp;
 
-namespace OpenCivOne;
+namespace OpenCiv1.UI;
 
 public partial class EditBox : Window
 {

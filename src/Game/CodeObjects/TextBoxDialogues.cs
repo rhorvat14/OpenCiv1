@@ -1,12 +1,12 @@
-using OpenCivOne.UI;
+using OpenCiv1.UI;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class TextBoxDialogues
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
-		public TextBoxDialogues(OpenCivOneGame parent)
+		public TextBoxDialogues(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -316,7 +316,7 @@ namespace OpenCivOne
 				this.CPU.ReadInt16(this.CPU.DS.UInt16, 0x68ce), 10, 11, 15);
 
 			// Instruction address 0x0000:0x050b, size: 5
-			this.parent.CAPI.kbhit();
+			this.parent.kbhit();
 
 			this.CPU.AX.UInt16 = this.CPU.OR_UInt16(this.CPU.AX.UInt16, this.CPU.AX.UInt16);
 			if (this.CPU.Flags.NE) goto L0520;
@@ -330,7 +330,7 @@ namespace OpenCivOne
 
 		L0525:
 			// Instruction address 0x0000:0x0525, size: 5
-			this.parent.CAPI.kbhit();
+			this.parent.kbhit();
 
 			this.CPU.AX.UInt16 = this.CPU.OR_UInt16(this.CPU.AX.UInt16, this.CPU.AX.UInt16);
 			if (this.CPU.Flags.E) goto L04b2;
@@ -343,7 +343,7 @@ namespace OpenCivOne
 
 		L053c:
 			// Instruction address 0x0000:0x053c, size: 5
-			this.parent.CAPI.getch();
+			this.parent.getch();
 
 			this.CPU.WriteUInt16(this.CPU.SS.UInt16, (ushort)(this.CPU.BP.UInt16 - 0x48), this.CPU.AX.UInt16);
 
@@ -352,7 +352,7 @@ namespace OpenCivOne
 			if (this.CPU.Flags.NE) goto L0555;
 
 			// Instruction address 0x0000:0x054a, size: 5
-			this.parent.CAPI.getch();
+			this.parent.getch();
 
 			this.CPU.AX.UInt16 = this.CPU.ADD_UInt16(this.CPU.AX.UInt16, 0x80);
 			this.CPU.WriteUInt16(this.CPU.SS.UInt16, (ushort)(this.CPU.BP.UInt16 - 0x48), this.CPU.AX.UInt16);

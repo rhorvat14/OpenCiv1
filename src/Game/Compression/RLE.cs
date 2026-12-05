@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace OpenCivOne.Compression
+namespace OpenCiv1.Compression
 {
 	/// <summary>
 	/// Run-length compression algorithm as implemented in original Civilization game

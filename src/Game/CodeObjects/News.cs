@@ -1,10 +1,10 @@
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class News
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
-		public News(OpenCivOneGame parent)
+		public News(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -60,7 +60,7 @@ namespace OpenCivOne
 				for (int i = 0; i < 16; i++)
 				{
 					this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
-						20 * i, 100 - this.parent.CAPI.RNG.Next(2), this.parent.Var_df0c);
+						20 * i, 100 - this.parent.GameRNG.Next(2), this.parent.Var_df0c);
 				}
 			}
 
@@ -73,22 +73,22 @@ namespace OpenCivOne
 
 			if (newCityID >= 0)
 			{
-				switch (this.parent.CAPI.RNG.Next(4))
+				switch (this.parent.GameRNG.Next(4))
 				{
 					case 0:
-						newsTitle = $"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(newCityID)} Weekly";
+						newsTitle = $"{this.parent.Actions.F0_2459_08c6_GetCityName(newCityID)} Weekly";
 						break;
 
 					case 1:
-						newsTitle = $"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(newCityID)} Today";
+						newsTitle = $"{this.parent.Actions.F0_2459_08c6_GetCityName(newCityID)} Today";
 						break;
 
 					case 2:
-						newsTitle = $"The {this.parent.Segment_2459.F0_2459_08c6_GetCityName(newCityID)} Times";
+						newsTitle = $"The {this.parent.Actions.F0_2459_08c6_GetCityName(newCityID)} Times";
 						break;
 
 					case 3:
-						newsTitle = $"The {this.parent.Segment_2459.F0_2459_08c6_GetCityName(newCityID)} Tribune";
+						newsTitle = $"The {this.parent.Actions.F0_2459_08c6_GetCityName(newCityID)} Tribune";
 						break;
 				}
 
@@ -96,7 +96,7 @@ namespace OpenCivOne
 
 				if (titleWidth > 300)
 				{
-					newsTitle = $"{this.parent.Segment_2459.F0_2459_08c6_GetCityName(newCityID)} News";
+					newsTitle = $"{this.parent.Actions.F0_2459_08c6_GetCityName(newCityID)} News";
 
 					titleWidth = this.parent.DrawTools.GetStringWidth(newsTitle);
 				}
@@ -110,7 +110,7 @@ namespace OpenCivOne
 
 			this.parent.DrawTools.DrawCenteredStringToScreen0(newsTitle, 160, 11, 0);
 
-			string newsExtra = (this.parent.CAPI.RNG.Next(2) != 0) ? "EXTRA!" : "FLASH";
+			string newsExtra = (this.parent.GameRNG.Next(2) != 0) ? "EXTRA!" : "FLASH";
 
 			this.parent.Var_aa_Screen0_Rectangle.FontID = 3;
 
@@ -124,7 +124,7 @@ namespace OpenCivOne
 
 			this.parent.Var_aa_Screen0_Rectangle.FontID = 2;
 
-			string newsContent = this.parent.LanguageTools.F0_2f4d_01ad_GetTextBySectionAndKey("KING", $"*NEWS{(char)('A' + this.parent.CAPI.RNG.Next(14))}");
+			string newsContent = this.parent.LanguageTools.F0_2f4d_01ad_GetTextBySectionAndKey("KING", $"*NEWS{(char)('A' + this.parent.GameRNG.Next(14))}");
 
 			this.parent.DrawTools.DrawCenteredStringToScreen0(newsContent, 160, 3, 0);
 

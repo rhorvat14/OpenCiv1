@@ -1,17 +1,17 @@
 using IRB.Collections.Generic;
-using OpenCivOne.UI;
+using OpenCiv1.UI;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class LanguageTools
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
 		private BDictionary<string, List<string>> languagePackItems = new();
 
-		public LanguageTools(OpenCivOneGame parent)
+		public LanguageTools(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 
@@ -35,7 +35,7 @@ namespace OpenCivOne
 			Match match;
 			string? line;
 
-			inputStream = new FileStream($"{this.parent.ResourcePath}{section}.TXT", FileMode.Open);
+			inputStream = new FileStream($"{OpenCiv1Game.ResourcePath}{section}.TXT", FileMode.Open);
 			inputStream.Seek(0x212, SeekOrigin.Begin);
 			textReader = new StreamReader(inputStream, Encoding.ASCII);
 
@@ -232,7 +232,7 @@ namespace OpenCivOne
 
 			int lineCount = 0;
 
-			using (FileStream inputStream = new FileStream($"{this.parent.ResourcePath}{section.ToUpper()}.TXT", FileMode.Open))
+			using (FileStream inputStream = new FileStream($"{OpenCiv1Game.ResourcePath}{section.ToUpper()}.TXT", FileMode.Open))
 			{
 				inputStream.Seek(0x212, SeekOrigin.Begin);
 

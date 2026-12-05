@@ -1,13 +1,13 @@
-using IRB.VirtualCPU;
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
+using OpenCiv1.UI;
 using System.Diagnostics;
 using System.Text;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class Spaceship
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
 		private GBitmap?[] spaceshipBitmaps = new GBitmap?[9]; // 0x682a + 10 * 2 - 1 = 0x683d
 		private int[] Array_683e = new int[20];
@@ -16,7 +16,7 @@ namespace OpenCivOne
 		private int[] Array_687a = new int[3];
 		private int[] Array_dea2 = new int[9];
 
-		public Spaceship(OpenCivOneGame parent)
+		public Spaceship(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -36,7 +36,7 @@ namespace OpenCivOne
 			this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, 0);
 
 			// Instruction address 0x0000:0x0048, size: 5
-			GBitmap? docker = GBitmap.FromPICFile(this.parent.ResourcePath + "DOCKER.PIC", true);
+			GBitmap? docker = GBitmap.FromPICFile(OpenCiv1Game.ResourcePath + "DOCKER.PIC", true);
 
 			if (docker == null)
 				throw new Exception("Can't load resource 'DOCKER.PIC'");
@@ -54,8 +54,8 @@ namespace OpenCivOne
 
 			for (int i = 0; i < 20; i++)
 			{
-				this.Array_683e[i] = this.parent.CAPI.RNG.Next(240);
-				this.Array_6852[i] = this.parent.CAPI.RNG.Next(192) + 8;
+				this.Array_683e[i] = this.parent.GameRNG.Next(240);
+				this.Array_6852[i] = this.parent.GameRNG.Next(192) + 8;
 				this.Array_6866[i] = 0;
 			}
 
@@ -450,7 +450,7 @@ namespace OpenCivOne
 
 					mouseEvent = this.parent.GetMouseEvent();
 				}
-				while (this.parent.CAPI.kbhit() == 0 && mouseEvent.Buttons == MouseButtonsEnum.None && (travelAnimationCount--) != 0);
+				while (this.parent.kbhit() == 0 && mouseEvent.Buttons == MouseButtonsEnum.None && (travelAnimationCount--) != 0);
 
 				int navKey = 0;
 
@@ -557,7 +557,7 @@ namespace OpenCivOne
 					this.Array_683e[i] = 1;
 
 					// Instruction address 0x0000:0x0c77, size: 5
-					this.Array_6852[i] = this.parent.CAPI.RNG.Next(192) + 8;
+					this.Array_6852[i] = this.parent.GameRNG.Next(192) + 8;
 					this.Array_6866[i] = 0;
 				}
 
@@ -644,7 +644,7 @@ namespace OpenCivOne
 			this.parent.DrawTools.DrawCenteredStringToScreen0($"{this.parent.GameData.Players[playerID].Nation} builds space ship.\n", 160, 96, 15);
 
 			// Instruction address 0x0000:0x0f0e, size: 5
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			F18_0000_0000_LoadAndInitSpaceshipResources();
 
@@ -880,7 +880,7 @@ namespace OpenCivOne
 					{
 						if ((this.parent.GameData.SpaceshipFlags & (0x1 << (i + 8))) != 0)
 						{
-							this.parent.GameData.Players[i].ContactPlayerCountdown = 0;
+							this.parent.GameData.Players[i].ContactPlayerCount = 0;
 						}
 					}
 
@@ -967,7 +967,7 @@ namespace OpenCivOne
 			this.parent.CommonTools.ClearKeyboardAndMouseEvents();
 
 			// Instruction address 0x0000:0x16a6, size: 5
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			F18_0000_0259_ShowSpaceshipDialog(playerID, -1, false);
 

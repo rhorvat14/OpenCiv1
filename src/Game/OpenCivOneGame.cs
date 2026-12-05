@@ -1,24 +1,22 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Media;
-using IRB.VirtualCPU;
-using OpenCivOne.Graphics;
-using OpenCivOne.Resources;
+using IRB.RNG;
+using OpenCiv1.Graphics;
+using OpenCiv1.UI;
 using SkiaSharp;
 using System.Diagnostics;
-using System.Reflection;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
-	public partial class OpenCivOneGame
+	public partial class OpenCiv1Game
 	{
 		public static readonly GPoint InvalidPosition = new GPoint(-1);
 
-		private static bool enableLog = false;
+		//private static bool enableLog = false;
 
 		private Window mainWindow;
-		private VCPU oCPU;
 
-		#region Segment definitions
+		#region Game object definitions
 		private StartGame startGame;
 		private Animations animations;
 		private CommonTools commonTools;
@@ -31,14 +29,14 @@ namespace OpenCivOne
 		private MapManagement mapManagement;
 		private UnitManagement unitManagement;
 		private UnitGoTo unitGoTo;
-		private Actions oSegment_2459;
+		private Actions actions;
 		private AIEngine aiEngine;
 		private CityWorker cityWorker;
-		private AttackActions oSegment_29f3;
+		private AttackActions attackActions;
 		private Diplomacy diplomacy;
 		private Menus menus;
 		private MainIntro mainIntro;
-		private MeetWithKing meetWithKing;
+		private LeaderInteraction leaderInteraction;
 		private MapInitAndIntro mapInitAndIntro;
 		private Help help;
 		private LoadAndSave loadAndSave;
@@ -55,23 +53,22 @@ namespace OpenCivOne
 		private Palace palace;
 		private ShowDebugDetails showDebugDetails;
 		private Secession secession;
-		private CAPI CApi;
 		private GDriver graphics;
 		private NSound sound;
 		#endregion
 
-		private LogWrapper oLog;
-		private LogWrapper oInterruptLog;
-		private LogWrapper oGoToLog;
+		private static string gameResourcePath = "";
+		private static string gameMainPath = "";
+		private static string gameSavePath = "";
 
-		private ushort usStartSegment = 0x1000;
-
-		private GameData gameData;
-
-		private string gameResourcePath = "";
-		private string gameMainPath = "";
-		private string gameSavePath = "";
 		private GlobalPreferences globalPreferences;
+		private GameData gameData;
+		private bool applicationExit = false;
+
+		private MT19937 gameRNG = new MT19937();
+
+		// Graphics
+		public static readonly object GraphicsLock = new();
 
 		// Keyboard
 		public static readonly object KeyboardAndMouseLock = new();
@@ -81,51 +78,48 @@ namespace OpenCivOne
 		private List<MouseEvent> mouseEvents = new List<MouseEvent>();
 		private MouseEvent lastMouseEvent = new MouseEvent(new GPoint(160, 100), MouseButtonsEnum.None);
 
-		public OpenCivOneGame(Window mainWindow)
+		static OpenCiv1Game()
 		{
-			this.mainWindow = mainWindow;
-			this.oLog = new LogWrapper($"{VCPU.AssemblyPath}Log.txt", enableLog);
-			this.oInterruptLog = new LogWrapper($"{VCPU.AssemblyPath}InterruptLog.txt", enableLog);
-			this.oGoToLog = new LogWrapper($"{VCPU.AssemblyPath}GoToLog.txt", enableLog);
-
-			this.oCPU = new VCPU(this, this.oLog);
-
-			this.oLog.CPU = this.oCPU;
-			this.oInterruptLog.CPU = this.oCPU;
-			this.oGoToLog.CPU = this.oCPU;
-
-			this.gameData = new GameData();
-
 			char separator = Path.DirectorySeparatorChar;
 			string userProfilePath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
-			try
-			{
 #if DEBUG
-				if (Environment.OSVersion.Platform == PlatformID.Win32NT)
-				{
-					this.gameResourcePath = string.Format("C:{0}Dos{0}Civ1{0}", separator);
-				}
-				else
-				{
-					this.gameResourcePath = $"{userProfilePath}{separator}Dos{separator}Civ1{separator}";
-				}
+			if (Environment.OSVersion.Platform == PlatformID.Win32NT)
+			{
+				gameResourcePath = $"C:{separator}Dos{separator}Civ1{separator}";
+			}
+			else
+			{
+				gameResourcePath = $"{userProfilePath}{separator}Dos{separator}Civ1{separator}";
+			}
 #else
-				this.gameResourcePath = $"{Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)}{separator}";
+			gameResourcePath = $"{Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)}{separator}";
 #endif
 
-				this.gameMainPath = $"{userProfilePath}{separator}Games{separator}OpenCivOne";
+			gameMainPath = $"{userProfilePath}{separator}Games{separator}OpenCiv1";
+			gameSavePath = $"{gameMainPath}{separator}Saves";
 
-				if (!Path.Exists(gameMainPath))
+		}
+
+		public OpenCiv1Game(Window mainWindow)
+		{
+			this.mainWindow = mainWindow;
+			/*this.oLog = new LogWrapper($"{VCPU.AssemblyPath}Log.txt", enableLog);
+			this.oInterruptLog = new LogWrapper($"{VCPU.AssemblyPath}InterruptLog.txt", enableLog);
+			this.oGoToLog = new LogWrapper($"{VCPU.AssemblyPath}GoToLog.txt", enableLog);*/
+
+			this.gameData = new GameData();
+
+			try
+			{
+				if (!Path.Exists(OpenCiv1Game.MainPath))
 				{
-					Directory.CreateDirectory(gameMainPath);
+					Directory.CreateDirectory(OpenCiv1Game.MainPath);
 				}
 
-				this.gameSavePath = $"{gameMainPath}{separator}Saves";
-
-				if (!Path.Exists(gameSavePath))
+				if (!Path.Exists(OpenCiv1Game.SavePath))
 				{
-					Directory.CreateDirectory(gameSavePath);
+					Directory.CreateDirectory(OpenCiv1Game.SavePath);
 				}
 			}
 			catch (Exception e)
@@ -133,10 +127,9 @@ namespace OpenCivOne
 				throw new Exception($"Could not create necessary game paths. The error is '{e.Message}'");
 			}
 
-			this.globalPreferences = GlobalPreferences.DeSerializeFromJSON(this, this.gameMainPath);
+			this.globalPreferences = GlobalPreferences.DeSerializeFromJSON(this, OpenCiv1Game.MainPath);
 
-			#region Initialize Segments
-			this.CApi = new CAPI(this);
+			#region Initialize game objects
 			this.graphics = new GDriver(this);
 			this.sound = new NSound(this);
 
@@ -152,14 +145,14 @@ namespace OpenCivOne
 			this.mapManagement = new MapManagement(this);
 			this.unitManagement = new UnitManagement(this);
 			this.unitGoTo = new UnitGoTo(this);
-			this.oSegment_2459 = new Actions(this);
+			this.actions = new Actions(this);
 			this.aiEngine = new AIEngine(this);
 			this.cityWorker = new CityWorker(this);
-			this.oSegment_29f3 = new AttackActions(this);
+			this.attackActions = new AttackActions(this);
 			this.diplomacy = new Diplomacy(this);
 			this.menus = new Menus(this);
 			this.mainIntro = new MainIntro(this);
-			this.meetWithKing = new MeetWithKing(this);
+			this.leaderInteraction = new LeaderInteraction(this);
 			this.mapInitAndIntro = new MapInitAndIntro(this);
 			this.help = new Help(this);
 			this.loadAndSave = new LoadAndSave(this);
@@ -229,11 +222,11 @@ namespace OpenCivOne
 
 		public void Start()
 		{
-			#region Check if all resources are present
+			#region Check if all game resources are present
 			// Check for Default directory and individual Resource files
-			if (!string.IsNullOrEmpty(this.gameResourcePath) && !Directory.Exists(this.gameResourcePath))
+			if (!string.IsNullOrEmpty(OpenCiv1Game.ResourcePath) && !Directory.Exists(OpenCiv1Game.ResourcePath))
 			{
-				throw new ResourceMissingException($"Resource path not found at '{this.gameResourcePath}'.");
+				throw new ResourceMissingException($"Resource path not found at '{OpenCiv1Game.ResourcePath}'.");
 			}
 
 			string[] aResourceFiles = new string[] {
@@ -261,7 +254,7 @@ namespace OpenCivOne
 
 			for (int i = 0; i < aResourceFiles.Length; i++)
 			{
-				string sFilePath = $"{this.gameResourcePath}{aResourceFiles[i].ToUpper()}";
+				string sFilePath = $"{OpenCiv1Game.ResourcePath}{aResourceFiles[i].ToUpper()}";
 
 				if (!File.Exists(sFilePath))
 				{
@@ -270,166 +263,96 @@ namespace OpenCivOne
 			}
 			#endregion
 
-			//ushort usInitialCS = 0x2045; // oEXE.InitialCS;
-			ushort usInitialSS = 0x398d; // oEXE.InitialSS;
-			ushort usInitialSP = 0x0800; // oEXE.InitialSP;
-
-			this.oCPU.Memory.AllocateMemoryBlock(0xff00, 0x100, VCPUMemoryFlagsEnum.ReadWrite);
-			this.oCPU.Memory.WriteUInt16(0xff00, 0x20cd);
-			this.oCPU.Memory.WriteUInt16(0xff02, (ushort)(this.oCPU.Memory.FreeMemory.End >> 4));
-			this.oCPU.Memory.WriteUInt8(0xff81, (byte)'\r');
-			this.oCPU.Memory.MemoryRegions[1].AccessFlags = VCPUMemoryFlagsEnum.ReadWrite | VCPUMemoryFlagsEnum.WriteWarning | VCPUMemoryFlagsEnum.ReadWarning;
-
-			uint uiEXEStart = VCPU.ToLinearAddress(usStartSegment, 0);
-			uint uiEXELength = 0x3a0e0;
-
-			byte[] resources = CommonResources.BinaryResources;
-
-			this.oCPU.Memory.AllocateMemoryBlock(uiEXEStart, uiEXELength, VCPUMemoryFlagsEnum.ReadWrite);
-			this.oCPU.Memory.WriteBlock(VCPU.ToLinearAddress(0x35cf, 0), resources, 0, resources.Length);
-			this.oCPU.Memory.MemoryRegions[2].AccessFlags |= VCPUMemoryFlagsEnum.WriteWarning;
-
-			// Define data and stack region
-			uint uiDataStart = uiEXEStart + VCPU.ToLinearAddress(0x25cf, 0);
-			uint uiDataEnd = uiEXEStart + VCPU.ToLinearAddress(0x2b01, 0xf0c0);
-
-			this.oCPU.Memory.MemoryRegions[2].End = uiDataStart - 1;
-			this.oCPU.Memory.MemoryRegions.Add(
-				new VCPUMemoryRegion(uiDataStart, (uiDataEnd - uiDataStart) + 1, VCPUMemoryFlagsEnum.ReadWrite));
-
-			// Initialize CPU
-			//this.oCPU.CS.Word = (ushort)(usInitialCS + usStartSegment);
-			this.oCPU.SS.UInt16 = (ushort)(usInitialSS + usStartSegment);
-			this.oCPU.DS.UInt16 = (ushort)(usStartSegment - 0x10);
-			this.oCPU.ES.UInt16 = (ushort)(usStartSegment - 0x10);
-			this.oCPU.SP.UInt16 = usInitialSP;
-
-			ushort usDataSegment = 0x3b01;
-
-			// function body
-			this.oCPU.PUSH_UInt16(this.oCPU.DS.UInt16);
-
-			this.oCPU.DS.UInt16 = 0x3b01;
-
-			// Not important, but just for case it's still needed, to be removed later
-			string sPath = $"{this.gameResourcePath}CIV.EXE";
-
-			this.oCPU.WriteUInt8(this.oCPU.DS.UInt16, 0x61ee, (byte)'C');
-			this.oCPU.WriteString(VCPU.ToLinearAddress(this.oCPU.DS.UInt16, 0x6156), sPath, sPath.Length);
-
-			this.oCPU.DS.UInt16 = this.oCPU.POP_UInt16();
-			this.oCPU.ES.UInt16 = this.oCPU.DS.UInt16;
-
-			this.oCPU.SI.UInt16 = (ushort)(this.oCPU.Memory.FreeMemory.End >> 4); // top of memory
-			this.oCPU.SI.UInt16 = this.oCPU.SUB_UInt16(this.oCPU.SI.UInt16, usDataSegment);
-
-			// Init SS:SP
-			this.oCPU.CLI();
-			this.oCPU.SS.UInt16 = usDataSegment;
-			this.oCPU.SP.UInt16 = this.oCPU.ADD_UInt16(this.oCPU.SP.UInt16, 0xe8c0);
-			this.oCPU.STI();
-
-			// Align SP
-			this.oCPU.SP.UInt16 = this.oCPU.AND_UInt16(this.oCPU.SP.UInt16, 0xfffe);
-
-			this.oCPU.WriteUInt16(this.oCPU.SS.UInt16, 0x5890, this.oCPU.SP.UInt16);
-			this.oCPU.WriteUInt16(this.oCPU.SS.UInt16, 0x588c, this.oCPU.SP.UInt16);
-
-			this.oCPU.AX.UInt16 = this.oCPU.SI.UInt16;
-			this.oCPU.AX.UInt16 = this.oCPU.SHL_UInt16(this.oCPU.AX.UInt16, 4);
-			this.oCPU.AX.UInt16 = this.oCPU.DEC_UInt16(this.oCPU.AX.UInt16);
-			this.oCPU.WriteUInt16(this.oCPU.SS.UInt16, 0x588a, this.oCPU.AX.UInt16);
-
-			this.oCPU.SI.UInt16 = this.oCPU.ADD_UInt16(this.oCPU.SI.UInt16, usDataSegment);
-			this.oCPU.BX.UInt16 = this.oCPU.ES.UInt16;
-			this.oCPU.BX.UInt16 = this.oCPU.SUB_UInt16(this.oCPU.BX.UInt16, this.oCPU.SI.UInt16);
-			this.oCPU.BX.UInt16 = this.oCPU.NEG_UInt16(this.oCPU.BX.UInt16);
-			if (this.oCPU.Memory.ResizeMemoryBlock(this.oCPU.ES.UInt16, this.oCPU.BX.UInt16))
-			{
-				this.oCPU.Flags.C = false;
-				this.oCPU.AX.UInt16 = 0;
-			}
-			else
-			{
-				this.oCPU.Flags.C = true;
-				this.oCPU.AX.UInt16 = 8;
-				this.oCPU.BX.UInt16 = 0;
-			}
-
-			this.oCPU.WriteUInt16(this.oCPU.SS.UInt16, 0x5901, this.oCPU.DS.UInt16);
-
-			this.oCPU.ES.UInt16 = this.oCPU.SS.UInt16;
-			this.oCPU.DS.UInt16 = this.oCPU.SS.UInt16;
-
-			// Clear the rest of data and stack segment 0x652e - 0xe8c0
-			for (int i = 0x652e; i < this.oCPU.SP.UInt16; i++)
-			{
-				if (i < 0x70ec && i > 0x70ec + 0xdff)
-					this.oCPU.WriteUInt8(usDataSegment, (ushort)i, 0);
-			}
-
-			// DOS version
-			this.oCPU.WriteUInt16(this.oCPU.DS.UInt16, 0x5903, 0x616);
-
-			// Environment block is not used
-			// Argument block is not used
-			this.oCPU.WriteUInt16(this.oCPU.DS.UInt16, 0x5922, 0);
-			this.oCPU.WriteUInt16(this.oCPU.DS.UInt16, 0x5920, 0);
-			this.oCPU.WriteUInt16(this.oCPU.DS.UInt16, 0x591e, 0);
-
-			this.oCPU.BP.UInt16 = 0x0;
-
-			/*using (StreamWriter sw = new StreamWriter("spaceship.log"))
-			{
-				for (int i = 0; i < 10; i++)
-				{
-					int offset = i * 26;
-
-					sw.WriteLine($"[ \"{this.oCPU.ReadString(this.oCPU.DS.UInt16, (ushort)(0x4bd0 + offset))}\", {this.oCPU.ReadInt16(this.oCPU.DS.UInt16, (ushort)(0x4be0 + offset))}, " +
-						$"{this.oCPU.ReadInt16(this.oCPU.DS.UInt16, (ushort)(0x4be2 + offset))}, {this.oCPU.ReadInt16(this.oCPU.DS.UInt16, (ushort)(0x4be4 + offset))}, " +
-						$"{this.oCPU.ReadInt16(this.oCPU.DS.UInt16, (ushort)(0x4be6 + offset))}, {this.oCPU.ReadInt16(this.oCPU.DS.UInt16, (ushort)(0x4be8 + offset))} ]");
-				}
-			}*/
-
-			/*StreamWriter writer = new("King Faces.txt");
-
-			writer.Write("0x10, 0x48 (x, y) - [");
-			for (int i = 0; i < 14; i++)
-			{
-				ushort ptr = (ushort)(i * 4);
-
-				if (i > 0)
-					writer.Write(", ");
-
-				writer.Write($"new({this.CPU.ReadInt16(0x36fa, (ushort)(0x10 + ptr))}, {this.CPU.ReadInt16(0x36fa, (ushort)(0x48 + ptr))})");
-			}
-			writer.WriteLine("];");
-
-			writer.Write("0x12, 0x4a (x1, y1) - [");
-			for (int i = 0; i < 14; i++)
-			{
-				ushort ptr = (ushort)(i * 4);
-
-				if (i > 0)
-					writer.Write(", ");
-
-				writer.Write($"new({this.CPU.ReadInt16(0x36fa, (ushort)(0x12 + ptr))}, {this.CPU.ReadInt16(0x36fa, (ushort)(0x4a + ptr))})");
-			}
-			writer.WriteLine("];");
-
-			writer.Close();*/
-
 			// Call our StartGame function
 			this.StartGame.StartMainGame();
 
-			this.CAPI.exit(0);
+			this.Exit(0);
+		}
+
+		public void Exit(int code)
+		{
+			//this.oParent.Log.WriteLine($"Exiting program with code {code}");
+
+			throw new ApplicationExitException();
+			//Environment.Exit(code);
+		}
+
+		public void OnApplicationExit()
+		{
+			this.applicationExit = true;
+		}
+
+		/// <summary>
+		/// Normalizes DOS file names and removes leading drive letter if present
+		/// </summary>
+		/// <param name="path"></param>
+		/// <returns></returns>
+		public static string GetDOSFileName(string path)
+		{
+			string filename = path;
+
+			if (filename.IndexOf(':') == 1)
+			{
+				filename = filename.Substring(2);
+			}
+
+			if (filename.IndexOf('\\') > 0)
+			{
+				filename = filename.Substring(filename.LastIndexOf('\\') + 1);
+			}
+
+			return filename.ToUpper();
+		}
+
+		/// <summary>
+		/// Tests if a key press is available to consume
+		/// </summary>
+		/// <returns></returns>
+		public int kbhit()
+		{
+			if (this.applicationExit)
+			{
+				throw new ApplicationExitException();
+			}
+
+			return (this.keys.Count > 0) ? -1 : 0;
+		}
+
+		/// <summary>
+		/// Gets the key press from buffer
+		/// </summary>
+		/// <returns></returns>
+		public int getch()
+		{
+			if (this.applicationExit)
+			{
+				throw new ApplicationExitException();
+			}
+
+			while (this.keys.Count == 0)
+			{
+				if (this.applicationExit)
+				{
+					throw new ApplicationExitException();
+				}
+
+				Thread.Sleep(100);
+			}
+
+			lock (OpenCiv1Game.KeyboardAndMouseLock)
+			{
+				return this.keys.Dequeue();
+			}
 		}
 
 		public MouseEvent PeekMouseEvent()
 		{
-			this.oCPU.DoEvents();
+			if (this.applicationExit)
+			{
+				throw new ApplicationExitException();
+			}
 
-			lock (OpenCivOneGame.KeyboardAndMouseLock)
+			lock (OpenCiv1Game.KeyboardAndMouseLock)
 			{
 				if (this.mouseEvents.Count > 0)
 				{
@@ -451,9 +374,12 @@ namespace OpenCivOne
 
 		public bool HasNewMouseEvent()
 		{
-			this.oCPU.DoEvents();
+			if (this.applicationExit)
+			{
+				throw new ApplicationExitException();
+			}
 
-			lock (OpenCivOneGame.KeyboardAndMouseLock)
+			lock (OpenCiv1Game.KeyboardAndMouseLock)
 			{
 				if (this.mouseEvents.Count > 0)
 				{
@@ -466,9 +392,12 @@ namespace OpenCivOne
 
 		public MouseEvent GetMouseEvent()
 		{
-			this.oCPU.DoEvents();
+			if (this.applicationExit)
+			{
+				throw new ApplicationExitException();
+			}
 
-			lock (OpenCivOneGame.KeyboardAndMouseLock)
+			lock (OpenCiv1Game.KeyboardAndMouseLock)
 			{
 				if (this.mouseEvents.Count > 0)
 				{
@@ -488,7 +417,7 @@ namespace OpenCivOne
 		/// </summary>
 		public void ClearMouseEventsAndEnsureNoMouseButtonIsPressed()
 		{
-			lock (OpenCivOneGame.KeyboardAndMouseLock)
+			lock (OpenCiv1Game.KeyboardAndMouseLock)
 			{
 				if (this.mouseEvents.Count > 0)
 				{
@@ -503,17 +432,17 @@ namespace OpenCivOne
 
 		public Window MainWindow { get => this.mainWindow; }
 
-		public VCPU CPU { get => this.oCPU; }
-
 		public GameData GameData { get => this.gameData; }
 
-		public string ResourcePath { get => this.gameResourcePath; }
+		public static string ResourcePath { get => gameResourcePath; }
 
-		public string MainPath { get => this.gameMainPath; }
+		public static string MainPath { get => gameMainPath; }
 
-		public string SavePath { get => this.gameSavePath; }
+		public static string SavePath { get => gameSavePath; }
 
 		public GlobalPreferences GlobalPreferences { get => this.globalPreferences; }
+
+		public bool ApplicationExit { get => this.applicationExit; }
 
 		public Queue<int> Keys
 		{
@@ -525,8 +454,10 @@ namespace OpenCivOne
 			get { return this.mouseEvents; }
 		}
 
+		public MT19937 GameRNG { get => this.gameRNG; set => this.gameRNG = value; }
+
 		#region Logs
-		public LogWrapper Log
+		/*public LogWrapper Log
 		{
 			get { return this.oLog; }
 		}
@@ -541,7 +472,7 @@ namespace OpenCivOne
 			get { return this.oGoToLog; }
 		}
 
-		public static void LogUnit(OpenCivOneGame game, LogWrapper log, int playerID, int unitID, int humanPlayerID)
+		public static void LogUnit(OpenCiv1Game game, LogWrapper log, int playerID, int unitID, int humanPlayerID)
 		{
 			if (playerID >= game.GameData.Players.Length || unitID >= game.GameData.Players[playerID].Units.Length)
 			{
@@ -553,10 +484,10 @@ namespace OpenCivOne
 
 				log.WriteLine($"// Player[{playerID}{((playerID == humanPlayerID) ? " (Human player)" : "")}].Unit[{unitID}] = {{TypeID: {unit.UnitType}, Status: {unit.Status}, Position: {unit.Position}, GoTo: {unit.GoToDestination}}}");
 			}
-		}
+		}*/
 		#endregion
 
-		#region Public Segment objects
+		#region Game objects
 		public StartGame StartGame { get => this.startGame; }
 
 		public CommonTools CommonTools { get => this.commonTools; }
@@ -565,180 +496,73 @@ namespace OpenCivOne
 
 		public GameEngine GameEngine { get => this.gameEngine; }
 
-		public MenuBoxDialog MenuBoxDialog
-		{
-			get { return this.menuBoxDialog; }
-		}
+		public MenuBoxDialog MenuBoxDialog { get => this.menuBoxDialog; }
 
-		public PlayerTurn PlayerTurn
-		{
-			get { return this.playerTurn; }
-		}
+		public PlayerTurn PlayerTurn { get => this.playerTurn; }
 
-		public DrawTools DrawTools
-		{
-			get { return this.drawTools; }
-		}
+		public DrawTools DrawTools { get => this.drawTools; }
 
-		public ImageTools ImageTools
-		{
-			get { return this.imageTools; }
-		}
+		public ImageTools ImageTools { get => this.imageTools; }
 
-		public LanguageTools LanguageTools
-		{
-			get { return this.languageTools; }
-		}
+		public LanguageTools LanguageTools { get => this.languageTools; }
 
-		public MapManagement MapManagement
-		{
-			get { return this.mapManagement; }
-		}
+		public MapManagement MapManagement { get => this.mapManagement; }
 
-		public UnitManagement UnitManagement
-		{
-			get { return this.unitManagement; }
-		}
+		public UnitManagement UnitManagement { get => this.unitManagement; }
 
-		public UnitGoTo UnitGoTo
-		{
-			get { return this.unitGoTo; }
-		}
+		public UnitGoTo UnitGoTo { get => this.unitGoTo; }
 
-		public Actions Segment_2459
-		{
-			get { return this.oSegment_2459; }
-		}
+		public Actions Actions { get => this.actions; }
 
-		public AIEngine AIEngine
-		{
-			get { return this.aiEngine; }
-		}
+		public AIEngine AIEngine { get => this.aiEngine; }
 
-		public CityWorker CityWorker
-		{
-			get { return this.cityWorker; }
-		}
+		public CityWorker CityWorker { get => this.cityWorker; }
 
-		public AttackActions Segment_29f3
-		{
-			get { return this.oSegment_29f3; }
-		}
+		public AttackActions AttackActions { get => this.attackActions; }
 
-		public Diplomacy Diplomacy
-		{
-			get { return this.diplomacy; }
-		}
+		public Diplomacy Diplomacy { get => this.diplomacy; }
 
-		public Menus Menus
-		{
-			get { return this.menus; }
-		}
+		public Menus Menus { get => this.menus; }
 
-		public MainIntro MainIntro
-		{
-			get { return this.mainIntro; }
-		}
+		public MainIntro MainIntro { get => this.mainIntro; }
 
-		public MeetWithKing MeetWithKing
-		{
-			get { return this.meetWithKing; }
-		}
+		public LeaderInteraction LeaderInteraction { get => this.leaderInteraction; }
 
-		public MapInitAndIntro MapInitAndIntro
-		{
-			get { return this.mapInitAndIntro; }
-		}
+		public MapInitAndIntro MapInitAndIntro { get => this.mapInitAndIntro; }
 
-		public Help Help
-		{
-			get { return this.help; }
-		}
+		public Help Help { get => this.help; }
 
-		public LoadAndSave LoadAndSave
-		{
-			get { return this.loadAndSave; }
-		}
+		public LoadAndSave LoadAndSave { get => this.loadAndSave; }
 
-		public HallOfFame HallOfFame
-		{
-			get { return this.hallOfFame; }
-		}
+		public HallOfFame HallOfFame { get => this.hallOfFame; }
 
-		public StartGameMenu StartGameMenu
-		{
-			get { return this.startGameMenu; }
-		}
+		public StartGameMenu StartGameMenu { get => this.startGameMenu; }
 
-		public TextBoxDialogues TextBoxDialogues
-		{
-			get { return this.textBoxDialogues; }
-		}
+		public TextBoxDialogues TextBoxDialogues { get => this.textBoxDialogues; }
 
-		public Encyclopedia Encyclopedia
-		{
-			get { return this.encyclopedia; }
-		}
+		public Encyclopedia Encyclopedia { get => this.encyclopedia; }
 
-		public News News
-		{
-			get { return this.news; }
-		}
+		public News News { get => this.news; }
 
-		public CityView CityView
-		{
-			get { return this.cityView; }
-		}
+		public CityView CityView { get => this.cityView; }
 
-		public Spaceship Spaceship
-		{
-			get { return this.spaceship; }
-		}
+		public Spaceship Spaceship { get => this.spaceship; }
 
-		public DiplomatActions DiplomatActions
-		{
-			get { return this.diplomatActions; }
-		}
+		public DiplomatActions DiplomatActions { get => this.diplomatActions; }
 
-		public Replay Replay
-		{
-			get { return this.replay; }
-		}
+		public Replay Replay { get => this.replay; }
 
-		public Reports Reports
-		{
-			get { return this.reports; }
-		}
+		public Reports Reports { get => this.reports; }
 
-		public Palace Palace
-		{
-			get { return this.palace; }
-		}
+		public Palace Palace { get => this.palace; }
 
-		public ShowDebugDetails ShowDebugDetails
-		{
-			get { return this.showDebugDetails; }
-		}
+		public ShowDebugDetails ShowDebugDetails { get => this.showDebugDetails; }
 
-		public Secession Secession
-		{
-			get { return this.secession; }
-		}
+		public Secession Secession { get => this.secession; }
 
-		public CAPI CAPI
-		{
-			get { return this.CApi; }
-		}
+		public GDriver Graphics { get => this.graphics; }
 
-		public GDriver Graphics
-		{
-			get { return this.graphics; }
-		}
-
-		public NSound Sound
-		{
-			get { return this.sound; }
-		}
+		public NSound Sound { get => this.sound; }
 		#endregion
 	}
 }

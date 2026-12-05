@@ -1,17 +1,17 @@
-using IRB.VirtualCPU;
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
+using OpenCiv1.UI;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class UnitManagement
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
 		private bool Var_20f4 = false;
 		private int Var_6530 = 0;
 		private int Var_6534 = 0;
 
-		public UnitManagement(OpenCivOneGame parent)
+		public UnitManagement(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -246,7 +246,7 @@ namespace OpenCivOne
 					// Instruction address 0x1866:0x051f, size: 5
 					if (this.parent.MapManagement.GetTerrainType(newX, newY) == TerrainTypeEnum.Water || terrainType != TerrainTypeEnum.Water)
 					{
-						this.parent.GameData.Players[activeUnitPlayerID].Units[activeUnitID].GoToDestination = OpenCivOneGame.InvalidPosition;
+						this.parent.GameData.Players[activeUnitPlayerID].Units[activeUnitID].GoToDestination = OpenCiv1Game.InvalidPosition;
 					}
 
 					// Instruction address 0x1866:0x054e, size: 5
@@ -254,7 +254,7 @@ namespace OpenCivOne
 						terrainType == TerrainTypeEnum.Water ||
 						this.parent.GameData.Units[(int)this.parent.GameData.Players[playerID].Units[unitID].UnitType].MovementType == UnitMovementTypeEnum.Air)
 					{
-						this.parent.GameData.Players[playerID].Units[unitID].GoToDestination = OpenCivOneGame.InvalidPosition;
+						this.parent.GameData.Players[playerID].Units[unitID].GoToDestination = OpenCiv1Game.InvalidPosition;
 					}
 
 					if (!newVisibleTerrainImprovements.HasFlag(TerrainImprovementFlagsEnum.City))
@@ -403,7 +403,7 @@ namespace OpenCivOne
 									this.parent.MapManagement.GetTerrainType(x, y) == TerrainTypeEnum.Water))
 							{
 								this.parent.GameData.Players[activeUnitPlayerID].Units[activeUnitID].ClearStatusFlags(UnitStatusEnum.Sentry);
-								this.parent.GameData.Players[activeUnitPlayerID].Units[activeUnitID].GoToDestination = OpenCivOneGame.InvalidPosition;
+								this.parent.GameData.Players[activeUnitPlayerID].Units[activeUnitID].GoToDestination = OpenCiv1Game.InvalidPosition;
 
 								if (!visibleTerrainImprovements.HasFlag(TerrainImprovementFlagsEnum.City))
 								{
@@ -530,12 +530,12 @@ namespace OpenCivOne
 				}
 
 				// Instruction address 0x1866:0x0c00, size: 5
-				if (this.parent.CAPI.kbhit() == 0 && (!this.parent.HasNewMouseEvent() || this.parent.PeekMouseEvent().Buttons == MouseButtonsEnum.None))
+				if (this.parent.kbhit() == 0 && (!this.parent.HasNewMouseEvent() || this.parent.PeekMouseEvent().Buttons == MouseButtonsEnum.None))
 				{
 					if (this.parent.GlobalPreferences.Debug.FastMode)
 					{
 						// unit blinks faster if fast mode is activated
-						for (int i = 0; i < 7 && this.parent.CAPI.kbhit() == 0 && (!this.parent.HasNewMouseEvent() || this.parent.PeekMouseEvent().Buttons == MouseButtonsEnum.None); i++)
+						for (int i = 0; i < 7 && this.parent.kbhit() == 0 && (!this.parent.HasNewMouseEvent() || this.parent.PeekMouseEvent().Buttons == MouseButtonsEnum.None); i++)
 						{
 							this.parent.CommonTools.WaitTimer(1);
 						}
@@ -580,12 +580,12 @@ namespace OpenCivOne
 				}
 
 				// Instruction address 0x1866:0x0cbe, size: 5
-				if (this.parent.CAPI.kbhit() == 0 && (!this.parent.HasNewMouseEvent() || this.parent.PeekMouseEvent().Buttons == MouseButtonsEnum.None))
+				if (this.parent.kbhit() == 0 && (!this.parent.HasNewMouseEvent() || this.parent.PeekMouseEvent().Buttons == MouseButtonsEnum.None))
 				{
 					if (this.parent.GlobalPreferences.Debug.FastMode)
 					{
 						// unit blinks faster if fast mode is activated
-						for (int i = 0; i < 7 && this.parent.CAPI.kbhit() == 0 && (!this.parent.HasNewMouseEvent() || this.parent.PeekMouseEvent().Buttons == MouseButtonsEnum.None); i++)
+						for (int i = 0; i < 7 && this.parent.kbhit() == 0 && (!this.parent.HasNewMouseEvent() || this.parent.PeekMouseEvent().Buttons == MouseButtonsEnum.None); i++)
 						{
 							this.parent.CommonTools.WaitTimer(1);
 						}
@@ -596,7 +596,7 @@ namespace OpenCivOne
 					}
 				}
 			}
-			while (this.parent.CAPI.kbhit() == 0 && !this.parent.HasNewMouseEvent());
+			while (this.parent.kbhit() == 0 && !this.parent.HasNewMouseEvent());
 		}
 
 		/// <summary>
@@ -635,7 +635,7 @@ namespace OpenCivOne
 			else
 			{
 				Unit unit = player.Units[unitID];
-				unit.Position = OpenCivOneGame.InvalidPosition;
+				unit.Position = OpenCiv1Game.InvalidPosition;
 				unit.NextUnitID = -1;
 
 				// Instruction address 0x1866:0x0d39, size: 5
@@ -650,7 +650,7 @@ namespace OpenCivOne
 				unit.Position = new GPoint(x, y);
 				unit.UnitType = unitType;
 				unit.VisibleByPlayer = (ushort)(1 << playerID);
-				unit.GoToDestination = OpenCivOneGame.InvalidPosition;
+				unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 				unit.GoToNextDirection = -1;
 				unit.SpecialMoves = this.parent.GameData.Units[(int)unit.UnitType].TurnsOutside;
 
@@ -1145,7 +1145,7 @@ namespace OpenCivOne
 					}
 				}
 
-				this.parent.GameData.Players[playerID].Units[oldUnitID].GoToDestination = OpenCivOneGame.InvalidPosition;
+				this.parent.GameData.Players[playerID].Units[oldUnitID].GoToDestination = OpenCiv1Game.InvalidPosition;
 				this.parent.GameData.Players[playerID].Units[oldUnitID].GoToNextDirection = -1;
 
 				oldUnitID = newUnitID;
@@ -1229,7 +1229,7 @@ namespace OpenCivOne
 			this.parent.GameData.Players[playerID].Units[oldUnitID].ClearStatusFlags(UnitStatusEnum.Sentry | UnitStatusEnum.SettlerBuildRoadOrRail |
 				 UnitStatusEnum.Fortifying | UnitStatusEnum.Fortified | UnitStatusEnum.SettlerBuildIrrigation | UnitStatusEnum.SettlerBuildMineOrForest);
 
-			this.parent.GameData.Players[playerID].Units[oldUnitID].GoToDestination = OpenCivOneGame.InvalidPosition;
+			this.parent.GameData.Players[playerID].Units[oldUnitID].GoToDestination = OpenCiv1Game.InvalidPosition;
 
 			if (playerID == this.parent.GameData.HumanPlayerID)
 			{
@@ -1565,7 +1565,7 @@ namespace OpenCivOne
 					this.parent.GameData.Players[playerID].Units[unitID].Position, this.parent.GameData.Cities[nearestCityID].Position);
 
 				// Instruction address 0x1866:0x19b8, size: 5
-				switch (this.parent.CAPI.RNG.Next(4))
+				switch (this.parent.GameRNG.Next(4))
 				{
 					case 0:
 						if (nearestCityDistance > 3)
@@ -1666,7 +1666,7 @@ namespace OpenCivOne
 			}
 
 			// Instruction address 0x1866:0x1d2d, size: 3
-			F0_1866_0cf5_CreateUnit(playerID, (this.parent.CAPI.RNG.Next(2) != 0) ? UnitTypeEnum.Legion : UnitTypeEnum.Cavalry,
+			F0_1866_0cf5_CreateUnit(playerID, (this.parent.GameRNG.Next(2) != 0) ? UnitTypeEnum.Legion : UnitTypeEnum.Cavalry,
 				this.parent.GameData.Players[playerID].Units[unitID].Position.X,
 				this.parent.GameData.Players[playerID].Units[unitID].Position.Y);
 
@@ -1702,7 +1702,7 @@ namespace OpenCivOne
 
 			if (undiscoveredTech.Count > 0)
 			{
-				int index = this.parent.CAPI.RNG.Next(undiscoveredTech.Count);
+				int index = this.parent.GameRNG.Next(undiscoveredTech.Count);
 
 				this.parent.GameEngine.F0_1ade_1d2e_ResearchFinished(playerID, 0, undiscoveredTech[index]);
 			}
@@ -1882,7 +1882,7 @@ namespace OpenCivOne
 					$"{(((this.parent.GameData.Players[playerID].Units[nextUnitID].Status & UnitStatusEnum.Veteran) != UnitStatusEnum.None) ? " (V)" : "")}", 128, unitYPos, 15);
 
 				// Instruction address 0x1866:0x20b7, size: 5
-				this.parent.DrawTools.DrawStringToScreen0(this.parent.Segment_2459.F0_2459_08c6_GetCityName(this.parent.GameData.Players[playerID].Units[nextUnitID].HomeCityID), 
+				this.parent.DrawTools.DrawStringToScreen0(this.parent.Actions.F0_2459_08c6_GetCityName(this.parent.GameData.Players[playerID].Units[nextUnitID].HomeCityID), 
 					128, unitYPos + 8, 14);
 
 				nextUnitID = this.parent.GameData.Players[playerID].Units[nextUnitID].NextUnitID;
@@ -1897,7 +1897,7 @@ namespace OpenCivOne
 
 			MouseEvent mouseEvent = this.parent.GetMouseEvent();
 
-			while ((mouseEvent = this.parent.GetMouseEvent()).Buttons == MouseButtonsEnum.None && this.parent.CAPI.kbhit() == 0) { }
+			while ((mouseEvent = this.parent.GetMouseEvent()).Buttons == MouseButtonsEnum.None && this.parent.kbhit() == 0) { }
 
 			if (mouseEvent.Buttons == MouseButtonsEnum.Left && mouseEvent.Position.X > 100 && mouseEvent.Position.X < 220)
 			{
@@ -1916,7 +1916,7 @@ namespace OpenCivOne
 
 					this.parent.GameData.Players[playerID].Units[selectedUnitID].ClearStatusFlags(UnitStatusEnum.Sentry | UnitStatusEnum.SettlerBuildRoadOrRail |
 						 UnitStatusEnum.Fortifying | UnitStatusEnum.Fortified | UnitStatusEnum.SettlerBuildIrrigation | UnitStatusEnum.SettlerBuildMineOrForest);
-					this.parent.GameData.Players[playerID].Units[selectedUnitID].GoToDestination = OpenCivOneGame.InvalidPosition;
+					this.parent.GameData.Players[playerID].Units[selectedUnitID].GoToDestination = OpenCiv1Game.InvalidPosition;
 
 					// !!! This looks like a closed loop
 					if (unitCount > 1) goto L1fe2;
@@ -2061,7 +2061,7 @@ namespace OpenCivOne
 
 			// function body
 			// Instruction address 0x1866:0x261a, size: 5
-			int x = this.parent.CAPI.RNG.Next(2) * 32 + 192;
+			int x = this.parent.GameRNG.Next(2) * 32 + 192;
 			int y = 120;
 
 			// Instruction address 0x1866:0x2649, size: 5

@@ -1,9 +1,9 @@
-using OpenCivOne.UI;
+using OpenCiv1.UI;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Xml.Serialization;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	/// <summary>
 	/// This class encapsulates Global settings for the game
@@ -29,7 +29,7 @@ namespace OpenCivOne
 			return $"{path}{Path.DirectorySeparatorChar}Preferences.json";
 		}
 
-		public static GlobalPreferences DeSerializeFromJSON(OpenCivOneGame game, string path)
+		public static GlobalPreferences DeSerializeFromJSON(OpenCiv1Game game, string path)
 		{
 			string fullPath = GetFullSettingsPath(path);
 			GlobalPreferences newPreferences = new GlobalPreferences();
@@ -60,7 +60,7 @@ namespace OpenCivOne
 			return newPreferences;
 		}
 
-		public void SerializeToJSON(OpenCivOneGame game, string path)
+		public void SerializeToJSON(OpenCiv1Game game, string path)
 		{
 			string fullPath = GetFullSettingsPath(path);
 

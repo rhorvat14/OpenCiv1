@@ -1,14 +1,14 @@
 using Avalonia.Media;
-using IRB.VirtualCPU;
-using OpenCivOne.Graphics;
+using OpenCiv1.Graphics;
+using OpenCiv1.UI;
 
-namespace OpenCivOne
+namespace OpenCiv1
 {
 	public class MainIntro
 	{
-		private OpenCivOneGame parent;
+		private OpenCiv1Game parent;
 
-		public MainIntro(OpenCivOneGame parent)
+		public MainIntro(OpenCiv1Game parent)
 		{
 			this.parent = parent;
 		}
@@ -50,13 +50,13 @@ namespace OpenCivOne
 			int logoBitmapID = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, 0, 64, 320, 80);
 
 			// Instruction address 0x0000:0x0256, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "BIRTH0.PIC", 1);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "BIRTH0.PIC", true);
 
 			// Instruction address 0x0000:0x027c, size: 5
 			//this.oParent.Graphics.F0_VGA_07d8_DrawImage(this.oParent.Var_19d4_Screen1_Rectangle, 0, 76, 320, 24, this.oParent.Var_19d4_Screen1_Rectangle, 0, 176);
 
 			// Instruction address 0x0000:0x028c, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(2, 0, 0, "BIRTH1.PIC", 1);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(2, 0, 0, "BIRTH1.PIC", true);
 
 			//this.oParent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "LOGO.PIC", 1);
 			this.parent.Graphics.F0_VGA_0162_SetColorsFromColorStruct(introPalette);
@@ -71,7 +71,7 @@ namespace OpenCivOne
 			MouseEvent mouseEvent = this.parent.GetMouseEvent();
 
 			// Instruction address 0x0000:0x0329, size: 5
-			using (StreamReader reader = new($"{this.parent.ResourcePath}CREDITS.TXT"))
+			using (StreamReader reader = new($"{OpenCiv1Game.ResourcePath}CREDITS.TXT"))
 			{
 				// Instruction address 0x0000:0x0334, size: 5
 				this.parent.CommonTools.ResetWaitTimer();
@@ -131,18 +131,18 @@ namespace OpenCivOne
 						this.parent.DrawTools.DrawStringToScreen0(introText, x, y + 1, 250);
 					}
 
-					while ((21 * i) / 4 > this.parent.CommonTools.SoundEngineTimer() && this.parent.CAPI.kbhit() == 0) ;
+					while ((21 * i) / 4 > this.parent.CommonTools.SoundEngineTimer() && this.parent.kbhit() == 0) ;
 
 					mouseEvent = this.parent.GetMouseEvent();
 
 					// Instruction address 0x0000:0x04c1, size: 5
-					if (this.parent.CAPI.kbhit() != 0 || mouseEvent.Buttons != MouseButtonsEnum.None)
+					if (this.parent.kbhit() != 0 || mouseEvent.Buttons != MouseButtonsEnum.None)
 					{
 						break;
 					}
 				}
 
-				if (this.parent.CAPI.kbhit() == 0  && mouseEvent.Buttons == MouseButtonsEnum.None)
+				if (this.parent.kbhit() == 0  && mouseEvent.Buttons == MouseButtonsEnum.None)
 				{
 					introText = "";
 
@@ -198,11 +198,11 @@ namespace OpenCivOne
 							this.parent.DrawTools.DrawStringToScreen0(introText, x, y + 1, 250);
 						}
 
-						while ((21 * i) / 4 + 1680 > this.parent.CommonTools.SoundEngineTimer() && this.parent.CAPI.kbhit() == 0) ;
+						while ((21 * i) / 4 + 1680 > this.parent.CommonTools.SoundEngineTimer() && this.parent.kbhit() == 0) ;
 
 						mouseEvent = this.parent.GetMouseEvent();
 
-						if (this.parent.CAPI.kbhit() != 0 || mouseEvent.Buttons != MouseButtonsEnum.None)
+						if (this.parent.kbhit() != 0 || mouseEvent.Buttons != MouseButtonsEnum.None)
 						{
 							break;
 						}
@@ -212,11 +212,11 @@ namespace OpenCivOne
 
 			this.parent.Var_6b32_SelectedGameType = -2;
 
-			if (this.parent.CAPI.kbhit() != 0 || mouseEvent.Buttons != MouseButtonsEnum.None)
+			if (this.parent.kbhit() != 0 || mouseEvent.Buttons != MouseButtonsEnum.None)
 			{
 				this.parent.Var_6b32_SelectedGameType = -1;
 
-				if (this.parent.CAPI.kbhit() != 0)
+				if (this.parent.kbhit() != 0)
 				{
 					// Instruction address 0x0000:0x09ec, size: 5
 					switch (this.parent.CommonTools.GetNavigationKey())
@@ -247,7 +247,7 @@ namespace OpenCivOne
 			if (this.parent.Var_6b32_SelectedGameType == -2)
 			{
 				// Instruction address 0x0000:0x0a19, size: 5
-				while (this.parent.CommonTools.SoundEngineTimer() < 3463 && this.parent.CAPI.kbhit() == 0 && mouseEvent.Buttons == MouseButtonsEnum.None) { }
+				while (this.parent.CommonTools.SoundEngineTimer() < 3463 && this.parent.kbhit() == 0 && mouseEvent.Buttons == MouseButtonsEnum.None) { }
 
 				// !!! Assuming that passing tune 0 stops all music
 				this.parent.CommonTools.PlayTune(0, 0);
@@ -273,7 +273,7 @@ namespace OpenCivOne
 					this.parent.CommonTools.WaitTimer(1);
 				}
 
-				for (int i = 0; i < 100 && this.parent.CAPI.kbhit() == 0; i++)
+				for (int i = 0; i < 100 && this.parent.kbhit() == 0; i++)
 				{
 					// Instruction address 0x0000:0x0b01, size: 5
 					this.parent.CommonTools.WaitTimer(5);
@@ -322,7 +322,7 @@ namespace OpenCivOne
 			// function body
 			int[] bitmaps = new int[24];
 
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "PLANET2.PIC", 0);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "PLANET2.PIC", false);
 
 			// Load animation Alpha Centauri bitmaps
 			for (int i = 0; i < 24; i++)
@@ -332,7 +332,7 @@ namespace OpenCivOne
 
 			this.parent.CommonTools.StopPaletteCycleSlots();
 			this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, 236);
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "PLANET1.PIC", 1);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "PLANET1.PIC", true);
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 24, 320, 176, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 32, 320, 24, this.parent.Var_19d4_Screen1_Rectangle, 0, 176);
 
@@ -453,7 +453,7 @@ namespace OpenCivOne
 
 			if (playerID == this.parent.GameData.HumanPlayerID)
 			{
-				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SPACEST.PIC", 0);
+				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SPACEST.PIC", false);
 
 				this.parent.CommonTools.PlayTune(1, 0);
 
@@ -461,7 +461,7 @@ namespace OpenCivOne
 
 				this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, 0);
 
-				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "SPACEST.PIC", 1);
+				this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "SPACEST.PIC", true);
 
 				this.parent.CommonTools.PlayTune(34, 0);
 
@@ -502,7 +502,7 @@ namespace OpenCivOne
 				this.parent.CommonTools.WaitTimer(80);
 			}
 
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 			if (playerID == this.parent.GameData.HumanPlayerID)
 			{
@@ -543,7 +543,7 @@ namespace OpenCivOne
 			this.parent.CommonTools.PlayTune(35, 0);
 
 			// Instruction address 0x0000:0x1576, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "ARCH.PIC", 1);
+			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "ARCH.PIC", true);
 
 			// Instruction address 0x0000:0x15a7, size: 5
 			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
@@ -586,7 +586,7 @@ namespace OpenCivOne
 				// Instruction address 0x0000:0x173b, size: 5
 				this.parent.DrawTools.DrawCenteredStringToScreen0(textLine, 160, 8, 14);
 
-				if (this.parent.CAPI.kbhit() != 0)
+				if (this.parent.kbhit() != 0)
 					break;
 
 				if (i < gameEndBlock.Length - 1)
@@ -669,7 +669,7 @@ namespace OpenCivOne
 			this.parent.Var_db38 = 1;
 			this.parent.MenuBoxDialog.F0_2d05_0031_ShowMenuBox("Active Unit\n", 88, 170, true, false, true);
 
-			this.parent.Segment_2459.F0_2459_0918_WaitForKeyPressOrMouseClick();
+			this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 		}
 	}
 }
