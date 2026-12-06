@@ -750,10 +750,11 @@ namespace OpenCiv1
 										city.Position.X, city.Position.Y);
 								}
 
+								// !!! City doesn't build the technologies, they are discovered! This is a clear error, the units are produced first!
 								if ((this.parent.GameData.TechnologyFirstDiscoveredBy[city.CurrentProductionID] & 0x8) == 0)
 								{
 									// Instruction address 0x1d12:0x1640, size: 5
-									this.parent.Replay.AddReplayData(6, (byte)((sbyte)this.Var_6548_PlayerID), (byte)city.CurrentProductionID);
+									this.parent.Replay.AddReplayData(6, (byte)((sbyte)this.Var_6548_PlayerID), (byte)((sbyte)city.CurrentProductionID));
 
 									this.parent.GameData.TechnologyFirstDiscoveredBy[city.CurrentProductionID] |= 8;
 								}

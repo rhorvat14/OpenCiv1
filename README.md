@@ -1,5 +1,9 @@
 # Important Project Participation Rules
-<p>All participants must agree to the <a href="https://codeberg.org/rhorvat/OpenCivOne/src/branch/master/CONTRIBUTING/code_of_conduct.md">Code of Conduct</a>
+
+<p>All participants must agree to the
+<a href="https://codeberg.org/rhorvat/OpenCivOne/src/branch/master/CONTRIBUTING/code_of_conduct.md">Code of Conduct</a>
+and
+<a href="https://codeberg.org/rhorvat/OpenCivOne/src/branch/master/CONTRIBUTING/AI_policy.md">AI policy</a>
 before submitting any Issues or Pull Requests.</p>
 <p><b>Please note:</b> Not all participants in this project are native speakers of English.
 If you perceive any response as insulting or derogatory, please let the author know so they

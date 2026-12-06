@@ -1,4 +1,3 @@
-using Avalonia.Media;
 using OpenCiv1.Graphics;
 using System.Text;
 
@@ -12,7 +11,6 @@ namespace OpenCiv1
 		private GPoint[] playerPositions = new GPoint[128];
 		private StreamWriter? replayWriter = null;
 		private bool displayingHailTheConquerorMessage = false;
-		private int leaderCount = 0;
 		private int[] leaderIDs = new int[14];
 
 		public Replay(OpenCiv1Game parent)
@@ -21,31 +19,31 @@ namespace OpenCiv1
 		}
 
 		/// <summary>
-		/// Displays a game replay
+		/// Displays a game replay dialog
 		/// </summary>
 		public void DisplayGameReplay()
 		{
 			// this.oCPU.Log.EnterBlock("F9_0000_0000()");
 
 			// function body
-			int replyType = 0;
+			int replyTypeSelection = 0;
 			int[] nationalityIDs = new int[8];
 
-			while (replyType < 3)
+			while (replyTypeSelection < 3)
 			{
 				if (!this.displayingHailTheConquerorMessage)
 				{
 					// Instruction address 0x0000:0x001a, size: 5
-					replyType = this.parent.MenuBoxDialog.ShowDialog("See Replay?\n No replay\n Quick Replay\n Complete Replay\n Write Replay to Disk\n", 100, 80);
+					replyTypeSelection = this.parent.MenuBoxDialog.ShowDialog("See Replay?\n No replay\n Quick Replay\n Complete Replay\n Write Replay to Disk\n", 100, 80);
 				}
 				else
 				{
-					replyType = 4;
+					replyTypeSelection = 4;
 				}
 
-				if (replyType > 0)
+				if (replyTypeSelection > 0)
 				{
-					if (replyType == 3)
+					if (replyTypeSelection == 3)
 					{
 						try
 						{
@@ -105,7 +103,7 @@ namespace OpenCiv1
 					}
 				}
 
-				if (replyType != 4)
+				if (replyTypeSelection != 4)
 				{
 					// Instruction address 0x0000:0x0126, size: 5
 					this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, 0);
@@ -156,8 +154,8 @@ namespace OpenCiv1
 
 				while (replyDataPosition < this.parent.GameData.ReplayDataLength)
 				{
-					int turnCount = (this.parent.GameData.ReplayData[replyDataPosition] & 0xf) + this.parent.GameData.ReplayData[replyDataPosition + 1];
-					int replayType = this.parent.GameData.ReplayData[replyDataPosition] >> 4;
+					int replayType = (this.parent.GameData.ReplayData[replyDataPosition] & 0xf0) >> 4;
+					int turnCount = ((this.parent.GameData.ReplayData[replyDataPosition] & 0xf) << 8) | this.parent.GameData.ReplayData[replyDataPosition + 1];
 					int currentYear = this.parent.GameEngine.TurnCountToYear(turnCount);
 
 					replyDataPosition += 2;
@@ -167,7 +165,7 @@ namespace OpenCiv1
 						case 1:
 						case 9:
 							{
-								int playerID = this.parent.GameData.ReplayData[replyDataPosition++];
+								int playerID = (sbyte)this.parent.GameData.ReplayData[replyDataPosition++];
 								int cityNameID = this.parent.GameData.ReplayData[replyDataPosition++];
 								int positionX = this.parent.GameData.ReplayData[replyDataPosition++];
 								int positionY = this.parent.GameData.ReplayData[replyDataPosition++];
@@ -186,7 +184,7 @@ namespace OpenCiv1
 											}
 										}
 
-										WriteReplayText(replyType, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
+										WriteReplayText(replyTypeSelection, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
 											$"{this.parent.GameData.Players[playerID].Nation} found the city of {this.parent.GameData.CityNames[cityNameID]}");
 									}
 									else
@@ -202,13 +200,13 @@ namespace OpenCiv1
 											}
 										}
 
-										WriteReplayText(replyType, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
+										WriteReplayText(replyTypeSelection, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
 											$"{this.parent.GameData.Players[playerID].Nation} capture {this.parent.GameData.CityNames[cityNameID]}");
 									}
 								}
 								else
 								{
-									WriteReplayText(replyType, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
+									WriteReplayText(replyTypeSelection, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
 										$"{this.parent.GameData.CityNames[cityNameID]} destroyed");
 
 									GPoint pt = new(positionX, positionY);
@@ -223,9 +221,9 @@ namespace OpenCiv1
 									}
 								}
 
-								DrawReplayMapCell(positionX, positionY, replyType);
+								DrawReplayMapCell(positionX, positionY, replyTypeSelection);
 
-								if (replyType == 1)
+								if (replyTypeSelection == 1)
 								{
 									// Instruction address 0x0000:0x03a3, size: 5
 									this.parent.CommonTools.WaitTimer(30);
@@ -235,20 +233,20 @@ namespace OpenCiv1
 
 						case 2:
 							{
-								int playerID1 = this.parent.GameData.ReplayData[replyDataPosition] >> 4;
-								int playerID2 = this.parent.GameData.ReplayData[replyDataPosition++] & 0xf;
+								int playerID1 = (sbyte)(this.parent.GameData.ReplayData[replyDataPosition] >> 4);
+								int playerID2 = (sbyte)(this.parent.GameData.ReplayData[replyDataPosition++] & 0xf);
 
-								WriteReplayText(replyType, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
+								WriteReplayText(replyTypeSelection, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
 									$"{this.parent.GameData.Players[playerID1].Nation} declare war on {this.parent.GameData.Players[playerID2].Nation}");
 							}
 							break;
 
 						case 3:
 							{
-								int playerID1 = this.parent.GameData.ReplayData[replyDataPosition] >> 4;
-								int playerID2 = this.parent.GameData.ReplayData[replyDataPosition++] & 0xf;
+								int playerID1 = (sbyte)(this.parent.GameData.ReplayData[replyDataPosition] >> 4);
+								int playerID2 = (sbyte)(this.parent.GameData.ReplayData[replyDataPosition++] & 0xf);
 
-								WriteReplayText(replyType, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
+								WriteReplayText(replyTypeSelection, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
 									$"{this.parent.GameData.Players[playerID1].Nation} make peace with {this.parent.GameData.Players[playerID2].Nation}");
 							}
 							break;
@@ -258,7 +256,7 @@ namespace OpenCiv1
 								int playerID = this.parent.GameData.ReplayData[replyDataPosition++];
 								int technologyType = this.parent.GameData.ReplayData[replyDataPosition++];
 
-								WriteReplayText(replyType, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
+								WriteReplayText(replyTypeSelection, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
 									$"{this.parent.GameData.Players[playerID].Nation} discover {this.parent.GameData.TechnologyAdvances[technologyType].Name}");
 							}
 							break;
@@ -268,7 +266,7 @@ namespace OpenCiv1
 								int playerID = this.parent.GameData.ReplayData[replyDataPosition++];
 								int unitType = this.parent.GameData.ReplayData[replyDataPosition++];
 
-								WriteReplayText(replyType, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
+								WriteReplayText(replyTypeSelection, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
 									$"{this.parent.GameData.Players[playerID].Nation} produce first {this.parent.GameData.Units[unitType].Name}");
 							}
 							break;
@@ -278,8 +276,8 @@ namespace OpenCiv1
 								int playerID = this.parent.GameData.ReplayData[replyDataPosition++];
 								int governmentType = this.parent.GameData.ReplayData[replyDataPosition++];
 
-								WriteReplayText(replyType, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
-									$"{this.parent.GameData.Players[playerID].Nation} form {this.parent.Array_1966_GovernmentNames[governmentType]}");
+								WriteReplayText(replyTypeSelection, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
+									$"{this.parent.GameData.Players[playerID].Nation} change government to {this.parent.Array_1966_GovernmentNames[governmentType]}");
 							}
 							break;
 
@@ -288,7 +286,7 @@ namespace OpenCiv1
 								int playerID = this.parent.GameData.ReplayData[replyDataPosition++];
 								int wonderType = this.parent.GameData.ReplayData[replyDataPosition++];
 
-								WriteReplayText(replyType, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
+								WriteReplayText(replyTypeSelection, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
 									$"{this.parent.GameData.Players[playerID].Nation} build {((wonderType < 8) ? "the " : "")}{this.parent.GameData.Wonders[wonderType].Name}");
 							}
 							break;
@@ -297,18 +295,18 @@ namespace OpenCiv1
 							{
 								int playerID = this.parent.GameData.HumanPlayerID;
 								int cityCount = this.parent.GameData.ReplayData[replyDataPosition++];
-								int populationCount1 = this.parent.GameData.ReplayData[replyDataPosition++];
-								int populationCount2 = this.parent.GameData.ReplayData[replyDataPosition++];
+								int populationCount = ((int)this.parent.GameData.ReplayData[replyDataPosition++] << 8) | this.parent.GameData.ReplayData[replyDataPosition++];
 
-								WriteReplayText(replyType, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
-									$"{this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Nation}: {cityCount} cities; " +
-									$"{this.parent.GameEngine.PopulationValueToString(populationCount1 + populationCount2)} population");
+								WriteReplayText(replyTypeSelection, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
+									$"{this.parent.GameData.Players[playerID].Nation}: {cityCount} cities; " +
+									$"{this.parent.GameEngine.PopulationValueToString(populationCount)} population");
 							}
 							break;
 
 						case 12:
 							{
-								if (replyType == 3)
+								// Player rankings are never displayed
+								if (replyTypeSelection == 3)
 								{
 									StringBuilder replayText = new();
 									replayText.Append($"{this.parent.GameEngine.YearToString(currentYear)}: ");
@@ -333,36 +331,44 @@ namespace OpenCiv1
 										replyDataPosition++;
 									}
 
-									WriteReplayText(replyType, replayText.ToString());
+									WriteReplayText(replyTypeSelection, replayText.ToString());
+								}
+								else
+								{
+									replyDataPosition += 4;
 								}
 							}
 							break;
 
 						case 13:
 							{
-								int playerID1 = this.parent.GameData.ReplayData[replyDataPosition++];
-								int playerID2 = this.parent.GameData.ReplayData[replyDataPosition++];
+								int playerID1 = (sbyte)this.parent.GameData.ReplayData[replyDataPosition++];
+								int playerID2 = (sbyte)this.parent.GameData.ReplayData[replyDataPosition++];
 
-								if (replyType == 4 && playerID2 == this.parent.GameData.HumanPlayerID)
-								{
-									ShowDestroyPlayerWithLeaderAnimation(playerID1, currentYear);
-								}
-
-								this.parent.GameData.Players[playerID1].NationalityID ^= 8;
+								// !!! This clearly doesn't work properly. The fix would be to properly implement reply sequences with all of the required data available.
+								//this.parent.GameData.Players[playerID1].NationalityID ^= 8;
 
 								NationDefinition nationDefinition = this.parent.GameData.Nations[this.parent.GameData.Players[playerID1].NationalityID];
 
 								this.parent.GameData.Players[playerID1].Nationality = nationDefinition.Nationality;
 								this.parent.GameData.Players[playerID1].Nation = nationDefinition.Nation;
 
-								WriteReplayText(replyType, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
-									$"{this.parent.GameData.Players[playerID1].Nationality} civilization destroyed by {this.parent.GameData.Players[playerID2].Nation}");
+								if (playerID2 < 0)
+								{
+									WriteReplayText(replyTypeSelection, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
+										$"{this.parent.GameData.Players[playerID1].Nationality} died out");
+								}
+								else
+								{
+									WriteReplayText(replyTypeSelection, $"{this.parent.GameEngine.YearToString(currentYear)}: " +
+										$"{this.parent.GameData.Players[playerID1].Nationality} destroyed by {this.parent.GameData.Players[playerID2].Nation}");
+								}
 							}
 							break;
 					}
 
 					// !!! To do: Implement cancel button!
-					if (replyType == 2 && this.parent.getch() == 0x1b)
+					if (replyTypeSelection == 2 && this.parent.getch() == 0x1b)
 						break;
 				}
 
@@ -370,7 +376,7 @@ namespace OpenCiv1
 				{
 					this.parent.GameData.Players[i].NationalityID = (short)nationalityIDs[i];
 
-					if (i != this.parent.GameData.HumanPlayerID)
+					if (i != this.parent.GameData.HumanPlayerID && this.parent.GameData.Players[i].NationalityID != -1)
 					{
 						NationDefinition nationDefinition = this.parent.GameData.Nations[this.parent.GameData.Players[i].NationalityID];
 
@@ -381,7 +387,7 @@ namespace OpenCiv1
 
 				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 
-				if (replyType == 3 && this.replayWriter != null)
+				if (this.replayWriter != null)
 				{
 					try
 					{
@@ -396,12 +402,12 @@ namespace OpenCiv1
 		/// <summary>
 		/// Writes replay text to screen as well as file (if enabled)
 		/// </summary>
-		private void WriteReplayText(int replyType, string text)
+		private void WriteReplayText(int replyTypeSelection, string text)
 		{
 			//this.CPU.Log.EnterBlock("F9_0000_08a3()");
 
 			// function body
-			if (replyType != 4)
+			if (replyTypeSelection != 4)
 			{			
 				// Instruction address 0x0000:0x0959, size: 5
 				this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 8, 15);
@@ -409,7 +415,7 @@ namespace OpenCiv1
 				// Instruction address 0x0000:0x0970, size: 5
 				this.parent.DrawTools.DrawStringToScreen0(this.parent.LanguageTools.F0_2f4d_04f7_TrimStringToWidth(text, 312), 4, 1, 0);
 
-				if (replyType == 3 && this.replayWriter != null)
+				if (replyTypeSelection == 3 && this.replayWriter != null)
 				{
 					this.replayWriter.WriteLine(text);
 				}
@@ -527,7 +533,7 @@ namespace OpenCiv1
 					{
 						bool cityFound = false;
 
-						for (int k = 0; k < 256; k++)
+						for (int k = 0; k < 128; k++)
 						{
 							City city = this.parent.GameData.Cities[k];
 
@@ -537,6 +543,7 @@ namespace OpenCiv1
 								break;
 							}
 						}
+
 						if (cityFound)
 						{
 							mapLine[j] = '*';
@@ -569,8 +576,6 @@ namespace OpenCiv1
 
 			// Instruction address 0x0000:0x0dea, size: 5
 			this.parent.CommonTools.StopPaletteCycleSlots();
-
-			this.leaderCount = 0;
 
 			for (int i = 0; i < 14; i++)
 			{
@@ -612,168 +617,6 @@ namespace OpenCiv1
 			this.parent.GameEngine.F0_1238_1b44_RedrawMapWithBlankingEffect();
 
 			this.displayingHailTheConquerorMessage = false;
-		}
-
-		/// <summary>
-		/// Shows the leader animation dialog with destroy civilization text
-		/// </summary>
-		/// <param name="playerID"></param>
-		/// <param name="currentYear"></param>
-		private void ShowDestroyPlayerWithLeaderAnimation(int playerID, int currentYear)
-		{
-			//this.CPU.Log.EnterBlock($"F9_0000_0f79({playerID}, {currentYear})");
-
-			// function body
-			int leaderID = this.parent.Array_3938_NationalityIDToLeaderID[this.parent.GameData.Players[playerID].NationalityID];
-			
-			// Instruction address 0x0000:0x0ff5, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, $"KING{leaderID:00}.PIC", false);
-
-			// Instruction address 0x0000:0x1011, size: 5
-			int leaderBitmap = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, 181, 67, 139, 133);
-
-			// Instruction address 0x0000:0x102d, size: 5
-			int leaderFace1 = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, 1, 51, 59, 49);
-
-			// Instruction address 0x0000:0x1049, size: 5
-			int leaderFace2 = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, 1, 151, 59, 49);
-
-			// Instruction address 0x0000:0x1061, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SLAM1.PIC", false);
-
-			// Instruction address 0x0000:0x1079, size: 5
-			this.parent.CommonTools.TransformPaletteToColor(5, Color.FromRgb(0, 0, 0));
-
-			// Instruction address 0x0000:0x1099, size: 5
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
-
-			// Instruction address 0x0000:0x10ce, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 133, "SLAM2.PIC", false);
-
-			for (int i = 0; i < 14; i++)
-			{
-				if (this.leaderIDs[i] != -1)
-				{
-					int leaderID1 = this.leaderIDs[i];
-
-					// Instruction address 0x0000:0x114d, size: 5
-					this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 1 + ((leaderID1 % 7) * 28), 133 + ((leaderID1 / 7) * 34), 27, 33,
-						this.parent.Var_aa_Screen0_Rectangle, 8 + ((i % 7) * 46), 49 - ((i / 7) * 42));
-				}
-			}
-
-			// Instruction address 0x0000:0x11b3, size: 5
-			this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, 90, 0, leaderBitmap);
-
-			int faceX = this.parent.Array_36fa_10_48[leaderID].X - 90 - this.parent.Array_36fa_12_4a[leaderID].X;
-			int faceY = this.parent.Array_36fa_10_48[leaderID].Y - 64 - this.parent.Array_36fa_12_4a[leaderID].Y;
-			
-			// Instruction address 0x0000:0x11cb, size: 5
-			this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, faceX, faceY - 2, leaderFace1);
-
-			// Instruction address 0x0000:0x11e9, size: 5
-			this.parent.CommonTools.PlayTune(this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].LongTune, 3);
-
-			byte[] palette; // 0xc1d6
-			byte[] palette1; // 0xbdee
-
-			// Instruction address 0x0000:0x1210, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, $"KING{leaderID:00}.PAL", out palette);
-
-			// Instruction address 0x0000:0x1220, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "SLAM1.PAL", out palette1);
-
-			for (int i = 192; i < 432; i++) // 192 / 3 = 64; 432 / 3 = 144; 144 - 64 = 80; 432 - 192 = 240 / 3 = 80
-			{
-				//this.oCPU.WriteUInt8(this.oCPU.DS.UInt16, (ushort)(0xbdf4 + i), this.oCPU.ReadUInt8(this.oCPU.DS.UInt16, (ushort)(0xc1dc + i)));
-
-				palette1[i + 6] = palette[i + 6];
-			}
-
-			// Instruction address 0x0000:0x124c, size: 5
-			this.parent.CommonTools.TransformPalette(8, palette1);
-
-			int leaderIDIndex = ((this.leaderCount / 7) & 0xff00) >> 8;
-
-			if ((leaderIDIndex & 0x1) != 0)
-			{
-				leaderIDIndex = 6 - (leaderIDIndex >> 1);
-			}
-			else
-			{
-				leaderIDIndex >>= 1;
-			}
-
-			if (this.leaderCount >= 7)
-			{
-				leaderIDIndex += 7;
-			}
-
-			this.leaderCount++;
-			this.leaderIDs[leaderIDIndex] = leaderID;
-
-			// Instruction address 0x0000:0x129e, size: 5
-			this.parent.CommonTools.ResetWaitTimer();
-
-			// Instruction address 0x0000:0x12ab, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "SLAM1.PIC", false);
-
-			// Instruction address 0x0000:0x12c5, size: 5
-			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 133, "SLAM2.PIC", false);
-
-			for (int i = 0; i < 14; i++)
-			{
-				if (this.leaderIDs[i] != -1)
-				{
-					int leaderID1 = this.leaderIDs[i];
-
-					// Instruction address 0x0000:0x1344, size: 5
-					this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 1 + ((leaderID1 % 7) * 28), 133 + ((leaderID1 / 7) * 34), 27, 33,
-						this.parent.Var_19d4_Screen1_Rectangle, 8 + ((i % 7) * 46), 49 - ((i / 7) * 42));
-				}
-			}
-
-			while (this.parent.CommonTools.GetTimerValue() < 240)
-			{ }
-
-			// Instruction address 0x0000:0x13f3, size: 5
-			this.parent.DrawTools.DrawCenteredStringWithShadowToScreen0($"{this.parent.GameEngine.YearToString(currentYear)}: " +
-				$"{this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Nation} destroy", 160, 152, 23, 20);
-			
-			// Instruction address 0x0000:0x1464, size: 5
-			this.parent.DrawTools.DrawCenteredStringWithShadowToScreen0($"the {this.parent.GameData.Players[playerID].Nationality} civilization!", 160, 168, 23, 20);
-
-			// Instruction address 0x0000:0x14ae, size: 5
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 133, 320, 67, this.parent.Var_19d4_Screen1_Rectangle, 0, 133);
-
-			// Instruction address 0x0000:0x14c6, size: 5
-			this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, faceX, faceY - 2, leaderFace2);
-
-			// Instruction address 0x0000:0x14d1, size: 5
-			this.parent.Graphics.FreeResource(leaderBitmap, "");
-			this.parent.Graphics.FreeResource(leaderFace1, "");
-			this.parent.Graphics.FreeResource(leaderFace2, "");
-
-			// Instruction address 0x0000:0x14dd, size: 5
-			this.parent.CommonTools.PlayTune(1, 0);
-
-			// Instruction address 0x0000:0x14e9, size: 5
-			this.parent.CommonTools.WaitTimer(60);
-
-			// Instruction address 0x0000:0x1508, size: 5
-			this.parent.CommonTools.PlayTune(this.parent.GameData.Nations[this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].NationalityID].LongTune, 3);
-
-			// Instruction address 0x0000:0x1518, size: 5
-			this.parent.Graphics.F0_VGA_06b7_DrawScreenToScreen0WithEffect(1);
-
-			// Instruction address 0x0000:0x1538, size: 5
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
-
-			// Instruction address 0x0000:0x1543, size: 5
-			this.parent.Graphics.F0_VGA_06b7_DrawScreenToScreen0WithEffect(0);
-
-			// Instruction address 0x0000:0x154f, size: 5
-			this.parent.CommonTools.PlayTune(1, 0);
 		}
 
 		/// <summary>

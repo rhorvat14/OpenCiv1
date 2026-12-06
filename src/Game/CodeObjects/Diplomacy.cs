@@ -458,7 +458,7 @@ namespace OpenCiv1
 				(this.parent.GameData.Players[playerID1].Diplomacy[playerID2] & flags) == DiplomacyFlagsEnum.None)
 			{
 				// Instruction address 0x2517:0x0a5e, size: 5
-				this.parent.Replay.AddReplayData(3, (byte)(((ushort)playerID1 << 4) | (ushort)playerID2));
+				this.parent.Replay.AddReplayData(3, (byte)(((byte)((sbyte)playerID1) << 4) | (byte)((sbyte)playerID2)));
 			}
 
 			this.parent.GameData.Players[playerID1].Diplomacy[playerID2] |= flags;
@@ -491,7 +491,7 @@ namespace OpenCiv1
 					(this.parent.GameData.Players[playerID2].Diplomacy[playerID1] & flags) != DiplomacyFlagsEnum.None)
 			{
 				// Instruction address 0x2517:0x0ad2, size: 5
-				this.parent.Replay.AddReplayData(2, (byte)((short)((playerID1 << 4) | playerID2)));
+				this.parent.Replay.AddReplayData(2, (byte)(((byte)((sbyte)playerID1) << 4) | (byte)((sbyte)playerID2)));
 			}
 
 			this.parent.GameData.Players[playerID1].Diplomacy[playerID2] |= flags;

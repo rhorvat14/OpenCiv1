@@ -692,7 +692,7 @@ namespace OpenCiv1
 					// it: (byte)-1 would be 255 and index out of range. Record it as 0, which is what
 					// this call has always written for the no-attacker case.
 					// !!! This should be later fixed to properly record that the nation died out, or was destroyed by another player.
-					this.parent.Replay.AddReplayData(13, (byte)playerID, (byte)(playerID1 < 0 ? 0 : playerID1));
+					this.parent.Replay.AddReplayData(13, (byte)((sbyte)playerID), (byte)((sbyte)playerID1));
 
 					for (int i = 0; i < 128; i++)
 					{

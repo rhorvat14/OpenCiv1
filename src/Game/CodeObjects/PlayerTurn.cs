@@ -1278,9 +1278,6 @@ namespace OpenCiv1
 					// Enable Save game with zero turns
 					//if (this.oParent.GameData.TurnCount != 0)
 					//{
-					// All Top menus are saving the current screenshot, so should we in Save game shortcut
-					this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
-
 					this.parent.LoadAndSave.ShowSaveGameDialog(false);
 					//}
 					break;

@@ -1375,8 +1375,7 @@ namespace OpenCiv1
 		/// <param name="value"></param>
 		public string PopulationValueToString(int value)
 		{
-			// function body
-			return $"{(value * 1000):###,###,##0}";
+			return $"{(value * 10000):###,###,###,##0}";
 		}
 
 		/// <summary>
@@ -3037,7 +3036,7 @@ namespace OpenCiv1
 				this.parent.GameData.CityNames[cityNameID] = this.parent.GameData.CityNames[cityNameID].TrimEnd(' ', '\x0');
 
 				// Instruction address 0x0000:0x016f, size: 5
-				this.parent.Replay.AddReplayData(1, (byte)((sbyte)playerID), this.parent.GameData.Cities[newCityIndex].NameID, (byte)x, (byte)y);
+				this.parent.Replay.AddReplayData(1, (byte)((sbyte)playerID), this.parent.GameData.Cities[newCityIndex].NameID, (byte)((sbyte)x), (byte)((sbyte)y));
 
 				// Instruction address 0x0000:0x0181, size: 5
 				this.parent.MapManagement.F0_2aea_16ee_ClearTerrainImprovements(x, y, TerrainImprovementFlagsEnum.Fortress | TerrainImprovementFlagsEnum.Mines);
