@@ -151,6 +151,9 @@ namespace OpenCiv1
 			//this.CPU.Log.EnterBlock($"F11_0000_036a({autoSave})");
 
 			// function body
+			// All Top menus are saving the current screenshot, so should we in Save game shortcut
+			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+
 			this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, 15);
 
 			// Instruction address 0x0000:0x03d3, size: 5
