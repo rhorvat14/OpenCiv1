@@ -1,5 +1,4 @@
-﻿using System;
-using System.ComponentModel;
+﻿using System.ComponentModel;
 
 namespace OpenCiv1.Graphics
 {
@@ -69,7 +68,7 @@ namespace OpenCiv1.Graphics
 			this.height = height;
 		}
 
-		/// <summary>Clones a current Rectange class into new GRectangle class</summary>
+		/// <summary>Clones a current Rectangle class into new GRectangle class</summary>
 		/// <returns>New GRectangle class with the same coordinates</returns>
 		public GRectangle Clone()
 		{

@@ -72,30 +72,7 @@ namespace OpenCiv1
 			{ new(170, 9), new(174, 37), new(169, 62), new(170, 84) },
 			{ new(176, 10), new(168, 33), new(168, 61), new(174, 84) }};
 
-		public int Var_42 = 0; // ushort
-		public int Var_44 = 0; // ushort
-		public int Var_46 = 0; // ushort
-		public int Var_48 = 0; // ushort
-		public ushort Var_4a = 0; // ushort
-		public int Var_4c = 0;  // ushort
-		public int Var_4e = 0; // ushort
-		public int Var_50 = 0; // ushort
-		public int Var_52 = 0; // ushort
-		public int Var_54 = 0; // ushort
-		public ushort Var_56 = 0; // ushort
-		public ushort Var_58 = 0; // byte
-		public ushort Var_59 = 0; // byte
-		public ushort Var_5a_TimerInitialized = 0; // byte
-		public ushort Var_5c_TickCount = 0; // ushort
-		public int Var_5e = 7; // byte
-
-		public ushort Var_60 = 0; // ushort
-		public ushort Var_62 = 0; // ushort
-		public ushort Var_64 = 0; // ushort
-		public ushort Var_66 = 0; // ushort
-		public ushort Var_68 = 0; // ushort
-		public ushort Var_6a = 0; // ushort
-		public ushort Var_6c = 0; // ushort
+		public int Var_5c_TickCount = 0; // ushort
 
 		public CRectangle Var_aa_Screen0_Rectangle = new CRectangle(0, 0, 0, 319, 199, 0x1, 15, 0, 4, 0, 0);
 		public CRectangle Var_19d4_Screen1_Rectangle = new CRectangle(1, 0, 0, 319, 199, 0x0, 15, 0, 4, 0, 0);
@@ -104,11 +81,6 @@ namespace OpenCiv1
 		public byte[] Array_1946_PlayerColours = { 12, 15, 10, 9, 14, 11, 13, 7 };
 		public byte[] Array_1956 = { 4, 7, 2, 1, 10, 3, 4, 8 };
 		public string[] Array_1966_GovernmentNames = { "Anarchy", "Despotism", "Monarchy", "Communist", "Republic", "Democratic" };
-
-		public char Var_1a30_SoundDriverType = 'N';
-		public int Var_1a3e = 0;
-		public int Var_1ae0 = 0;
-
 		public string[] Array_19b2_GovernmentTypeNames = ["Mr.", "Emperor", "King", "Comrade", "President", "President"];
 
 		// Convert pixel value to actual TerrainTypeEnum value
@@ -173,20 +145,6 @@ namespace OpenCiv1
 
 		public int Var_3936 = -1;
 		public int Var_3c62 = 0;
-
-#region Mouse data
-		// Currently pressed mouse button: 0 - nothing, 1 - left button, 2 - right button
-		//public int Var_db3a_MouseButton = 0;
-		// Current mouse position, in pixels. Position (0, 0) is the top-left corner
-		//public int Var_db3c_MouseXPos = 0;
-		//public int Var_db3e_MouseYPos = 0;
-
-		public int Var_5876_MouseIcon = 0;
-		public int Var_5878_MouseIconXOffset = 0;
-		public int Var_587a_MouseIconYOffset = 0;
-
-		public int Var_6e92_MouseIconHandle = 0;
-#endregion
 
 		public bool Var_28bc = false;
 

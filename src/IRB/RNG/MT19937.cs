@@ -149,7 +149,7 @@ namespace IRB.RNG
 		{
 			if (minValue > maxValue)
 			{
-				throw new ArgumentOutOfRangeException("minValue", "'minValue' cannot be greater than maxValue.");
+				throw new ArgumentOutOfRangeException("minValue", "'minValue' cannot be greater than 'maxValue'.");
 			}
 
 			long num = maxValue - minValue;

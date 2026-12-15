@@ -11,77 +11,59 @@ namespace OpenCiv1
 		}
 
 		/// <summary>
-		/// ?
+		/// Initializes the sound engine
 		/// </summary>
 		/// <returns></returns>
-		public int F0_0000_0048_InitSound()
+		public int InitSoundEngine()
 		{
-			//this.oCPU.Log.EnterBlock("'F0_0000_0048_InitSound'(Cdecl, Far) at 0x0000:0x0048");
-
-			// function body
 			bufferPosition = 0;
 
 			return 0;
 		}
 
 		/// <summary>
-		/// ?
+		/// Used for a sound decoding
 		/// </summary>
 		/// <returns></returns>
-		public int F0_0000_0055_SoundWorker()
+		public int SoundWorker()
 		{
-			//this.oCPU.Log.EnterBlock("'F0_0000_0055_SoundWorker'(Cdecl, Far) at 0x0000:0x0055");
-
-			// function body
 			bufferPosition++;
 			
 			return 0;
 		}
 
 		/// <summary>
-		/// ?
+		/// Used for a fast sound decoding
 		/// </summary>
-		public void F0_0000_005c_FastSoundWorker()
+		public void FastSoundWorker()
 		{
-			//this.oCPU.Log.EnterBlock("'F0_0000_005c_FastSoundWorker'(Cdecl, Far) at 0x0000:0x005c");
-
-			// function body
 		}
 
 		/// <summary>
-		/// ?
+		/// Gets the sound buffer position
 		/// </summary>
 		/// <returns></returns>
-		public int F0_0000_005d_SoundTimer()
+		public int SoundTimer()
 		{
-			//this.oCPU.Log.EnterBlock("'F0_0000_005d_SoundTimer'(Cdecl, Far) at 0x0000:0x005d");
-
-			// function body
 			return bufferPosition;
 		}
 
 		/// <summary>
-		/// ?
+		/// Plays the tune
 		/// </summary>
 		/// <param name="tune"></param>
 		/// <param name="param2"></param>
-		public void F0_0000_0062_PlayTune(short tune, ushort param2)
+		public void PlayTune(short tune, ushort param2)
 		{
-			//this.oCPU.Log.EnterBlock("'F0_0000_0062_PlayTune'(Cdecl, Far) at 0x0000:0x0062");
-
-			// function body
 			bufferPosition = 0;
 		}
 
 		/// <summary>
-		/// ?
+		/// Closes the sound engine
 		/// </summary>
 		/// <returns></returns>
-		public int F0_0000_006a_CloseSound()
+		public int CloseSoundEngine()
 		{
-			//this.oCPU.Log.EnterBlock("'F0_0000_006a_CloseSound'(Cdecl, Far) at 0x0000:0x006a");
-
-			// function body
 			return 0;
 		}
 	}

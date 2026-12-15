@@ -6,28 +6,28 @@ namespace OpenCiv1.Graphics
 	[Serializable]
 	public class GFont
 	{
-		private BDictionary<char, GFontChar> aCharacters = new BDictionary<char, GFontChar>();
-		private int iCharacterWidthSpacing = 1;
-		private int iLineSpacing = 1;
+		private BDictionary<char, GFontChar> _characters = new BDictionary<char, GFontChar>();
+		private int _characterWidthSpacing = 1;
+		private int _lineSpacing = 1;
 
 		public GFont()
 		{ }
 
 		public int LineSpacing
 		{
-			get { return this.iLineSpacing; }
-			set { this.iLineSpacing = value; }
+			get { return this._lineSpacing; }
+			set { this._lineSpacing = value; }
 		}
 
 		public int CharacterWidthSpacing
 		{
-			get { return this.iCharacterWidthSpacing; }
-			set { this.iCharacterWidthSpacing = value; }
+			get { return this._characterWidthSpacing; }
+			set { this._characterWidthSpacing = value; }
 		}
 
 		public BDictionary<char, GFontChar> Characters
 		{
-			get { return this.aCharacters; }
+			get { return this._characters; }
 		}
 	}
 }

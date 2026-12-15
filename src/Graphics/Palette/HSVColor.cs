@@ -3,10 +3,10 @@
 [Serializable]
 public class HSVColor
 {
-	private double dAlpha = 1.0;
-	private double dHue = 0.0;
-	private double dSaturation = 0.0;
-	private double dValue = 0.0;
+	private double _alpha = 1.0;
+	private double _hue = 0.0;
+	private double _saturation = 0.0;
+	private double _value = 0.0;
 
 	public HSVColor()
 	{ }
@@ -20,7 +20,7 @@ public class HSVColor
 
 	public HSVColor(double alpha, double hue, double saturation, double value)
 	{
-		this.dAlpha = Math.Max(0.0, Math.Min(alpha, 1.0));
+		this._alpha = Math.Max(0.0, Math.Min(alpha, 1.0));
 
 		// normalize hue
 		if (!double.IsNaN(hue) && !double.IsInfinity(hue))
@@ -38,10 +38,10 @@ public class HSVColor
 		{
 			hue = 0.0;
 		}
-		this.dHue = hue;
+		this._hue = hue;
 
-		this.dSaturation = Math.Max(0.0, Math.Min(saturation, 1.0));
-		this.dValue = Math.Max(0.0, Math.Min(value, 1.0));
+		this._saturation = Math.Max(0.0, Math.Min(saturation, 1.0));
+		this._value = Math.Max(0.0, Math.Min(value, 1.0));
 	}
 
 	public static HSVColor FromColor(Color color)
@@ -113,23 +113,23 @@ public class HSVColor
 
 	public Color ToColor()
 	{
-		double a = this.dAlpha;
+		double a = this._alpha;
 		double r = 0.0;
 		double g = 0.0;
 		double b = 0.0;
 
-		if (this.dSaturation == 0.0)
+		if (this._saturation == 0.0)
 		{
 			// If the saturation is 0, then all colors are the same.
 			// (This is some flavor of gray.)
-			r = this.dValue;
-			g = this.dValue;
-			b = this.dValue;
+			r = this._value;
+			g = this._value;
+			b = this._value;
 		}
 		else
 		{
 			// Calculate the appropriate sector of a 6-part color wheel
-			double sectorPos = this.dHue / 60.0;
+			double sectorPos = this._hue / 60.0;
 			int sectorNumber = Convert.ToInt32(Math.Floor(sectorPos));
 
 			// Get the fractional part of the sector
@@ -137,9 +137,9 @@ public class HSVColor
 			double fractionalSector = sectorPos - sectorNumber;
 
 			// Calculate values for the three axes of the color
-			double p = this.dValue * (1.0 - this.dSaturation);
-			double q = this.dValue * (1.0 - (this.dSaturation * fractionalSector));
-			double t = this.dValue * (1.0 - (this.dSaturation * (1.0 - fractionalSector)));
+			double p = this._value * (1.0 - this._saturation);
+			double q = this._value * (1.0 - (this._saturation * fractionalSector));
+			double t = this._value * (1.0 - (this._saturation * (1.0 - fractionalSector)));
 
 			// Assign the fractional colors to red, green, and blue
 			// components based on the sector the angle is in
@@ -147,32 +147,32 @@ public class HSVColor
 			{
 				case 0:
 				case 6:
-					r = this.dValue;
+					r = this._value;
 					g = t;
 					b = p;
 					break;
 				case 1:
 					r = q;
-					g = this.dValue;
+					g = this._value;
 					b = p;
 					break;
 				case 2:
 					r = p;
-					g = this.dValue;
+					g = this._value;
 					b = t;
 					break;
 				case 3:
 					r = p;
 					g = q;
-					b = this.dValue;
+					b = this._value;
 					break;
 				case 4:
 					r = t;
 					g = p;
-					b = this.dValue;
+					b = this._value;
 					break;
 				case 5:
-					r = this.dValue;
+					r = this._value;
 					g = p;
 					b = q;
 					break;
@@ -196,11 +196,11 @@ public class HSVColor
 	{
 		get
 		{
-			return this.dAlpha;
+			return this._alpha;
 		}
 		set
 		{
-			this.dAlpha = Math.Max(0.0, Math.Min(value, 1.0));
+			this._alpha = Math.Max(0.0, Math.Min(value, 1.0));
 		}
 	}
 
@@ -208,27 +208,27 @@ public class HSVColor
 	{
 		get
 		{
-			return this.dHue;
+			return this._hue;
 		}
 		set
 		{
-			this.dHue = value;
+			this._hue = value;
 
 			// normalize hue
-			if (!double.IsNaN(this.dHue) && !double.IsInfinity(this.dHue))
+			if (!double.IsNaN(this._hue) && !double.IsInfinity(this._hue))
 			{
-				if (this.dHue < 0.0)
+				if (this._hue < 0.0)
 				{
-					this.dHue = 360.0 - (Math.Abs(this.dHue) % 360.0);
+					this._hue = 360.0 - (Math.Abs(this._hue) % 360.0);
 				}
-				else if (this.dHue > 360.0)
+				else if (this._hue > 360.0)
 				{
-					this.dHue = this.dHue % 360.0;
+					this._hue = this._hue % 360.0;
 				}
 			}
 			else
 			{
-				this.dHue = 0.0;
+				this._hue = 0.0;
 			}
 		}
 	}
@@ -237,11 +237,11 @@ public class HSVColor
 	{
 		get
 		{
-			return this.dSaturation;
+			return this._saturation;
 		}
 		set
 		{
-			this.dSaturation = Math.Max(0.0, Math.Min(value, 1.0));
+			this._saturation = Math.Max(0.0, Math.Min(value, 1.0));
 		}
 	}
 
@@ -249,16 +249,16 @@ public class HSVColor
 	{
 		get
 		{
-			return this.dValue;
+			return this._value;
 		}
 		set
 		{
-			this.dValue = Math.Max(0.0, Math.Min(value, 1.0));
+			this._value = Math.Max(0.0, Math.Min(value, 1.0));
 		}
 	}
 
 	public override string ToString()
 	{
-		return $"{{A: {this.dAlpha}, H: {this.dHue}, S: {this.dSaturation}, V: {this.dValue}}}";
+		return $"{{A: {this._alpha}, H: {this._hue}, S: {this._saturation}, V: {this._value}}}";
 	}
 }

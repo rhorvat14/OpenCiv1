@@ -20,15 +20,12 @@ namespace OpenCiv1
 		/// <param name="unitID2"></param>
 		/// <param name="flag"></param>
 		/// <returns>Attack result</returns>
-		public int F0_29f3_000e_AttackUnit(int playerID1, int unitID1, int playerID2, int unitID2, bool flag)
+		public int AttackUnit(int playerID1, int unitID1, int playerID2, int unitID2, bool flag)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_29f3_000e({playerID1}, {unitID1}, {playerID2}, {unitID2}, {flag})");
 
-			// function body
 			UnitTypeEnum unit1Type = this.parent.GameData.Players[playerID1].Units[unitID1].UnitType;
 			UnitTypeEnum unit2Type = this.parent.GameData.Players[playerID2].Units[unitID2].UnitType;
-
-			// Instruction address 0x29f3:0x0052, size: 5
 			TerrainTypeEnum defenderTerrainType = this.parent.MapManagement.GetTerrainType(
 				this.parent.GameData.Players[playerID2].Units[unitID2].Position.X,
 				this.parent.GameData.Players[playerID2].Units[unitID2].Position.Y);
@@ -75,7 +72,6 @@ namespace OpenCiv1
 				this.parent.GameData.Players[playerID2].Units[unitID2].Position.X, 
 				this.parent.GameData.Players[playerID2].Units[unitID2].Position.Y).HasFlag(TerrainImprovementFlagsEnum.City))
 			{
-				// Instruction address 0x29f3:0x01a1, size: 5
 				attackedCityID = this.parent.MapManagement.GetCityByLocation(
 					this.parent.GameData.Players[playerID2].Units[unitID2].Position.X, this.parent.GameData.Players[playerID2].Units[unitID2].Position.Y);
 
@@ -88,6 +84,8 @@ namespace OpenCiv1
 
 				if (playerID1 == 0)
 				{
+					barbarianCityAttack = true;
+
 					if (this.parent.GameData.Players[playerID2].CityCount == 1)
 					{
 						attackStrength = 0;
@@ -97,8 +95,6 @@ namespace OpenCiv1
 					{
 						attackStrength /= 2;
 					}
-
-					barbarianCityAttack = true;
 				}
 			}
 
@@ -135,23 +131,26 @@ namespace OpenCiv1
 				}
 			}
 
-			if (playerID1 == this.parent.GameData.HumanPlayerID && F0_29f3_0c9e_ConfirmAttackAction(playerID2) == -1)
+			if (playerID1 == this.parent.GameData.HumanPlayerID && ConfirmAttackAction(playerID2) == -1)
 			{
 				this.parent.GameData.Players[playerID1].Units[unitID1].GoToDestination = OpenCiv1Game.InvalidPosition;
 
 				return -1;
 			}
 		
-			int local_24 = 0;
+			bool attackerIsStronger = false;
 
-			if (this.parent.GameRNG.Next(attackStrength) > this.parent.GameRNG.Next(defenseStrength))
+			// Both attackStrength and defenseStrength value can be zero, the RNG doesn't accept zero as the valid value
+			// The attack and defense strength can also be 1 in which case the result will always be zero, which is not correct.
+
+			if (this.parent.GameRNG.Next(attackStrength + 1) > this.parent.GameRNG.Next(defenseStrength + 1))
 			{
-				local_24 = 16;
+				attackerIsStronger = true;
 			}
 
-			if (barbarianCityAttack && local_24 != 0 && this.parent.GameRNG.Next(attackStrength) < this.parent.GameRNG.Next(defenseStrength))
+			if (barbarianCityAttack && this.parent.GameRNG.Next(attackStrength + 1) < this.parent.GameRNG.Next(defenseStrength + 1))
 			{
-				local_24 = 0;
+				attackerIsStronger = false;
 			}
 
 			if (playerID1 == this.parent.GameData.HumanPlayerID || playerID2 == this.parent.GameData.HumanPlayerID ||
@@ -159,73 +158,60 @@ namespace OpenCiv1
 				(this.parent.GameData.Players[playerID2].Units[unitID2].VisibleByPlayer & (0x1 << this.parent.GameData.HumanPlayerID)) != 0 ||
 				this.parent.GlobalPreferences.Debug.DebugMode)
 			{
-				// Instruction address 0x29f3:0x03de, size: 5
 				this.parent.MapManagement.F0_1866_16a9_CenterMap(this.parent.GameData.HumanPlayerID,
 					this.parent.GameData.Players[playerID2].Units[unitID2].Position.X, this.parent.GameData.Players[playerID2].Units[unitID2].Position.Y);
 
-				// Instruction address 0x29f3:0x0407, size: 5
 				if (this.parent.MapManagement.F0_2aea_03ba_DrawCell(this.parent.GameData.Players[playerID1].Units[unitID1].Position.X,
 					this.parent.GameData.Players[playerID1].Units[unitID1].Position.Y))
 				{
-					bool local_16 = false;
+					bool modernUnit = false;
 
-					if ((local_24 == 0 && (this.parent.GameData.Units[(int)unit2Type].AttackStrength > 4 ||
+					if ((!attackerIsStronger && (this.parent.GameData.Units[(int)unit2Type].AttackStrength > 4 ||
 							this.parent.GameData.Units[(int)unit2Type].DefenseStrength > 2)) ||
-						this.parent.GameData.Units[(int)unit1Type].AttackStrength > 4 ||
-						this.parent.GameData.Units[(int)unit1Type].DefenseStrength > 2)
+						this.parent.GameData.Units[(int)unit1Type].AttackStrength > 4 || this.parent.GameData.Units[(int)unit1Type].DefenseStrength > 2)
 					{
-						local_16 = true;
+						modernUnit = true;
 					}
 
-					if (local_24 != 0 && unit1Type == UnitTypeEnum.Bomber)
+					if (attackerIsStronger && unit1Type == UnitTypeEnum.Bomber)
 					{
-						// Instruction address 0x29f3:0x04ae, size: 5
 						this.parent.CommonTools.PlayTune(43, 0);
 					}
 					else
 					{
-						if ((local_24 == 0 || playerID1 != this.parent.GameData.HumanPlayerID) &&
-							(local_24 != 0 || playerID2 != this.parent.GameData.HumanPlayerID))
+						if ((!attackerIsStronger || playerID1 != this.parent.GameData.HumanPlayerID) && (attackerIsStronger || playerID2 != this.parent.GameData.HumanPlayerID))
 						{
-							if (local_16)
+							if (modernUnit)
 							{
-								// Instruction address 0x29f3:0x04ae, size: 5
 								this.parent.CommonTools.PlayTune(41, 0);
 							}
 							else
 							{
-								// Instruction address 0x29f3:0x04ae, size: 5
 								this.parent.CommonTools.PlayTune(39, 0);
 							}
 						}
 						else
 						{
-							if (local_16)
+							if (modernUnit)
 							{
-								// Instruction address 0x29f3:0x04ae, size: 5
 								this.parent.CommonTools.PlayTune(40, 0);
 							}
 							else
 							{
-								// Instruction address 0x29f3:0x04ae, size: 5
 								this.parent.CommonTools.PlayTune(38, 0);
 							}
 						}
 					}
 
-					// Instruction address 0x29f3:0x04bc, size: 5
 					this.parent.MapManagement.F0_2aea_0e29_DrawUnit(playerID2, unitID2);
 
 					if (this.parent.GameData.Players[playerID1].Units[unitID1].NextUnitID != -1)
 					{
-						// Instruction address 0x29f3:0x04e4, size: 5
 						this.parent.MapManagement.F0_2aea_0e29_DrawUnit(playerID1, this.parent.GameData.Players[playerID1].Units[unitID1].NextUnitID);
 					}
 
-					// Instruction address 0x29f3:0x050a, size: 5
-					this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 80, 0, 240, 200, this.parent.Var_19d4_Screen1_Rectangle, 80, 0);
+					this.parent.Graphics.DrawImage(this.parent.Var_aa_Screen0_Rectangle, 80, 0, 240, 200, this.parent.Var_19d4_Screen1_Rectangle, 80, 0);
 
-					// Instruction address 0x29f3:0x052d, size: 5
 					int newXWindow = this.parent.MapManagement.AdjustXPosition(this.parent.GameData.Players[playerID1].Units[unitID1].Position.X - this.parent.Var_d4cc_MapViewX) * 16 + 80;
 					int newYWindow = (this.parent.GameData.Players[playerID1].Units[unitID1].Position.Y - this.parent.Var_d75e_MapViewY) * 16 + 8;
 
@@ -247,16 +233,13 @@ namespace OpenCiv1
 							int cellX = newXWindow + (i * xStep);
 							int cellY = newYWindow + (i * yStep);
 
-							// Instruction address 0x29f3:0x061e, size: 5
-							this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+							this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 								cellX + 1, cellY + 1,
 								this.parent.Array_d4ce[64 + (int)this.parent.GameData.Players[playerID1].Units[unitID1].UnitType + (playerID1 * 32)]);
 
-							// Instruction address 0x29f3:0x062a, size: 5
 							this.parent.CommonTools.WaitTimer(1);
 
-							// Instruction address 0x29f3:0x0643, size: 5
-							this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle,
+							this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle,
 								cellX, cellY, 16, 16, this.parent.Var_aa_Screen0_Rectangle, cellX, cellY);
 						}
 					}
@@ -267,30 +250,24 @@ namespace OpenCiv1
 							int cellX = newXWindow + (i * xStep);
 							int cellY = newYWindow + (i * yStep);
 
-							// Instruction address 0x29f3:0x061e, size: 5
-							this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+							this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 								cellX + 1, cellY + 1,
 								this.parent.Array_d4ce[64 + (int)this.parent.GameData.Players[playerID1].Units[unitID1].UnitType + (playerID1 * 32)]);
 
-							// Instruction address 0x29f3:0x062a, size: 5
 							this.parent.CommonTools.WaitTimer(2);
 
-							// Instruction address 0x29f3:0x0643, size: 5
-							this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle,
+							this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle,
 								cellX, cellY, 16, 16, this.parent.Var_aa_Screen0_Rectangle, cellX, cellY);
 						}
 					}
 
-					// Instruction address 0x29f3:0x0670, size: 5
 					this.parent.MapManagement.F0_2aea_11d4_DrawCellWithUnit(
 						this.parent.GameData.Players[playerID1].Units[unitID1].Position.X, this.parent.GameData.Players[playerID1].Units[unitID1].Position.Y);
 
-					// Instruction address 0x29f3:0x0694, size: 5
 					this.parent.MapManagement.F0_2aea_11d4_DrawCellWithUnit(
 						this.parent.GameData.Players[playerID2].Units[unitID2].Position.X, this.parent.GameData.Players[playerID2].Units[unitID2].Position.Y);
 
-					// Instruction address 0x29f3:0x06b4, size: 5
-					this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 256, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+					this.parent.Graphics.DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 256, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
 
 					if (this.parent.GlobalPreferences.Debug.FastMode)
 					{
@@ -299,15 +276,12 @@ namespace OpenCiv1
 							int cellX = newXWindow + (i * xStep);
 							int cellY = newYWindow + (i * yStep);
 
-							// Instruction address 0x29f3:0x06e6, size: 5
-							this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+							this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 								cellX + 1, cellY + 1, this.parent.Array_d4ce[32 + i]);
 
-							// Instruction address 0x29f3:0x06f2, size: 5
 							this.parent.CommonTools.WaitTimer(1);
 
-							// Instruction address 0x29f3:0x070b, size: 5
-							this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle,
+							this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle,
 								cellX, cellY, 16, 16, this.parent.Var_aa_Screen0_Rectangle, cellX, cellY);
 						}
 					}
@@ -318,15 +292,12 @@ namespace OpenCiv1
 							int cellX = newXWindow + (i * xStep);
 							int cellY = newYWindow + (i * yStep);
 
-							// Instruction address 0x29f3:0x06e6, size: 5
-							this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+							this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 								cellX + 1, cellY + 1, this.parent.Array_d4ce[32 + i]);
 
-							// Instruction address 0x29f3:0x06f2, size: 5
 							this.parent.CommonTools.WaitTimer(4);
 
-							// Instruction address 0x29f3:0x070b, size: 5
-							this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle,
+							this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle,
 								cellX, cellY, 16, 16, this.parent.Var_aa_Screen0_Rectangle, cellX, cellY);
 						}
 					}
@@ -347,7 +318,6 @@ namespace OpenCiv1
 			{
 				this.parent.Var_2f9e_MessageBoxStyle = MenuBoxReportTypeEnum.DefenseMinisterReport;
 
-				// Instruction address 0x29f3:0x07c9, size: 5
 				this.parent.MenuBoxDialog.ShowDialog($"Sneak attack by\n{this.parent.GameData.Players[playerID1].Nationality} forces!\n", 100, 80);
 
 				this.parent.GameData.Players[playerID1].Diplomacy[playerID2] |= DiplomacyFlagsEnum.WarDeclared;
@@ -361,7 +331,6 @@ namespace OpenCiv1
 				{
 					this.parent.Var_2f9e_MessageBoxStyle = MenuBoxReportTypeEnum.ForeignMinisterReport;
 
-					// Instruction address 0x29f3:0x0872, size: 5
 					this.parent.MenuBoxDialog.ShowDialog(
 						$"{this.parent.GameData.Players[playerID2].Nation} cancel\npeace treaty\nwith {this.parent.GameData.Players[playerID1].Nation}.\n", 100, 80);
 				}
@@ -374,7 +343,6 @@ namespace OpenCiv1
 					}
 				}
 
-				// Instruction address 0x29f3:0x08a6, size: 5
 				this.parent.Diplomacy.F0_2517_0aa1_ClearDiplomacyFlags(playerID1, playerID2, DiplomacyFlagsEnum.Peace);
 			}
 
@@ -386,14 +354,13 @@ namespace OpenCiv1
 
 			if (unit1Type == UnitTypeEnum.Nuclear)
 			{
-				// Instruction address 0x29f3:0x08ed, size: 3
-				F0_29f3_0d4d_NuclearAttack(playerID1,
+				NuclearAttack(playerID1,
 					this.parent.GameData.Players[playerID2].Units[unitID2].Position.X, this.parent.GameData.Players[playerID2].Units[unitID2].Position.Y);
 
 				return 1;
 			}
 
-			if (local_24 != 0)
+			if (attackerIsStronger)
 			{
 				if (playerID2 == 0)
 				{
@@ -403,7 +370,6 @@ namespace OpenCiv1
 
 						if (playerID1 == this.parent.GameData.HumanPlayerID)
 						{
-							// Instruction address 0x29f3:0x094b, size: 5
 							this.parent.MenuBoxDialog.ShowDialog(this.parent.LanguageTools.F0_2f4d_044f_GetTextFromKingSection("*LEADER"), 80, 80);
 						}
 					}
@@ -418,21 +384,18 @@ namespace OpenCiv1
 
 						this.parent.GameData.Players[playerID1].UnitsDestroyed[playerID2] += (short)stackUnitCount;
 
-						// Instruction address 0x29f3:0x09ba, size: 5
 						this.parent.UnitManagement.F0_1866_0f10_DeleteUnitStack(playerID2, unitID2);
 
 						if (stackUnitCount > 1)
 						{
 							if (playerID1 == this.parent.GameData.HumanPlayerID || playerID2 == this.parent.GameData.HumanPlayerID)
 							{
-								// Instruction address 0x29f3:0x0a19, size: 5
 								this.parent.MenuBoxDialog.ShowDialog($"{stackUnitCount} units destroyed.\n", 80, 80);
 							}
 						}
 					}
 					else
 					{
-						// Instruction address 0x29f3:0x0ad8, size: 5
 						this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID2, unitID2);
 
 						this.parent.GameData.Players[playerID1].UnitsDestroyed[playerID2]++;
@@ -449,25 +412,21 @@ namespace OpenCiv1
 							int newX = this.parent.GameData.Players[playerID2].Units[unitID2].Position.X + direction.X;
 							int newY = this.parent.GameData.Players[playerID2].Units[unitID2].Position.Y + direction.Y;
 
-							// Instruction address 0x29f3:0x0a7f, size: 5
 							int activeUnitID = this.parent.MapManagement.F0_2aea_1458_GetCellActiveUnitID(newX, newY);
 							int activeUnitPlayerID = this.parent.MapManagement.F0_2aea_14e0_GetCellActiveUnitPlayerID(newX, newY);
 
 							if (activeUnitID != -1 && activeUnitPlayerID != this.parent.GameData.HumanPlayerID)
 							{
-								// Instruction address 0x29f3:0x0aa7, size: 5
 								this.parent.UnitManagement.F0_1866_1593_UpdateUnitStatusInStack(activeUnitPlayerID, activeUnitID);
 							}
 						}
 
 						if (this.parent.GameData.Cities[attackedCityID].PlayerID == this.parent.GameData.HumanPlayerID)
 						{
-							// Instruction address 0x29f3:0x0aca, size: 5
-							this.parent.AIEngine.F0_25fb_3e9c_MoveTransportNearEnemyCity(attackedCityID);
+							this.parent.AIEngine.MoveTransportNearEnemyCity(attackedCityID);
 						}
 					}
 
-					// Instruction address 0x29f3:0x0ad8, size: 5
 					this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID2, unitID2);
 
 					this.parent.GameData.Players[playerID1].UnitsDestroyed[playerID2]++;
@@ -485,7 +444,6 @@ namespace OpenCiv1
 
 			this.parent.GameData.Players[playerID2].UnitsDestroyed[playerID1]++;
 
-			// Instruction address 0x29f3:0x0b31, size: 5
 			this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID1, unitID1);
 
 			if (this.parent.GameRNG.Next(2) != 0)
@@ -503,11 +461,10 @@ namespace OpenCiv1
 		/// <param name="playerID"></param>
 		/// <param name="unitID"></param>
 		/// <param name="nextUnitID"></param>
-		public void F0_29f3_0b66_AddUnitToStack(int playerID, int unitID, int nextUnitID)
+		public void AddUnitToStack(int playerID, int unitID, int nextUnitID)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_29f3_0b66({playerID}, {unitID}, {nextUnitID})");
 
-			// function body
 			if (this.parent.GameData.Players[playerID].Units[nextUnitID].NextUnitID == -1)
 			{
 				this.parent.GameData.Players[playerID].Units[nextUnitID].NextUnitID = (short)unitID;
@@ -525,12 +482,11 @@ namespace OpenCiv1
 		/// </summary>
 		/// <param name="playerID"></param>
 		/// <param name="unitID"></param>
-		public void F0_29f3_0bc9_RemoveUnitFromStack(int playerID, int unitID)
+		public void RemoveUnitFromStack(int playerID, int unitID)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_29f3_0bc9({playerID}, {unitID})");
 
-			// function body
-			short nextUnitID = this.parent.GameData.Players[playerID].Units[unitID].NextUnitID;
+			int nextUnitID = this.parent.GameData.Players[playerID].Units[unitID].NextUnitID;
 
 			if (this.parent.GameData.Players[playerID].Units[unitID].NextUnitID != -1)
 			{
@@ -566,11 +522,10 @@ namespace OpenCiv1
 		/// </summary>
 		/// <param name="playerID">The player which is attacked</param>
 		/// <returns></returns>
-		public int F0_29f3_0c9e_ConfirmAttackAction(int playerID)
+		public int ConfirmAttackAction(int playerID)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_29f3_0c9e({playerID})");
 
-			// function body
 			if (this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Diplomacy[playerID].HasFlag(DiplomacyFlagsEnum.Peace))
 			{
 				this.parent.Var_2f9e_MessageBoxStyle = MenuBoxReportTypeEnum.ForeignMinisterReport;
@@ -586,7 +541,6 @@ namespace OpenCiv1
 				{
 					this.parent.Var_2f9e_MessageBoxStyle = MenuBoxReportTypeEnum.DomesticAdvisorReport;
 
-					// Instruction address 0x29f3:0x0d39, size: 5
 					this.parent.MenuBoxDialog.ShowDialog("Overruled by\nthe Senate.\nAction canceled.\n", 100, 80);
 
 					return -1;
@@ -604,16 +558,14 @@ namespace OpenCiv1
 		/// <param name="playerID"></param>
 		/// <param name="x"></param>
 		/// <param name="y"></param>
-		public void F0_29f3_0d4d_NuclearAttack(int playerID, int x, int y)
+		public void NuclearAttack(int playerID, int x, int y)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_29f3_0d4d({playerID}, {x}, {y})");
 
-			// function body			
 			if (playerID != this.parent.GameData.HumanPlayerID)
 			{
 				this.parent.Var_2f9e_MessageBoxStyle = MenuBoxReportTypeEnum.DefenseMinisterReport;
 
-				// Instruction address 0x29f3:0x0d93, size: 5
 				this.parent.MenuBoxDialog.ShowDialog($"{this.parent.GameData.Players[playerID].Nation} use\nnuclear weapons!\n", 100, 80);
 			}
 
@@ -628,18 +580,15 @@ namespace OpenCiv1
 
 				if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY))
 				{
-					// Instruction address 0x29f3:0x0dcb, size: 5
 					int activeUnitID = this.parent.MapManagement.F0_2aea_1458_GetCellActiveUnitID(newX, newY);
 					int activeUnitPlayerID = this.parent.MapManagement.F0_2aea_14e0_GetCellActiveUnitPlayerID(newX, newY);
 
 					if (this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(newX, newY).HasFlag(TerrainImprovementFlagsEnum.City))
 					{
-						// Instruction address 0x29f3:0x0dee, size: 5
 						int cityID = this.parent.MapManagement.GetCityByLocation(newX, newY);
 
 						if (this.parent.GameData.Cities[cityID].HasImprovement(ImprovementEnum.SDIDefense))
 						{
-							// Instruction address 0x29f3:0x0e40, size: 5
 							this.parent.MenuBoxDialog.ShowDialog($"SDI protects {this.parent.Actions.F0_2459_08c6_GetCityName(cityID)}.\n", 80, 100);
 
 							activeUnitID = -1;
@@ -648,12 +597,10 @@ namespace OpenCiv1
 
 					if (activeUnitID != -1)
 					{
-						// Instruction address 0x29f3:0x0e5e, size: 5
 						int unitCount = this.parent.UnitManagement.F0_1866_1251_GetStackUnitValueSum(activeUnitPlayerID, activeUnitID, UnitStackValueTypeEnum.UnitCount);
 
 						this.parent.GameData.Players[playerID].UnitsDestroyed[activeUnitPlayerID] += (short)unitCount;
 
-						// Instruction address 0x29f3:0x0e89, size: 5
 						this.parent.UnitManagement.F0_1866_0f10_DeleteUnitStack(activeUnitPlayerID, activeUnitID);
 
 						if (playerID != activeUnitPlayerID)
@@ -664,8 +611,7 @@ namespace OpenCiv1
 				}
 			}
 
-			// Instruction address 0x29f3:0x0eb8, size: 3
-			F0_29f3_0ec3_AddEffectsOfNuclearAttackOrCatastrophe(x, y);
+			AddEffectsOfNuclearAttackOrCatastrophe(x, y);
 		}
 
 		/// <summary>
@@ -673,11 +619,10 @@ namespace OpenCiv1
 		/// </summary>
 		/// <param name="x"></param>
 		/// <param name="y"></param>
-		public void F0_29f3_0ec3_AddEffectsOfNuclearAttackOrCatastrophe(int x, int y)
+		public void AddEffectsOfNuclearAttackOrCatastrophe(int x, int y)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_29f3_0ec3({xPos}, {yPos})");
 
-			// function body
 			// !!! To Do: Effects of nuclear attack should exceed more than one cell in each direction
 			for (int i = 0; i < 9; i++)
 			{
@@ -691,7 +636,6 @@ namespace OpenCiv1
 				{
 					if (this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(newX, newY).HasFlag(TerrainImprovementFlagsEnum.City))
 					{
-						// Instruction address 0x29f3:0x0f51, size: 5
 						int cityID = this.parent.MapManagement.GetCityByLocation(newX, newY);
 
 						this.parent.GameData.Cities[cityID].ActualSize -= (sbyte)(this.parent.GameData.Cities[cityID].ActualSize / 2);
@@ -700,12 +644,10 @@ namespace OpenCiv1
 					{
 						if (this.parent.MapManagement.GetTerrainType(newX, newY) != TerrainTypeEnum.Water && this.parent.GameRNG.Next(3) != 0)
 						{
-							// Instruction address 0x29f3:0x0efa, size: 5
 							this.parent.CityWorker.F0_1d12_6d33_AddPollutionToCell(newX, newY);
 						}
 					}
 
-					// Instruction address 0x29f3:0x0f08, size: 5
 					this.parent.MapManagement.F0_2aea_11d4_DrawCellWithUnit(newX, newY);
 				}
 			}

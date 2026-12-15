@@ -311,7 +311,7 @@ namespace OpenCiv1
 							if (((1 << wonderID1) & 0x808a) != 0)
 							{
 								// Instruction address 0x0000:0x09d4, size: 5
-								this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
+								this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
 									((wonderID1 == 3) ? 80 : 0) + ((this.wonderRectangles[wonderID1].X < 10) ? -1 : 2) + this.wonderRectangles[wonderID1].X,
 									((wonderID1 <= 7) ? 0 : (this.wonderRectangles[wonderID1].Y - 6)),
 									this.Array_68a0_Wonders[wonderID1]);
@@ -325,7 +325,7 @@ namespace OpenCiv1
 					for (int i = (cityID == this.parent.GameData.WonderCityID[7]) ? 69 : 0; i < 310; i += 45)
 					{
 						// Instruction address 0x0000:0x0a1a, size: 5
-						this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
+						this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
 							i, 2, this.Array_81a2_Buildings[17]);
 					}
 				}
@@ -450,12 +450,12 @@ namespace OpenCiv1
 						}
 
 						// Instruction address 0x0000:0x0ce2, size: 5
-						this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
+						this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
 							i, 108, this.Array_81a2_Buildings[22]);
 					}
 
 					// Instruction address 0x0000:0x0d07, size: 5
-					this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
+					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
 						142, 108, this.Array_81a2_Buildings[6]);
 				}
 
@@ -464,12 +464,12 @@ namespace OpenCiv1
 					for (int i = 0; i < 310; i += 46)
 					{
 						// Instruction address 0x0000:0x0d3b, size: 5
-						this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
+						this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
 							i, 115, this.Array_81a2_Buildings[15]);
 					}
 
 					// Instruction address 0x0000:0x0d5f, size: 5
-					this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
+					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
 						0, 115, this.Array_81a2_Buildings[11]);
 				}
 
@@ -499,7 +499,7 @@ namespace OpenCiv1
 					this.parent.CommonTools.PlayTune(44, 0);
 
 					// Instruction address 0x0000:0x0e3c, size: 5
-					this.parent.Graphics.F0_VGA_06b7_DrawScreenToScreen0WithEffect(1);
+					this.parent.Graphics.DrawScreenToScreen0WithEffect(1);
 				}
 				else
 				{
@@ -513,7 +513,7 @@ namespace OpenCiv1
 					}
 
 					// Instruction address 0x0000:0x0e8c, size: 5
-					this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+					this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 
 					if (wonderID == -3)
 					{
@@ -598,7 +598,7 @@ namespace OpenCiv1
 
 			// function body
 			// Instruction address 0x0000:0x1024, size: 5
-			this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
+			this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
 				((y & 1) * 8) + (x * 16) - 5, (y * 8) + 50, this.Array_6880_Roads[bitmapID]);
 		}
 		
@@ -615,7 +615,7 @@ namespace OpenCiv1
 
 			// function body
 			// Instruction address 0x0000:0x1061, size: 5
-			this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
+			this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
 				((y & 1) << 3) + (x << 4), (y << 3) + 26, this.Array_817a_Houses[bitmapID1 + (bitmapID2 * 4)]);
 		}
 
@@ -633,7 +633,7 @@ namespace OpenCiv1
 			if (bitmapID < 48)
 			{
 				// Instruction address 0x0000:0x10b2, size: 5
-				this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
+				this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
 					this.parent.CommonTools.CheckValueRange(((y & 1) * 8) + (x * 16) - 9, 0, 999), 16 + (y << 3),
 					this.Array_81a2_Buildings[bitmapID]);
 
@@ -644,7 +644,7 @@ namespace OpenCiv1
 				y = 76 + (y * 8) - this.wonderRectangles[bitmapID].Height;
 
 				// Instruction address 0x0000:0x1115, size: 5
-				this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
+				this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
 					this.parent.CommonTools.CheckValueRange(((y & 1) * 8) + (x * 16) - 9, 0, 999), y - 10,
 					this.Array_68a0_Wonders[bitmapID]);
 			}
@@ -673,12 +673,12 @@ namespace OpenCiv1
 				if (!this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(this.parent.GameData.HumanPlayerID, TechnologyAdvanceEnum.Industrialization))
 				{
 					// Instruction address 0x0000:0x1152, size: 5
-					bitmaps[i] = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, (35 * i) + 1, 52, 34, 50);
+					bitmaps[i] = this.parent.Graphics.ScreenToBitmap(1, (35 * i) + 1, 52, 34, 50);
 				}
 				else
 				{
 					// Instruction address 0x0000:0x1152, size: 5
-					bitmaps[i] = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, (35 * i) + 1, 1, 34, 50);
+					bitmaps[i] = this.parent.Graphics.ScreenToBitmap(1, (35 * i) + 1, 1, 34, 50);
 				}
 			}
 
@@ -713,7 +713,7 @@ namespace OpenCiv1
 			for (int i = 0; i < happyCitizenCount; i++)
 			{
 				// Instruction address 0x0000:0x1270, size: 5
-				this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, x, y, bitmaps[i & 0x1]);
+				this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, x, y, bitmaps[i & 0x1]);
 
 				x += xStep;
 			}
@@ -728,7 +728,7 @@ namespace OpenCiv1
 			for (j = 0; (this.parent.GameData.Cities[cityID].ActualSize - happyCitizenCount - unhappyCitizenCount - this.parent.Var_e8b8) > j; j++)
 			{
 				// Instruction address 0x0000:0x12b6, size: 5
-				this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, x, y, bitmaps[2 + (j & 0x1)]);
+				this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, x, y, bitmaps[2 + (j & 0x1)]);
 
 				x += xStep;
 			}
@@ -741,7 +741,7 @@ namespace OpenCiv1
 			for (int i = 0; i < unhappyCitizenCount; i++)
 			{
 				// Instruction address 0x0000:0x1312, size: 5
-				this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, x, y, bitmaps[4 + (i & 0x1)]);
+				this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, x, y, bitmaps[4 + (i & 0x1)]);
 
 				x += xStep;
 			}
@@ -751,7 +751,7 @@ namespace OpenCiv1
 			for (int i = 0; i < this.parent.Var_e8b8; i++)
 			{
 				// Instruction address 0x0000:0x1352, size: 5
-				this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+				this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 					x, y, bitmaps[5 + this.parent.CityWorker.F0_1d12_6da1_GetSpecialWorkerFlags(i)]);
 
 				x += xStep;
@@ -782,10 +782,10 @@ namespace OpenCiv1
 			{
 				int x = i * 64;
 
-				this.Array_817a_Houses[i * 4] = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, 1 + x, 1, 31, 31);
-				this.Array_817a_Houses[1 + i * 4] = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, 33 + x, 1, 31, 31);
-				this.Array_817a_Houses[2 + i * 4] = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, 1 + x, 33, 31, 31);
-				this.Array_817a_Houses[3 + i * 4] = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, 33 + x, 33, 31, 31);
+				this.Array_817a_Houses[i * 4] = this.parent.Graphics.ScreenToBitmap(1, 1 + x, 1, 31, 31);
+				this.Array_817a_Houses[1 + i * 4] = this.parent.Graphics.ScreenToBitmap(1, 33 + x, 1, 31, 31);
+				this.Array_817a_Houses[2 + i * 4] = this.parent.Graphics.ScreenToBitmap(1, 1 + x, 33, 31, 31);
+				this.Array_817a_Houses[3 + i * 4] = this.parent.Graphics.ScreenToBitmap(1, 33 + x, 33, 31, 31);
 			}
 
 			for (int i = 0; i < 16; i++)
@@ -797,12 +797,12 @@ namespace OpenCiv1
 				if (!this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, TechnologyAdvanceEnum.Automobile))
 				{
 					// Instruction address 0x0000:0x145f, size: 5
-					this.Array_6880_Roads[i] = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, x * 24, 65 + y, 24, 8);
+					this.Array_6880_Roads[i] = this.parent.Graphics.ScreenToBitmap(1, x * 24, 65 + y, 24, 8);
 				}
 				else
 				{
 					// Instruction address 0x0000:0x145f, size: 5
-					this.Array_6880_Roads[i] = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, x * 24, 81 + y, 24, 8);
+					this.Array_6880_Roads[i] = this.parent.Graphics.ScreenToBitmap(1, x * 24, 81 + y, 24, 8);
 				}
 			}
 
@@ -823,7 +823,7 @@ namespace OpenCiv1
 				if (this.parent.GameData.Cities[cityID].HasImprovement(City.BitToImprovementEnum((i + 1))) || wonderID - 1 == i || i > 20)
 				{
 					// Instruction address 0x0000:0x1529, size: 5
-					this.Array_81a2_Buildings [i] = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, ((i >> 2) * 50) + 1, ((i & 0x3) * 50) + 1, 49, 49);
+					this.Array_81a2_Buildings [i] = this.parent.Graphics.ScreenToBitmap(1, ((i >> 2) * 50) + 1, ((i & 0x3) * 50) + 1, 49, 49);
 				}
 			}
 
@@ -876,7 +876,7 @@ namespace OpenCiv1
 			}
 
 			// Instruction address 0x0000:0x166e, size: 5
-			return this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, this.wonderRectangles[wonderID].X, this.wonderRectangles[wonderID].Y,
+			return this.parent.Graphics.ScreenToBitmap(1, this.wonderRectangles[wonderID].X, this.wonderRectangles[wonderID].Y,
 				this.wonderRectangles[wonderID].Width, this.wonderRectangles[wonderID].Height);
 		}
 
@@ -914,7 +914,7 @@ namespace OpenCiv1
 				for (int i = 0; i < 10; i++)
 				{
 					// Instruction address 0x0000:0x1731, size: 5
-					bitmaps[i] = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, (i % 4) * 79, 2 + ((i >> 2) * 61), 78, 60);
+					bitmaps[i] = this.parent.Graphics.ScreenToBitmap(1, (i % 4) * 79, 2 + ((i >> 2) * 61), 78, 60);
 				}
 			}
 			else
@@ -925,12 +925,12 @@ namespace OpenCiv1
 				for (int i = 0; i < 10; i++)
 				{
 					// Instruction address 0x0000:0x178e, size: 5
-					bitmaps[i] = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, 1 + ((i % 4) * 79), 1 + ((i >> 2) * 66), 78, 65);
+					bitmaps[i] = this.parent.Graphics.ScreenToBitmap(1, 1 + ((i % 4) * 79), 1 + ((i >> 2) * 66), 78, 65);
 				}
 			}
 
 			// Instruction address 0x0000:0x17c7, size: 5
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 100, 320, 100, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+			this.parent.Graphics.DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 100, 320, 100, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
 
 			for (int i = 0, j = 0; i < 660; i += 3, j++)
 			{
@@ -938,7 +938,7 @@ namespace OpenCiv1
 				this.parent.CommonTools.ResetWaitTimer();
 
 				// Instruction address 0x0000:0x1809, size: 5
-				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 100, this.parent.Var_19d4_Screen1_Rectangle, 0, 100);
+				this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 100, this.parent.Var_19d4_Screen1_Rectangle, 0, 100);
 
 				for (int k = 7; k >= 0; k--)
 				{
@@ -947,12 +947,12 @@ namespace OpenCiv1
 					if (x > -48 && x < 320)
 					{
 						// Instruction address 0x0000:0x184a, size: 5
-						this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle, x, 132, bitmaps[j % 10]);
+						this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle, x, 132, bitmaps[j % 10]);
 					}
 				}
 
 				// Instruction address 0x0000:0x1875, size: 5
-				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 100, 320, 100, this.parent.Var_aa_Screen0_Rectangle, 0, 100);
+				this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 100, 320, 100, this.parent.Var_aa_Screen0_Rectangle, 0, 100);
 
 				while (this.parent.CommonTools.GetTimerValue() < 10)
 				{ }
@@ -998,7 +998,7 @@ namespace OpenCiv1
 				for (int i = 0; i < 10; i++)
 				{
 					// Instruction address 0x0000:0x1943, size: 5
-					bitmaps[i] = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, ((i % 4) * 79) + 1, ((i >> 2) * 64) + 1, 78, 63);
+					bitmaps[i] = this.parent.Graphics.ScreenToBitmap(1, ((i % 4) * 79) + 1, ((i >> 2) * 64) + 1, 78, 63);
 				}
 			}
 			else
@@ -1009,13 +1009,13 @@ namespace OpenCiv1
 				for (int i = 0; i < 10; i++)
 				{
 					// Instruction address 0x0000:0x19a0, size: 5
-					bitmaps[i] = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, ((i % 4) * 75) + 1, ((i >> 2) * 66) + 1, 74, 65);
+					bitmaps[i] = this.parent.Graphics.ScreenToBitmap(1, ((i % 4) * 75) + 1, ((i >> 2) * 66) + 1, 74, 65);
 				}
 			}
 
 			// Draw City View to screen 0
 			// Instruction address 0x0000:0x19d9, size: 5
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 100, 320, 100, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+			this.parent.Graphics.DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 100, 320, 100, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
 
 			for (int i = -48, j = 0; i < 420; i += 3, j++)
 			{
@@ -1024,7 +1024,7 @@ namespace OpenCiv1
 
 				// Draw a lower portion of City View to screen 0
 				// Instruction address 0x0000:0x1a1b, size: 5
-				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 100, this.parent.Var_19d4_Screen1_Rectangle, 0, 100);
+				this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 100, this.parent.Var_19d4_Screen1_Rectangle, 0, 100);
 
 				for (int k = 0; k < 4; k++)
 				{
@@ -1033,14 +1033,14 @@ namespace OpenCiv1
 					if (x > -48 && x < 320)
 					{
 						// Instruction address 0x0000:0x1a6b, size: 5
-						this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
+						this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
 							x, 132 + -6 + (k * 2), bitmaps[(k * 3 + j) % 10]);
 					}				
 				}
 
 				// Draw a lower portion of City View to screen 0
 				// Instruction address 0x0000:0x1a9a, size: 5
-				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 100, 320, 100, this.parent.Var_aa_Screen0_Rectangle, 0, 100);
+				this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 100, 320, 100, this.parent.Var_aa_Screen0_Rectangle, 0, 100);
 
 				while (this.parent.CommonTools.GetTimerValue() < 10)
 				{ }
@@ -1090,11 +1090,11 @@ namespace OpenCiv1
 			for (int i = 0; i < 10; i++)
 			{
 				// Instruction address 0x0000:0x1b56, size: 5
-				bitmaps[i] = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, 1 + ((i % 4) * 79), 1 + ((i >> 2) * 66), 78, 65);
+				bitmaps[i] = this.parent.Graphics.ScreenToBitmap(1, 1 + ((i % 4) * 79), 1 + ((i >> 2) * 66), 78, 65);
 			}
 
 			// Instruction address 0x0000:0x1b94, size: 5
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 100, 320, 100, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+			this.parent.Graphics.DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 100, 320, 100, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
 
 			for (int i = 420, j = 0; i > -48; i -= 3, j++)
 			{
@@ -1102,7 +1102,7 @@ namespace OpenCiv1
 				this.parent.CommonTools.ResetWaitTimer();
 
 				// Instruction address 0x0000:0x1bd5, size: 5
-				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 100, this.parent.Var_19d4_Screen1_Rectangle, 0, 100);
+				this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 100, this.parent.Var_19d4_Screen1_Rectangle, 0, 100);
 
 				for (int k = 0; k < 4; k++)
 				{
@@ -1111,13 +1111,13 @@ namespace OpenCiv1
 					if (x > -48 && x < 320)
 					{
 						// Instruction address 0x0000:0x1c2d, size: 5
-						this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
+						this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
 							x, 132 + -6 + (k * 2), bitmaps[(k * 3 + j) % 10]);
 					}
 				}
 
 				// Instruction address 0x0000:0x1c5c, size: 5
-				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 100, 320, 100, this.parent.Var_aa_Screen0_Rectangle, 0, 100);
+				this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 100, 320, 100, this.parent.Var_aa_Screen0_Rectangle, 0, 100);
 
 				while (this.parent.CommonTools.GetTimerValue() < 10)
 				{ }

@@ -96,13 +96,13 @@ namespace OpenCiv1
 			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "CBACK.PIC", true);
 
 			// Instruction address 0x0000:0x00bd, size: 5
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+			this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 
 			// Instruction address 0x0000:0x00d2, size: 5
 			this.parent.MenuBoxDialog.F0_2d05_0031_ShowMenuBox(this.parent.LanguageTools.F0_2f4d_044f_GetTextFromKingSection("*PALACE"), 20, 16, true, false, true);
 
 			// Instruction address 0x0000:0x00fa, size: 5
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+			this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 
 			// Instruction address 0x0000:0x011a, size: 5
 			//this.oParent.Graphics.F0_VGA_07d8_DrawImage(this.oParent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.oParent.Var_19d4_Screen1_Rectangle, 0, 0);
@@ -264,7 +264,7 @@ namespace OpenCiv1
 				}
 
 				// Instruction address 0x0000:0x032b, size: 5
-				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+				this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 
 				// Instruction address 0x0000:0x0347, size: 5
 				int newPalaceLevel = this.parent.CommonTools.CheckValueRange(player.PalaceLevels[selectedPalaceSection] + 1, 1, 4);
@@ -335,12 +335,12 @@ namespace OpenCiv1
 
 									xPosition -= ((bitmap.Width + rect.Right) + (bitmap1.Width + rect1.Left)) / 2;
 
-									this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, 
+									this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, 
 										xPosition, yMedian - bitmap.Height + rect.Bottom, bitmapID);
 
 									xPosition += bitmap.Width + rect.Right + rect1.Left;
 
-									this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+									this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 										xPosition, yMedian - bitmap1.Height + rect1.Bottom, bitmapID1);
 								}
 								else
@@ -350,7 +350,7 @@ namespace OpenCiv1
 									GBitmap bitmap = this.parent.Graphics.Bitmaps.GetValueByKey(bitmapID);
 									GRectangle rect = bitmapOffsets[newPalaceLevel, i, 3];
 
-									this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+									this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 										xPosition - bitmap.Width / 2,
 										yMedian - bitmap.Height + rect.Bottom, bitmapID);
 								}
@@ -365,7 +365,7 @@ namespace OpenCiv1
 									GBitmap bitmap = this.parent.Graphics.Bitmaps.GetValueByKey(bitmapID);
 									GRectangle rect = bitmapOffsets[newPalaceLevel, i, 2];
 
-									this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+									this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 										xPosition - bitmap.Width / 2,
 										yMedian - bitmap.Height + rect.Bottom, bitmapID);
 								}
@@ -378,13 +378,13 @@ namespace OpenCiv1
 
 									xPosition -= bitmap.Width + rect.Width;
 
-									this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+									this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 										xPosition,
 										yMedian - bitmap.Height + rect.Bottom, bitmapID);
 
 									xPosition += bitmap.Width + rect.Right + rect.Left;
 
-									this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+									this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 										xPosition,
 										yMedian - bitmap.Height + rect.Bottom, bitmapID);
 								}
@@ -408,12 +408,12 @@ namespace OpenCiv1
 
 									xPosition -= ((bitmap.Width + rect.Right) + (bitmap1.Width + rect1.Left)) / 2;
 
-									this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+									this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 										xPosition, yMedian - bitmap.Height + rect.Bottom, bitmapID);
 
 									xPosition += bitmap.Width + rect.Right + rect1.Left;
 
-									this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+									this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 										xPosition, yMedian - bitmap1.Height + rect1.Bottom, bitmapID1);
 								}
 								else
@@ -423,7 +423,7 @@ namespace OpenCiv1
 									GBitmap bitmap = this.parent.Graphics.Bitmaps.GetValueByKey(bitmapID);
 									GRectangle rect = bitmapOffsets[newPalaceLevel, i, 4];
 
-									this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+									this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 										xPosition - bitmap.Width / 2,
 										yMedian - bitmap.Height + rect.Bottom, bitmapID);
 								}
@@ -438,7 +438,7 @@ namespace OpenCiv1
 									GBitmap bitmap = this.parent.Graphics.Bitmaps.GetValueByKey(bitmapID);
 									GRectangle rect = bitmapOffsets[newPalaceLevel, i, 2];
 
-									this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+									this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 										xPosition - bitmap.Width / 2,
 										yMedian - bitmap.Height + rect.Bottom, bitmapID);
 								}
@@ -451,13 +451,13 @@ namespace OpenCiv1
 
 									xPosition -= bitmap.Width + rect.Width;
 
-									this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+									this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 										xPosition,
 										yMedian - bitmap.Height + rect.Bottom, bitmapID);
 
 									xPosition += bitmap.Width + rect.Right + rect.Left;
 
-									this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+									this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 										xPosition,
 										yMedian - bitmap.Height + rect.Bottom, bitmapID);
 								}
@@ -469,7 +469,7 @@ namespace OpenCiv1
 							GBitmap centerBitmap = this.parent.Graphics.Bitmaps.GetValueByKey(centerBitmapID);
 							GRectangle centerRect = bitmapOffsets[newPalaceLevel, i, 0];
 
-							this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, 
+							this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, 
 								xPosition - ((centerBitmap.Width + centerRect.Width) / 2 + centerRect.Left),
 								yMedian - centerBitmap.Height + centerRect.Bottom, centerBitmapID);
 						}
@@ -507,7 +507,7 @@ namespace OpenCiv1
 					F17_0000_07ec_DrawPalace(player, false);
 
 					// Instruction address 0x0000:0x073f, size: 5
-					this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+					this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 				}
 
 				player.PalaceLevels[selectedPalaceSection] = (short)newPalaceLevel;
@@ -519,7 +519,7 @@ namespace OpenCiv1
 				this.parent.CommonTools.ClearKeyboardAndMouseEvents();
 
 				// Instruction address 0x0000:0x0780, size: 5
-				this.parent.Graphics.F0_VGA_06b7_DrawScreenToScreen0WithEffect(1);
+				this.parent.Graphics.DrawScreenToScreen0WithEffect(1);
 
 				// Instruction address 0x0000:0x078d, size: 5
 				this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
@@ -627,13 +627,13 @@ namespace OpenCiv1
 							int xLocation1 = xPosition - (bitmap.Width - rect.Width) - bitmap1.Width / 2;
 
 							// with y offset of -2 we want to make a distinction and an appearance of perspective
-							this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xLocation1,
+							this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xLocation1,
 								yMedian - bitmap1.Height - 2, bitmapID1);
 
 							leftTowerPerspective = true;
 						}
 
-						this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xPosition - bitmap.Width - rect.Right,
+						this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xPosition - bitmap.Width - rect.Right,
 							yMedian - bitmap.Height + rect.Bottom, bitmapID);
 
 						xPosition -= bitmap.Width - rect.Width;
@@ -649,7 +649,7 @@ namespace OpenCiv1
 							GBitmap bitmap = this.parent.Graphics.Bitmaps.GetValueByKey(bitmapID);
 							GRectangle rect = bitmapOffsets[player.PalaceLevels[i], player.PalaceTypes[i], (shadow || i == 2) ? 1 : 2];
 
-							this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xPosition - bitmap.Width - rect.Right,
+							this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xPosition - bitmap.Width - rect.Right,
 								yMedian - bitmap.Height + rect.Bottom, bitmapID);
 
 							xPosition -= bitmap.Width - rect.Width;
@@ -662,7 +662,7 @@ namespace OpenCiv1
 						GBitmap bitmap = this.parent.Graphics.Bitmaps.GetValueByKey(bitmapID);
 						GRectangle rect = bitmapOffsets[player.PalaceLevels[i], player.PalaceTypes[i], 3];
 
-						this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xPosition - bitmap.Width - rect.Right,
+						this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xPosition - bitmap.Width - rect.Right,
 							yMedian - bitmap.Height + rect.Bottom, bitmapID);
 
 						xPosition -= bitmap.Width - rect.Width;
@@ -701,13 +701,13 @@ namespace OpenCiv1
 							int xLocation1 = xPosition + (bitmap.Width + rect.Width) - bitmap1.Width / 2;
 
 							// with y offset of -2 we want to make a distinction and an appearance of perspective
-							this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xLocation1,
+							this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xLocation1,
 								yMedian - bitmap1.Height - 2, bitmapID1);
 
 							rightTowerPerspective = true;
 						}
 
-						this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xPosition + rect.Right,
+						this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xPosition + rect.Right,
 							yMedian - bitmap.Height + rect.Bottom, bitmapID);
 
 						xPosition += bitmap.Width + rect.Width;
@@ -723,7 +723,7 @@ namespace OpenCiv1
 							GBitmap bitmap = this.parent.Graphics.Bitmaps.GetValueByKey(bitmapID);
 							GRectangle rect = bitmapOffsets[player.PalaceLevels[i], player.PalaceTypes[i], 2];
 
-							this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xPosition + rect.Right,
+							this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xPosition + rect.Right,
 								yMedian - bitmap.Height + rect.Bottom, bitmapID);
 
 							xPosition += bitmap.Width + rect.Width;
@@ -736,7 +736,7 @@ namespace OpenCiv1
 						GBitmap bitmap = this.parent.Graphics.Bitmaps.GetValueByKey(bitmapID);
 						GRectangle rect = bitmapOffsets[player.PalaceLevels[i], player.PalaceTypes[i], 4];
 
-						this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xPosition + rect.Right,
+						this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xPosition + rect.Right,
 							yMedian - bitmap.Height + rect.Bottom, bitmapID);
 
 						xPosition += bitmap.Width + rect.Width;
@@ -747,7 +747,7 @@ namespace OpenCiv1
 			// Draw Center section
 			xPosition = xMedian - (centerBitmap.Width + centerRect.Width) / 2 - centerRect.Left;
 
-			this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xPosition,
+			this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xPosition,
 				yMedian - centerBitmap.Height + centerRect.Bottom + player.PalaceLevels[4], centerBitmapID);
 
 			FreePalaceBitmaps();
@@ -761,7 +761,7 @@ namespace OpenCiv1
 					int bitmapID = this.parent.ImageTools.F0_2fa1_044c_LoadIcon($"CBRUSH{(char)('.' + (player.PalaceLevels[9] * 2))}.PIC");
 
 					// Instruction address 0x0000:0x0c2e, size: 5
-					this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 						0, ((player.PalaceLevels[9] <= 1) ? 105 : 94), bitmapID);
 
 					this.parent.Graphics.FreeResource(bitmapID, "DrawPalace 3");
@@ -773,7 +773,7 @@ namespace OpenCiv1
 					int bitmapID = this.parent.ImageTools.F0_2fa1_044c_LoadIcon($"CBRUSH{(char)('/' + (player.PalaceLevels[11] * 2))}.PIC");
 
 					// Instruction address 0x0000:0x0c6f, size: 5
-					this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 						184, ((player.PalaceLevels[11] <= 1) ? 105 : 94), bitmapID);
 
 					this.parent.Graphics.FreeResource(bitmapID, "DrawPalace 3");

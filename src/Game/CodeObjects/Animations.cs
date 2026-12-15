@@ -29,7 +29,7 @@ namespace OpenCiv1
 			for (int i = 0; i < 28; i++)
 			{
 				// Instruction address 0x0000:0x09ca, size: 5
-				bitmaps[i] = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, ((i % 7) * 45) + 1, ((i / 7) * 45) + 1, 44, 44);
+				bitmaps[i] = this.parent.Graphics.ScreenToBitmap(1, ((i % 7) * 45) + 1, ((i / 7) * 45) + 1, 44, 44);
 			}
 
 			x = this.parent.CommonTools.CheckValueRange(this.parent.MapManagement.AdjustXPosition(x - this.parent.Var_d4cc_MapViewX) * 16 + 66, 80, 276);
@@ -39,19 +39,19 @@ namespace OpenCiv1
 			this.parent.CommonTools.PlayTune(42, 0);
 
 			// Instruction address 0x0000:0x0a62, size: 5
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, x, y, 44, 44, this.parent.Var_19d4_Screen1_Rectangle, x, y);
+			this.parent.Graphics.DrawImage(this.parent.Var_aa_Screen0_Rectangle, x, y, 44, 44, this.parent.Var_19d4_Screen1_Rectangle, x, y);
 
 			for (int i = 0; i < 35; i++)
 			{
 				if (i >= 28)
 				{
 					// Instruction address 0x0000:0x0a86, size: 5
-					this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, x, y, bitmaps[i - 7]);
+					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, x, y, bitmaps[i - 7]);
 				}
 				else
 				{
 					// Instruction address 0x0000:0x0a86, size: 5
-					this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, x, y, bitmaps[i]);
+					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, x, y, bitmaps[i]);
 				}
 
 				if (this.parent.GlobalPreferences.Debug.FastMode)
@@ -64,7 +64,7 @@ namespace OpenCiv1
 				}
 
 				// Instruction address 0x0000:0x0ab3, size: 5
-				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, x, y, 44, 44, this.parent.Var_aa_Screen0_Rectangle, x, y);
+				this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, x, y, 44, 44, this.parent.Var_aa_Screen0_Rectangle, x, y);
 			}
 
 			// Instruction address 0x0000:0x0ad2, size: 5
@@ -97,7 +97,7 @@ namespace OpenCiv1
 			for (int i = 0; i < 4; i++)
 			{
 				// Instruction address 0x0000:0x0f07, size: 5
-				bitmaps[i] = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, 1, (i * 16) + 1, 47, 15);
+				bitmaps[i] = this.parent.Graphics.ScreenToBitmap(1, 1, (i * 16) + 1, 47, 15);
 			}
 
 			// Instruction address 0x0000:0x0f2d, size: 5
@@ -110,7 +110,7 @@ namespace OpenCiv1
 			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "HILL.PIC", true);
 
 			// Instruction address 0x0000:0x0f74, size: 5
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+			this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 
 			this.parent.Var_aa_Screen0_Rectangle.FontID = 6;
 
@@ -121,7 +121,7 @@ namespace OpenCiv1
 			this.parent.Var_aa_Screen0_Rectangle.FontID = 1;
 
 			// Instruction address 0x0000:0x0ff5, size: 5
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 120, 320, 40, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+			this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 120, 320, 40, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
 
 			// Instruction address 0x0000:0x1002, size: 5
 			this.parent.CommonTools.ClearKeyboardAndMouseEvents();
@@ -132,17 +132,17 @@ namespace OpenCiv1
 				this.parent.CommonTools.ResetWaitTimer();
 
 				// Instruction address 0x0000:0x103a, size: 5
-				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 40, this.parent.Var_19d4_Screen1_Rectangle, 0, 120);
+				this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 40, this.parent.Var_19d4_Screen1_Rectangle, 0, 120);
 
 				for (int j = 0; j < 4; j++)
 				{
 					// Instruction address 0x0000:0x1070, size: 5
-					this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
+					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_19d4_Screen1_Rectangle,
 						(13 * j) + i, ((10 * j) & 0xf) + 120, bitmaps[(j + i) % 4]);
 				}
 
 				// Instruction address 0x0000:0x109f, size: 5
-				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 120, 320, 40, this.parent.Var_aa_Screen0_Rectangle, 0, 120);
+				this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 120, 320, 40, this.parent.Var_aa_Screen0_Rectangle, 0, 120);
 
 				while (this.parent.CommonTools.GetTimerValue() < 10)
 				{ }

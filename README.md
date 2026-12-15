@@ -43,6 +43,7 @@ Microprose, Firaxis Games or Take-Two Interactive Software.</li>
 <p>As a result, we've introduced bug fixes and gameplay adjustments that won't be to everyone's taste. Some of these changes address long-standing problems. Others are intentional departures from the original design, made with full awareness that they diverge from how the game once behaved.</p>
 <p><b>If you are seeking a completely faithful replica of the game, this project may not be the right fit for you.</b></p>
 <p>If, on the other hand, you're open to a version that keeps the spirit of the original while smoothing out some of its rougher edges, you're very much in the right place.</p>
+<p>You can see the <a href="https://codeberg.org/rhorvat/OpenCivOne/src/branch/master/CONTRIBUTING/changes.md">Current important changes</a> made to the game engine.</p>
 
 ## Project reviews
 
@@ -70,9 +71,8 @@ What this project will not do:
 
 ## Current status
 
-<p><b>The game is in working state</b>, but you have to legally own the Original game (the .txt, .pic and .pal files have to be present).</p>
-<p>The part of the game assembly code is emulated with Virtual CPU, and the rest of the code has been rewritten from scratch until all of the code is replaced with new copyright free code.
-The other resources (like graphics, music and text) will also be completely replaced with copyright free resources before publishing the complete game.</p>
+<p><b>The game is in working state</b>, but you have to legally own the Original game
+(the .txt, .pic and .pal files have to be present).</p>
 
 ## How to Contribute to this project
 

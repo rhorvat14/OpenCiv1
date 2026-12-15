@@ -14,11 +14,13 @@ namespace OpenCiv1
 		/// </summary>
 		private int GetMapUnitRoles(int x, int y)
 		{
-			if (y < 0 || y >= MapUnitRoles.GetLength(1))
-				return 0xff;
+			x = this.parent.MapManagement.AdjustXPosition(x);
+			if (!this.parent.MapManagement.ValidateMapCoordinates(x, y))
+				return -1;
 
-			return MapUnitRoles[((x % 20) + 20) % 20, y];
+			return MapUnitRoles[x / 4, y / 4];
 		}
+
 		public int AIPlayerFlags = 0;
 		public bool MakeContactWithPlayer = false;
 
@@ -31,11 +33,10 @@ namespace OpenCiv1
 		/// Recalculate statistics and policies for an AI player
 		/// </summary>
 		/// <param name="playerID"></param>
-		public void F0_25fb_0004_RecalculateStatsAndPolicies(int playerID)
+		public void RecalculateStatsAndPolicies(int playerID)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_25fb_0004({playerID})");
 
-			// function body
 			int[] unitThresholds = new int[32];
 
 			for (int i = 0; i < 16; i++)
@@ -45,9 +46,9 @@ namespace OpenCiv1
 				this.parent.GameData.Players[playerID].Continents[i].Attack = 0;
 			}
 
-			for (int i = 0; i < 20; i++)
+			for (int i = 0; i < MapUnitRoles.GetLength(0); i++)
 			{
-				for (int j = 0; j < 13; j++)
+				for (int j = 0; j < MapUnitRoles.GetLength(1); j++)
 				{
 					MapUnitRoles[i, j] = 0;
 				}
@@ -83,7 +84,6 @@ namespace OpenCiv1
 					if (this.parent.MapManagement.GetTerrainType(this.parent.GameData.Players[playerID].Units[i].Position.X,
 						this.parent.GameData.Players[playerID].Units[i].Position.Y) != TerrainTypeEnum.Water)
 					{
-						// Instruction address 0x25fb:0x0110, size: 5
 						int groupID = this.parent.MapManagement.F0_2aea_1942_GetGroupID(
 							this.parent.GameData.Players[playerID].Units[i].Position.X, this.parent.GameData.Players[playerID].Units[i].Position.Y);
 
@@ -131,14 +131,12 @@ namespace OpenCiv1
 								{
 									if (this.parent.GameData.Cities[i].HasImprovement(ImprovementEnum.CityWalls))
 									{
-										// Instruction address 0x25fb:0x0264, size: 3
 										PlayerAddUnitPolicy(playerID,
 											this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y,
 											UnitStrategyTypeEnum.LandAttack, 3);
 									}
 									else
 									{
-										// Instruction address 0x25fb:0x0264, size: 3
 										PlayerAddUnitPolicy(playerID,
 											this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y,
 											UnitStrategyTypeEnum.LandAttack, 5);
@@ -189,14 +187,12 @@ namespace OpenCiv1
 					{
 						if (this.parent.GameData.Cities[i].PlayerID == playerID)
 						{
-							// Instruction address 0x25fb:0x03e4, size: 3
 							PlayerAddUnitPolicy(playerID,
 								this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y,
 								UnitStrategyTypeEnum.Defense, 4);
 						}
 						else
 						{
-							// Instruction address 0x25fb:0x03e4, size: 3
 							PlayerAddUnitPolicy(playerID,
 								this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y,
 								UnitStrategyTypeEnum.Defense, 2);
@@ -207,9 +203,9 @@ namespace OpenCiv1
 
 			this.parent.GameData.Players[playerID].MapCellCount = 0;
 
-			for (int i = 0; i < 20; i++)
+			for (int i = 0; i < MapUnitRoles.GetLength(0); i++)
 			{
-				for (int j = 0; j < 13; j++)
+				for (int j = 0; j < MapUnitRoles.GetLength(1); j++)
 				{
 					if (MapUnitRoles[i, j] != 0)
 					{
@@ -218,7 +214,7 @@ namespace OpenCiv1
 				}
 			}
 
-			// !!! Should the polar caps have no strategy? They should be unsuitable for settling
+			// !!! Should polar caps have strategy? They should be unsuitable for settling
 			this.parent.GameData.Players[playerID].Continents[0].Strategy = UnitStrategyTypeEnum.Settle;
 			this.parent.GameData.Players[playerID].Continents[15].Strategy = UnitStrategyTypeEnum.Settle;
 
@@ -332,8 +328,7 @@ namespace OpenCiv1
 				{
 					if ((this.parent.GameData.PlayerFlags & (0x1 << playerID)) == 0)
 					{
-						// Instruction address 0x25fb:0x0797, size: 3
-						F0_25fb_3459_PlayerChangeCityProductionForSameContinent(playerID, i);
+						playerChangeCityProductionForSameContinent(playerID, i);
 					}
 				}
 
@@ -349,30 +344,26 @@ namespace OpenCiv1
 				if (playerID != this.parent.GameData.HumanPlayerID &&
 					this.parent.GameData.Players[playerID].SettlerCount == 0 && this.parent.GameData.Players[playerID].CityCount == 0)
 				{
-					this.parent.StartGameMenu.F5_0000_0e6c_TestIfAIPlayerIsDestroyed(playerID, -1);
+					this.parent.StartGameMenu.TestIfAIPlayerIsDestroyed(playerID, -1);
 				}
 
 				if (((playerID + this.parent.GameData.TurnCount) & 0x7) == 0)
 				{
 					if (this.parent.Var_e3c2 > 0)
 					{
-						// Instruction address 0x25fb:0x08b9, size: 5
 						this.parent.Diplomacy.F0_2517_04a1_ChangeCurrentGovernment(playerID, GovernmentTypeEnum.Despotism);
 					}
 					else if (this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, TechnologyAdvanceEnum.TheRepublic) && this.parent.Var_db42 >= 0)
 					{
-						// Instruction address 0x25fb:0x08b9, size: 5
 						this.parent.Diplomacy.F0_2517_04a1_ChangeCurrentGovernment(playerID, GovernmentTypeEnum.Republic);
 					}
 					else if (this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, TechnologyAdvanceEnum.Communism) && 
 						this.parent.GameData.Players[playerID].CityCount > 10)
 					{
-						// Instruction address 0x25fb:0x08b9, size: 5
 						this.parent.Diplomacy.F0_2517_04a1_ChangeCurrentGovernment(playerID, GovernmentTypeEnum.Communist);
 					}
 					else if (this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, TechnologyAdvanceEnum.Monarchy))
 					{
-						// Instruction address 0x25fb:0x08b9, size: 5
 						this.parent.Diplomacy.F0_2517_04a1_ChangeCurrentGovernment(playerID, GovernmentTypeEnum.Monarchy);
 					}
 				}
@@ -504,7 +495,6 @@ namespace OpenCiv1
 						}
 						else
 						{
-							// Instruction address 0x25fb:0x09ed, size: 5
 							this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID, i);
 						}
 					}
@@ -522,13 +512,11 @@ namespace OpenCiv1
 		{
 			//this.oCPU.Log.EnterBlock($"F0_25fb_0c9d({playerID}, {unitID})");
 
-			// function body
 			int playerIDBit = (0x1 << playerID);
 
 			if (playerID == 0)
 			{
-				// Instruction address 0x25fb:0x0cc6, size: 3
-				return F0_25fb_362d_MoveBarbarianUnit(playerID, unitID);
+				return MoveBarbarianUnit(playerID, unitID);
 			}
 			else
 			{
@@ -554,7 +542,6 @@ namespace OpenCiv1
 						if (this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Units[i].UnitType == UnitTypeEnum.Bomber &&
 							(this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Units[i].VisibleByPlayer & playerIDBit) != 0)
 						{
-							// Instruction address 0x25fb:0x0d96, size: 5
 							int distance = this.parent.MapManagement.GetDistance(
 								unit.Position, this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Units[i].Position);
 
@@ -583,11 +570,9 @@ namespace OpenCiv1
 								{
 									if (this.parent.GameData.Cities[i].PlayerID == playerID)
 									{
-										// Instruction address 0x25fb:0x0e55, size: 5
 										if (this.parent.GameData.Units[(int)unit.UnitType].MoveCount >=
 											this.parent.MapManagement.GetDistance(unit.Position, this.parent.GameData.Cities[i].Position))
 										{
-											// Instruction address 0x25fb:0x0ec1, size: 5
 											int distance = this.parent.MapManagement.GetDistance(
 												this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Units[selectedUnitID].Position,
 												this.parent.GameData.Cities[i].Position);
@@ -664,7 +649,6 @@ namespace OpenCiv1
 
 										if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY))
 										{
-											// Instruction address 0x25fb:0x1044, size: 5
 											int cellOwnerPlayerID = this.parent.MapManagement.F0_2aea_14e0_GetCellActiveUnitPlayerID(newX, newY);
 
 											if (cellOwnerPlayerID != -1)
@@ -738,12 +722,10 @@ namespace OpenCiv1
 						if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY) &&
 							this.parent.MapManagement.F0_2aea_14e0_GetCellActiveUnitPlayerID(newX, newY) == -1)
 						{
-							// Instruction address 0x25fb:0x1253, size: 5
 							this.parent.MapManagement.F0_2aea_1412_SetCellActivePlayerID(unitX, unitY, playerID, unitID);
 
 							unit.Position =new(newX, newY);
 
-							// Instruction address 0x25fb:0x1275, size: 5
 							this.parent.MapManagement.F0_2aea_13cb_SetCellPlayerID(newX, newY, playerID, unitID);
 
 							if (this.parent.GameData.Cities[nearestCityID].PlayerID == this.parent.GameData.HumanPlayerID)
@@ -769,7 +751,6 @@ namespace OpenCiv1
 							return '\x0';
 						}
 
-						// Instruction address 0x25fb:0x12ff, size: 5
 						this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID, unitID);
 
 						return ' ';
@@ -780,11 +761,9 @@ namespace OpenCiv1
 
 				if (unitRoleType == UnitStrategyTypeEnum.Settle)
 				{
-					// Instruction address 0x25fb:0x131b, size: 3
-					F0_25fb_3401_PlayerClearContinentPolicies(playerID, UnitStrategyTypeEnum.Settle, unitX, unitY, 0);
+					PlayerClearContinentPolicies(playerID, UnitStrategyTypeEnum.Settle, unitX, unitY, 0);
 				}
 			
-				// Instruction address 0x25fb:0x132f, size: 5
 				int ownerPlayerID = this.parent.MapManagement.GetPlayerLandOwnership(unitX, unitY);
 
 				if (ownerPlayerID != 0)
@@ -803,7 +782,6 @@ namespace OpenCiv1
 
 							if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY))
 							{
-								// Instruction address 0x25fb:0x138d, size: 5
 								int newOwnerPlayerID = this.parent.MapManagement.GetPlayerLandOwnership(newX, newY);
 
 								if (newOwnerPlayerID > ownerPlayerID)
@@ -838,13 +816,11 @@ namespace OpenCiv1
 								return 'b';
 							}
 
-							// Instruction address 0x25fb:0x142e, size: 3
 							AddPlayerContinentPolicy(playerID, unitX, unitY, UnitStrategyTypeEnum.Settle, 2);
 						}
 					}
 				}
 
-				// Instruction address 0x25fb:0x148e, size: 5
 				int buildScore = this.parent.MapManagement.GetBuildLocationScore(unitX, unitY);
 
 				if (unitRoleType == UnitStrategyTypeEnum.Settle &&
@@ -870,7 +846,6 @@ namespace OpenCiv1
 
 							unit.UnitType = UnitTypeEnum.Diplomat;
 
-							// Instruction address 0x25fb:0x150c, size: 5
 							int selectedUnitID = this.parent.UnitManagement.F0_1866_1089_GetBestDefenseUnitInStack(playerID, unitID);
 
 							unit.UnitType = unitType1;
@@ -898,12 +873,10 @@ namespace OpenCiv1
 								}
 							}
 
-							// Instruction address 0x25fb:0x158c, size: 5
 							int sameUnitRoleCount = this.parent.UnitManagement.F0_1866_1380_GetStackUnitCount(playerID, unitID, UnitStrategyTypeEnum.Defense);
 
 							if ((this.parent.GameData.Cities[nearestCityID].ActualSize / settleCoefficient) + 1 > sameUnitRoleCount)
 							{
-								// Instruction address 0x25fb:0x15bf, size: 3
 								PlayerAddUnitPolicy(playerID, unitX, unitY, UnitStrategyTypeEnum.Defense, 2);
 							}
 
@@ -938,7 +911,6 @@ namespace OpenCiv1
 					}
 					else if (nearestUnitDistance > 0 && unitRoleType != UnitStrategyTypeEnum.Settle)
 					{
-						// Instruction address 0x25fb:0x16ad, size: 3
 						PlayerAddUnitPolicy(playerID, unitX, unitY, UnitStrategyTypeEnum.Defense, 4);
 
 						return ' ';
@@ -988,15 +960,11 @@ namespace OpenCiv1
 							if (this.parent.GameData.Cities[i].Status != CityStatusEnum.Invalid && this.parent.GameData.Cities[i].PlayerID == playerID &&
 								(this.parent.GameData.Cities[i].Status & CityStatusEnum.WaterAccess) != CityStatusEnum.None)
 							{
-								// Instruction address 0x25fb:0x179d, size: 5
 								int distance = this.parent.MapManagement.GetDistance(unitX, unitY, this.parent.GameData.Cities[i].Position);
-
-								// Instruction address 0x25fb:0x17b4, size: 5
 								int cityGroupID = this.parent.MapManagement.F0_2aea_1942_GetGroupID(this.parent.GameData.Cities[i].Position);
 
 								if (this.parent.GameData.Players[playerID].Continents[cityGroupID].Attack >= 16)
 								{
-									// Instruction address 0x25fb:0x1814, size: 5
 									int activeUnitID = this.parent.MapManagement.F0_2aea_1458_GetCellActiveUnitID(
 										this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y);
 
@@ -1033,19 +1001,16 @@ namespace OpenCiv1
 						{
 							if (currentContinentStrategy != UnitStrategyTypeEnum.Settle)
 							{
-								// Instruction address 0x25fb:0x191c, size: 3
 								PlayerAddUnitPolicy(playerID, unit.GoToDestination.X, unit.GoToDestination.Y, UnitStrategyTypeEnum.Settle, (short)newContinentPolicy);
 							}
 
 							if (currentContinentStrategy != UnitStrategyTypeEnum.Defense)
 							{
-								// Instruction address 0x25fb:0x194f, size: 3
 								PlayerAddUnitPolicy(playerID, unit.GoToDestination.X, unit.GoToDestination.Y, UnitStrategyTypeEnum.Defense, (short)newContinentPolicy);
 							}
 
 							if (currentContinentStrategy != UnitStrategyTypeEnum.LandAttack)
 							{
-								// Instruction address 0x25fb:0x1985, size: 3
 								PlayerAddUnitPolicy(playerID, unit.GoToDestination.X, unit.GoToDestination.Y, UnitStrategyTypeEnum.LandAttack, (short)newContinentPolicy);
 							}
 						}
@@ -1058,14 +1023,12 @@ namespace OpenCiv1
 							{
 								direction = this.parent.MoveDirections[i];
 
-								// Instruction address 0x25fb:0x1a7b, size: 5
 								int newX = this.parent.MapManagement.AdjustXPosition(unitX + direction.X);
 								int newY = unitY + direction.Y;
 
 								if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY) &&
 									this.parent.MapManagement.GetTerrainType(newX, newY) != TerrainTypeEnum.Water)
 								{
-									// Instruction address 0x25fb:0x1a94, size: 5
 									int unitPlayerID = this.parent.MapManagement.F0_2aea_14e0_GetCellActiveUnitPlayerID(newX, newY);
 
 									if ((unitPlayerID == -1 || unitPlayerID == playerID) &&
@@ -1096,8 +1059,7 @@ namespace OpenCiv1
 											{
 												if (unit.RemainingMoves > 3)
 												{
-													// Instruction address 0x25fb:0x1c0f, size: 3
-													int newDirection = F0_25fb_3521_UnitChooseNewDirection(playerID, unitX, unitY);
+													int newDirection = UnitChooseNewDirection(playerID, unitX, unitY);
 
 													if (newDirection > 0)
 													{
@@ -1107,7 +1069,6 @@ namespace OpenCiv1
 
 												if (this.parent.GameData.Players[playerID].Continents[newGroupID].Strategy == UnitStrategyTypeEnum.LandAttack)
 												{
-													// Instruction address 0x25fb:0x19c4, size: 3
 													PlayerAddUnitPolicy(playerID, unitX, unitY, UnitStrategyTypeEnum.SeaAttack, 5);
 												}
 
@@ -1134,7 +1095,6 @@ namespace OpenCiv1
 
 								if (unit.GoToDestination.X != -1 && this.parent.MapManagement.GetTerrainType(newX, newY) == TerrainTypeEnum.Water)
 								{
-									// Instruction address 0x25fb:0x1c31, size: 3
 									PlayerAddUnitPolicy(playerID, newX, newY, UnitStrategyTypeEnum.SeaAttack, 3);
 								}
 							}
@@ -1155,7 +1115,6 @@ namespace OpenCiv1
 									{
 										if (this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].Ranking < 7 || cityPlayerID == this.parent.GameData.HumanPlayerID)
 										{
-											// Instruction address 0x25fb:0x1d02, size: 5
 											int currentDistance = this.parent.MapManagement.GetDistance(unitX, unitY, this.parent.GameData.Cities[i].Position);
 
 											if (currentDistance < minimumDistance)
@@ -1182,12 +1141,10 @@ namespace OpenCiv1
 								{
 									if (this.parent.GameData.Cities[i].Status != CityStatusEnum.Invalid && this.parent.GameData.Cities[i].PlayerID == playerID)
 									{
-										// Instruction address 0x25fb:0x1dcc, size: 5
 										int currentDistance = this.parent.MapManagement.GetDistance(unitX, unitY, this.parent.GameData.Cities[i].Position);
 
 										if (currentDistance >= 8)
 										{
-											// Instruction address 0x25fb:0x1df3, size: 5
 											int newGroupID = this.parent.MapManagement.F0_2aea_1942_GetGroupID(this.parent.GameData.Cities[i].Position);
 
 											if (newGroupID != selectedGroupID && this.parent.GameData.Players[playerID].Continents[newGroupID].Strategy != UnitStrategyTypeEnum.SeaTransport)
@@ -1212,16 +1169,16 @@ namespace OpenCiv1
 							{
 								for (int i = 2; i < 24; i++)
 								{
-									direction = this.parent.MoveDirections[this.parent.GameRNG.Next(9)];
+									direction = this.parent.MoveDirections[this.parent.GameRNG.Next(8) + 1];
 
-									// Instruction address 0x25fb:0x1ed9, size: 5
 									int newX = this.parent.MapManagement.AdjustXPosition((direction.X * i) + unit.Position.X);
 									int newY = (direction.Y * i) + unit.Position.Y;
 
-									if (newY > 2 && newY < 47 && this.parent.MapManagement.GetTerrainType(newX, newY) != TerrainTypeEnum.Water &&
+									if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY) && 
+										this.parent.MapManagement.GetTerrainType(newX, newY) != TerrainTypeEnum.Water &&
 										this.parent.GameData.Players[playerID].Continents[this.parent.MapManagement.F0_2aea_1942_GetGroupID(newX, newY)].CityCount == 0)
 									{
-										unit.GoToDestination =new(newX, newY);
+										unit.GoToDestination = new(newX, newY);
 										break;
 									}
 								}
@@ -1245,7 +1202,6 @@ namespace OpenCiv1
 					{
 						if (nearestUnitDistance > 1)
 						{
-							// Instruction address 0x25fb:0x1fd9, size: 3
 							PlayerAddUnitPolicy(playerID, unitX, unitY, UnitStrategyTypeEnum.Defense, 2);
 						}
 
@@ -1261,7 +1217,6 @@ namespace OpenCiv1
 								{
 									if ((this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit1) != RuleDebugFlagEnum.None)
 									{
-										// Instruction address 0x25fb:0x2070, size: 5
 										TerrainImprovementFlagsEnum preferredImprovement = this.parent.PlayerTurn.F0_1403_3f68_GetPreferredImprovement(unitX, unitY);
 
 										if (preferredImprovement == TerrainImprovementFlagsEnum.Irrigation)
@@ -1278,7 +1233,6 @@ namespace OpenCiv1
 											return 'm';
 										}
 
-										// Instruction address 0x25fb:0x2088, size: 5
 										TerrainImprovementFlagsEnum terrainImprovements = this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(unitX, unitY);
 
 										// Build a road on a cell that does not have one yet, when the cell is
@@ -1320,7 +1274,7 @@ namespace OpenCiv1
 							return '\x0';
 						}
 
-						if (nearestCityDistance <= 1 && this.parent.GameData.Cities[nearestCityID].PlayerID == playerID && 
+						if (nearestCityDistance <= 1 && this.parent.GameData.Cities[nearestCityID].PlayerID == playerID &&
 							(this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit1) != RuleDebugFlagEnum.None)
 						{
 							for (int i = 1; i < 9; i++)
@@ -1429,30 +1383,22 @@ namespace OpenCiv1
 							return '\x0';
 						}
 
-						// Instruction address 0x25fb:0x243c, size: 5
-						direction = this.parent.MoveDirections[this.parent.GameRNG.Next(20) + 1];
+						direction = this.parent.MoveDirections[this.parent.GameRNG.Next(24) + 1];
 
 						int newX = this.parent.MapManagement.AdjustXPosition(unit.Position.X + direction.X);
 						int newY = unit.Position.Y + direction.Y;
 
-						if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY))
+						if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY) && (GetMapUnitRoles(newX, newY) & 0x3) == 0)
 						{
-							newX = (unit.Position.X / 4) + direction.X;
-							newY = (unit.Position.Y / 4) + direction.Y;
+							unit.GoToDestination = new(newX, newY);
 
-							if ((GetMapUnitRoles(newX, newY) & 0x3) == 0)
+							if (this.parent.GameData.Terrains[(int)this.parent.MapManagement.GetTerrainType(newX, newY)].Production != 0 &&
+								this.parent.MapManagement.F0_2aea_1942_GetGroupID(newX, newY) == groupID)
 							{
-								unit.GoToDestination = new(unit.Position.X + (direction.X * 4), unit.Position.Y + (direction.Y * 4));
-
-								if (this.parent.MapManagement.ValidateMapCoordinates(unit.GoToDestination.X, unit.GoToDestination.Y) &&
-									this.parent.GameData.Terrains[(int)this.parent.MapManagement.GetTerrainType(unit.GoToDestination.X, unit.GoToDestination.Y)].Production != 0 &&
-									this.parent.MapManagement.F0_2aea_1942_GetGroupID(unit.GoToDestination.X, unit.GoToDestination.Y) == groupID)
-								{
-									return '\x0';
-								}
-
-								unit.GoToDestination = OpenCiv1Game.InvalidPosition;
+								return '\x0';
 							}
+
+							unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 						}
 					}
 				}
@@ -1528,7 +1474,6 @@ namespace OpenCiv1
 
 						if (newTerrainType != TerrainTypeEnum.Water || this.parent.GameData.Units[(int)unit.UnitType].MovementType != UnitMovementTypeEnum.Land)
 						{
-							// Instruction address 0x25fb:0x2705, size: 5
 							int selectedActiveUnitID = this.parent.MapManagement.F0_2aea_1458_GetCellActiveUnitID(newX, newY);
 							int selectedActivePlayerID = this.parent.MapManagement.F0_2aea_14e0_GetCellActiveUnitPlayerID(newX, newY);
 
@@ -1698,19 +1643,15 @@ namespace OpenCiv1
 											}
 											else
 											{
-												// Instruction address 0x25fb:0x2a72, size: 5
 												selectedActiveUnitID = this.parent.UnitManagement.F0_1866_1122_GetBestDefenseUnitInStack(newCityPlayerID, selectedActiveUnitID);
 
 												if (this.parent.GameData.Units[(int)this.parent.GameData.Players[newCityPlayerID].Units[selectedActiveUnitID].UnitType].MovementType != UnitMovementTypeEnum.Air ||
 													unit.UnitType == UnitTypeEnum.Fighter ||
 													(this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(newX, newY) & TerrainImprovementFlagsEnum.City) == TerrainImprovementFlagsEnum.City)
 												{
-													// Instruction address 0x25fb:0x2ad8, size: 5
-													int attackScore = this.parent.AttackActions.F0_29f3_000e_AttackUnit(playerID, unitID, newCityPlayerID, selectedActiveUnitID, false);
+													int attackScore = this.parent.AttackActions.AttackUnit(playerID, unitID, newCityPlayerID, selectedActiveUnitID, false);
 
-													// Instruction address 0x25fb:0x2aec, size: 5
 													attackScore = (this.parent.UnitManagement.F0_1866_1251_GetStackUnitValueSum(newCityPlayerID, selectedActiveUnitID, UnitStackValueTypeEnum.Cost) + 1) * attackScore;
-
 													attackScore /= this.parent.GameData.Units[(int)unit.UnitType].Cost;
 
 													if ((this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(newX, newY) & TerrainImprovementFlagsEnum.City) == TerrainImprovementFlagsEnum.City)
@@ -1857,11 +1798,10 @@ namespace OpenCiv1
 		/// For a selected player clear all unit policies and reassign them according to continent policy
 		/// </summary>
 		/// <param name="playerID"></param>
-		public void F0_25fb_2fd7_ClearUnitPoliciesAndReassignThem(short playerID)
+		public void ClearUnitPoliciesAndReassignThem(int playerID)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_25fb_2fd7({playerID})");
 
-			// function body
 			for (int i = 0; i < 32; i++)
 			{
 				this.parent.GameData.Players[playerID].UnitPolicies[i].UnitRoleType = UnitStrategyTypeEnum.None;
@@ -1873,7 +1813,6 @@ namespace OpenCiv1
 				if (this.parent.GameData.Players[playerID].ContinentPolicies[i].UnitRoleType != UnitStrategyTypeEnum.None &&
 					(int)this.parent.GameData.Players[playerID].ContinentPolicies[i].UnitRoleType <= (int)UnitStrategyTypeEnum.Defense)
 				{
-					// Instruction address 0x25fb:0x3039, size: 3
 					PlayerAddUnitPolicy(playerID,
 						this.parent.GameData.Players[playerID].ContinentPolicies[i].Position.X,
 						this.parent.GameData.Players[playerID].ContinentPolicies[i].Position.Y,
@@ -1895,7 +1834,6 @@ namespace OpenCiv1
 		{
 			//this.oCPU.Log.EnterBlock($"F0_25fb_304d({playerID}, {x}, {y}, {active}, {policy})");
 
-			// function body
 			for (int i = 0; i < 32; i++)
 			{
 				if (this.parent.GameData.Players[playerID].UnitPolicies[i].Position.X == x &&
@@ -1917,7 +1855,6 @@ namespace OpenCiv1
 						this.parent.MapManagement.F0_2aea_1942_GetGroupID(this.parent.GameData.Players[playerID].Units[i].Position.X,
 							this.parent.GameData.Players[playerID].Units[i].Position.Y) == this.parent.MapManagement.F0_2aea_1942_GetGroupID(x, y))
 					{
-						// Instruction address 0x25fb:0x313c, size: 5
 						int distance = this.parent.MapManagement.GetDistance(this.parent.GameData.Players[playerID].Units[i].Position, x, y);
 
 						if (this.parent.GameData.Players[playerID].Units[i].RemainingMoves >= distance * 2)
@@ -1985,7 +1922,6 @@ namespace OpenCiv1
 		{
 			//this.oCPU.Log.EnterBlock($"F0_25fb_3251_AddStrategicLocation({playerID}, {x}, {y}, {unitRoleType}, {policy})");
 
-			// function body
 			for (int i = 0; i < 16; i++)
 			{
 				if (this.parent.GameData.Players[playerID].ContinentPolicies[i].Position.X == x &&
@@ -2033,16 +1969,14 @@ namespace OpenCiv1
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <param name="maximumDistance"></param>
-		public void F0_25fb_3401_PlayerClearContinentPolicies(int playerID, UnitStrategyTypeEnum unitRoleType, int x, int y, int maximumDistance)
+		public void PlayerClearContinentPolicies(int playerID, UnitStrategyTypeEnum unitRoleType, int x, int y, int maximumDistance)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_25fb_3401({playerID}, {unitRoleType}, {x}, {y}, {maximumDistance})");
 
-			// function body
 			for (int i = 0; i < 16; i++)
 			{
 				if (this.parent.GameData.Players[playerID].ContinentPolicies[i].UnitRoleType == unitRoleType)
 				{
-					// Instruction address 0x25fb:0x3433, size: 5
 					if (this.parent.MapManagement.GetDistance(x, y, this.parent.GameData.Players[playerID].ContinentPolicies[i].Position) <= maximumDistance)
 					{
 						this.parent.GameData.Players[playerID].ContinentPolicies[i].UnitRoleType = UnitStrategyTypeEnum.None;
@@ -2056,11 +1990,10 @@ namespace OpenCiv1
 		/// </summary>
 		/// <param name="playerID"></param>
 		/// <param name="groupID"></param>
-		public void F0_25fb_3459_PlayerChangeCityProductionForSameContinent(int playerID, int groupID)
+		public void playerChangeCityProductionForSameContinent(int playerID, int groupID)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_25fb_3459({playerID}, {groupID})");
 
-			// function body
 			for (int i = 0; i < 128; i++)
 			{
 				if (this.parent.GameData.Cities[i].PlayerID == playerID && this.parent.GameData.Cities[i].Status != CityStatusEnum.Invalid)
@@ -2068,8 +2001,7 @@ namespace OpenCiv1
 					if (groupID == -1 ||
 						this.parent.MapManagement.F0_2aea_1942_GetGroupID(this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y) == groupID)
 					{
-						// Instruction address 0x25fb:0x34a1, size: 3
-						F0_25fb_34b6_ChangeCityProduction(i);
+						ChangeCityProduction(i);
 					}
 				}
 			}
@@ -2079,11 +2011,10 @@ namespace OpenCiv1
 		/// Change unit production in a city
 		/// </summary>
 		/// <param name="cityID"></param>
-		public void F0_25fb_34b6_ChangeCityProduction(int cityID)
+		public void ChangeCityProduction(int cityID)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_25fb_34b6({cityID})");
 
-			// function body
 			int playerID = this.parent.GameData.Cities[cityID].PlayerID;
 
 			if (this.parent.GameData.Cities[cityID].CurrentProductionID >= 0)
@@ -2091,7 +2022,6 @@ namespace OpenCiv1
 				this.parent.GameData.Players[playerID].UnitsInProduction[this.parent.GameData.Cities[cityID].CurrentProductionID]--;
 			}
 		
-			// Instruction address 0x25fb:0x34fc, size: 5
 			int productionID = this.parent.GameEngine.F0_1ade_0421_SelectCityProduction(playerID, cityID);
 			
 			this.parent.GameData.Cities[cityID].CurrentProductionID = (sbyte)productionID;
@@ -2109,11 +2039,10 @@ namespace OpenCiv1
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <returns></returns>
-		public int F0_25fb_3521_UnitChooseNewDirection(int playerID, int x, int y)
+		public int UnitChooseNewDirection(int playerID, int x, int y)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_25fb_3521({playerID}, {x}, {y})");
 
-			// function body
 			int directionIndex = -1;
 			int directionCount = -1;
 			GPoint direction;
@@ -2127,7 +2056,6 @@ namespace OpenCiv1
 				int newX = x + direction.X;
 				int newY = y + direction.Y;
 
-				// Instruction address 0x25fb:0x35f8, size: 5
 				if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY) && 
 					this.parent.MapManagement.GetTerrainType(newX, newY) == TerrainTypeEnum.Water &&
 					(i == 0 || this.parent.MapManagement.F0_2aea_14e0_GetCellActiveUnitPlayerID(newX, newY) == -1))
@@ -2173,11 +2101,10 @@ namespace OpenCiv1
 		/// <param name="playerID"></param>
 		/// <param name="unitID"></param>
 		/// <returns></returns>
-		public int F0_25fb_362d_MoveBarbarianUnit(int playerID, int unitID)
+		public int MoveBarbarianUnit(int playerID, int unitID)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_25fb_362d({playerID}, {unitID})");
 
-			// function body
 			Unit unit = this.parent.GameData.Players[playerID].Units[unitID];
 			int unitX = unit.Position.X;
 			int unitY = unit.Position.Y;
@@ -2186,7 +2113,6 @@ namespace OpenCiv1
 
 			if (unitY < 2 || unitY >= 48)
 			{
-				// Instruction address 0x25fb:0x365a, size: 5
 				this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID, unitID);
 
 				return ' ';
@@ -2196,13 +2122,11 @@ namespace OpenCiv1
 			{
 				if (unit.NextUnitID == -1)
 				{
-					// Instruction address 0x25fb:0x36cb, size: 5
 					this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID, unitID);
 
 					return ' ';
 				}
 
-				// Instruction address 0x25fb:0x36df, size: 5
 				nearestCityID = this.parent.MapManagement.FindNearestCity(unitX, unitY);
 				nearestCityDistance = this.parent.MapManagement.GetDistance(unit.Position, this.parent.GameData.Cities[nearestCityID].Position);
 
@@ -2224,12 +2148,10 @@ namespace OpenCiv1
 						{
 							unit.VisibleByPlayer |= (ushort)(1 << this.parent.GameData.HumanPlayerID);
 
-							// Instruction address 0x25fb:0x3813, size: 5
 							this.parent.MapManagement.F0_1866_16a9_CenterMap(this.parent.GameData.HumanPlayerID, newX, newY);
 
 							this.parent.Var_2f9e_MessageBoxStyle = MenuBoxReportTypeEnum.DefenseMinisterReport;
 
-							// Instruction address 0x25fb:0x3867, size: 5
 							this.parent.MenuBoxDialog.ShowDialog("Barbarian raiding party\nlands near " +
 								$"{this.parent.Actions.F0_2459_08c6_GetCityName(this.parent.MapManagement.FindNearestCity(newX, newY))}!\nCitizens are alarmed.\n", 100, 32);
 						}
@@ -2269,7 +2191,6 @@ namespace OpenCiv1
 
 					if (maximumCityProfit == 0)
 					{
-						// Instruction address 0x25fb:0x36cb, size: 5
 						this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID, unitID);
 
 						return ' ';
@@ -2302,7 +2223,6 @@ namespace OpenCiv1
 				if (this.parent.MapManagement.F0_2aea_1942_GetGroupID(unitX, unitY) != this.parent.MapManagement.F0_2aea_1942_GetGroupID(
 					this.parent.GameData.Cities[nearestCityID].Position.X, this.parent.GameData.Cities[nearestCityID].Position.Y))
 				{
-					// Instruction address 0x25fb:0x36cb, size: 5
 					this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID, unitID);
 
 					return ' ';
@@ -2310,7 +2230,6 @@ namespace OpenCiv1
 
 				if (nearestCityDistance > 8)
 				{
-					// Instruction address 0x25fb:0x36cb, size: 5
 					this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID, unitID);
 
 					return ' ';
@@ -2355,7 +2274,6 @@ namespace OpenCiv1
 				{
 					if (nearestCityDistance < 3)
 					{
-						// Instruction address 0x25fb:0x36cb, size: 5
 						this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID, unitID);
 
 						return ' ';
@@ -2363,7 +2281,6 @@ namespace OpenCiv1
 				}
 				else
 				{
-					// Instruction address 0x25fb:0x3b55, size: 5
 					int playerUnitID = this.parent.UnitManagement.FindNearestPlayerUnit(playerID, unitID, unitX, unitY);
 
 					if (playerUnitID != -1)
@@ -2382,7 +2299,6 @@ namespace OpenCiv1
 
 					if ((this.parent.GameData.TurnCount & 0x7) + 4 <= nearestCityDistance)
 					{
-						// Instruction address 0x25fb:0x36cb, size: 5
 						this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID, unitID);
 
 						return ' ';
@@ -2414,7 +2330,6 @@ namespace OpenCiv1
 							if (!this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(newX, newY).HasFlag(TerrainImprovementFlagsEnum.City) ||
 								this.parent.MapManagement.F0_2aea_1369_GetCityOwner(newX, newY) == playerID)
 							{
-								// Instruction address 0x25fb:0x3d09, size: 5
 								int attackScore = this.parent.GameRNG.Next(6);
 
 								if ((this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(newX, newY) & (TerrainImprovementFlagsEnum.Irrigation | TerrainImprovementFlagsEnum.Mines)) != TerrainImprovementFlagsEnum.None)
@@ -2522,11 +2437,10 @@ namespace OpenCiv1
 		/// Move transport near enemy city
 		/// </summary>
 		/// <param name="cityID"></param>
-		public void F0_25fb_3e9c_MoveTransportNearEnemyCity(int cityID)
+		public void MoveTransportNearEnemyCity(int cityID)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_25fb_3e9c({cityID})");
 
-			// function body
 			int cityX = this.parent.GameData.Cities[cityID].Position.X;
 			int cityY = this.parent.GameData.Cities[cityID].Position.Y;
 

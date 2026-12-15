@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Title>OpenCiv1 project - Free and Open Source (FOSS) preservation effort and rewrite of the iconic Civilization Game designed by Sid Meier and Bruce Shelley in year 1991</Title>
-    <Version>1.475.6.7</Version>
+    <Version>1.475.6.1</Version>
     <Copyright>Copyright (c) 2023-2026 by Rajko Horvat</Copyright>
     <PackageProjectUrl>https://codeberg.org/rhorvat/OpenCivOne</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -83,6 +83,7 @@
 	<None Remove="..\CONTRIBUTING\CONTRIBUTING.md" />
 	<None Remove="..\CONTRIBUTING\roadmap.md" />
 	<None Remove="..\CONTRIBUTING\AI_policy.md" />
+	<None Remove="..\CONTRIBUTING\changes.md" />
   </ItemGroup>
 
   <ItemGroup>
@@ -104,10 +105,17 @@
     <Content Include="..\CONTRIBUTING\AI_policy.md">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Content>
+    <Content Include="..\CONTRIBUTING\changes.md">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>
     <None Include=".editorconfig" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Resources\Images\" />
   </ItemGroup>
 	
 </Project>

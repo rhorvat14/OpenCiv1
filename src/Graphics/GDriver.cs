@@ -3,7 +3,6 @@ using IRB.Collections.Generic;
 using IRB.RNG;
 using OpenCiv1.Resources;
 using OpenCiv1.UI;
-using System;
 using System.IO.Compression;
 
 namespace OpenCiv1.Graphics
@@ -52,7 +51,6 @@ namespace OpenCiv1.Graphics
 		#region Memory and Initialization functions
 		public void AllocateScreen(int screenID)
 		{
-			// function body
 			if (!this.screens.ContainsKey(screenID))
 			{
 				lock (OpenCiv1Game.KeyboardAndMouseLock)
@@ -65,15 +63,12 @@ namespace OpenCiv1.Graphics
 		}
 
 		/// <summary>
-		/// Free resource, shows Memory error dialog if an error happens
+		/// Free bitmap resource, shows Memory error dialog if an error happens
 		/// </summary>
 		/// <param name="bitmapID"></param>
-		/// <param name="stringPtr"></param>
+		/// <param name="text"></param>
 		public void FreeResource(int bitmapID, string text)
 		{
-			//this.oCPU.Log.EnterBlock($"F0_2dc4_0523_FreeResource({bitmapID}, \"{text}\")");
-
-			// function body
 			// ignore unallocated bitmaps
 			if (bitmapID != 0)
 			{
@@ -84,7 +79,6 @@ namespace OpenCiv1.Graphics
 				}
 				else
 				{
-					// Instruction address 0x2dc4:0x0570, size: 5
 					if (string.IsNullOrEmpty(text))
 					{
 						MessageBox.Show("Unspecified memory error", "Memory error", MessageBoxIcon.Error, MessageBoxButtons.OK);
@@ -137,66 +131,31 @@ namespace OpenCiv1.Graphics
 			return Color.FromUInt32(0);
 		}
 
-		public void F0_VGA_0162_SetColorsFromColorStruct(byte[] colorStruct)
-		{
-			// function body
-			int colorStructPtr = 0;
-
-			if (colorStruct[0] == 0x4d && colorStruct[1] == 0x30)
-			{
-				int iFrom = colorStruct[4];
-				int iTo = colorStruct[5];
-				int iCount = (iTo - iFrom) + 1;
-
-				colorStructPtr += 6;
-
-				lock (OpenCiv1Game.KeyboardAndMouseLock)
-				{
-					Color[] aColors = new Color[iCount];
-
-					for (int i = 0; i < iCount; i++)
-					{
-						aColors[i] = GBitmap.Color18ToColor(colorStruct[colorStructPtr + (i * 3)],
-							colorStruct[colorStructPtr + (i * 3) + 1], colorStruct[colorStructPtr + (i * 3) + 2]);
-
-						//this.oCPU.Log.WriteLine($"Setting palette index {iFrom + i}, #{aColors[i].A:x2}{aColors[i].R:x2}{aColors[i].G:x2}{aColors[i].B:x2}");
-					}
-
-					// set colors to all planes, as this is what original code does
-					for (int i = 0; i < this.screens.Count; i++)
-					{
-						this.screens[i].Value.SetPaletteFromColorArray(aColors, iFrom, iFrom, iCount);
-					}
-				}
-			}
-		}
-
 		public void SetColorsFromColorStruct(byte[] colorStruct)
 		{
-			int iStructPos = 0;
+			int structPosition = 0;
 
-			if (colorStruct[iStructPos] == 0x4d && colorStruct[iStructPos + 1] == 0x30)
+			if (colorStruct[structPosition] == 0x4d && colorStruct[structPosition + 1] == 0x30)
 			{
-				int iFrom = colorStruct[iStructPos + 4];
-				int iTo = colorStruct[iStructPos + 5];
-				int iCount = (iTo - iFrom) + 1;
-				iStructPos += 6;
+				int fromIndex = colorStruct[structPosition + 4];
+				int toIndex = colorStruct[structPosition + 5];
+				int colorCount = (toIndex - fromIndex) + 1;
+				structPosition += 6;
 
 				lock (OpenCiv1Game.KeyboardAndMouseLock)
 				{
-					Color[] aColors = new Color[iCount];
+					Color[] colors = new Color[colorCount];
 
-					for (int i = 0; i < iCount; i++)
+					for (int i = 0; i < colorCount; i++)
 					{
-						aColors[i] = GBitmap.Color18ToColor(colorStruct[iStructPos + (i * 3)],
-							colorStruct[iStructPos + (i * 3) + 1],
-							colorStruct[iStructPos + (i * 3) + 2]);
+						colors[i] = GBitmap.Color18ToColor(colorStruct[structPosition + (i * 3)],
+							colorStruct[structPosition + (i * 3) + 1], colorStruct[structPosition + (i * 3) + 2]);
 					}
 
 					// set colors to all screens, as this is what original code does
 					for (int i = 0; i < this.screens.Count; i++)
 					{
-						this.screens[i].Value.SetPaletteFromColorArray(aColors, iFrom, iFrom, iCount);
+						this.screens[i].Value.SetPaletteFromColorArray(colors, fromIndex, fromIndex, colorCount);
 					}
 				}
 			}
@@ -204,12 +163,11 @@ namespace OpenCiv1.Graphics
 		#endregion
 
 		#region Drawing functions
-		public void F0_VGA_06b7_DrawScreenToScreen0WithEffect(int screenID)
+		public void DrawScreenToScreen0WithEffect(int screenID)
 		{
-			// function body
 			if (this.parent.GlobalPreferences.Debug.FastMode)
 			{
-				F0_VGA_06b7_DrawScreenToScreen0(screenID);
+				DrawScreenToScreen0(screenID);
 			}
 			else
 			{
@@ -218,41 +176,41 @@ namespace OpenCiv1.Graphics
 				{
 					if (this.screens.ContainsKey(screenID))
 					{
-						MT19937 oRNG = new MT19937();
+						MT19937 rng = new MT19937();
 						GBitmap screen0 = this.screens.GetValueByKey(0);
 						GBitmap newScreen = this.screens.GetValueByKey(screenID);
-						bool[,] aPixels = new bool[newScreen.Width, newScreen.Height];
+						bool[,] pixels = new bool[newScreen.Width, newScreen.Height];
 
 						for (int i = 0; i < newScreen.Width; i++)
 						{
 							for (int j = 0; j < newScreen.Height; j++)
 							{
-								aPixels[i, j] = false;
+								pixels[i, j] = false;
 							}
 						}
 
-						int iCount = 0;
-						int iPixelCount = newScreen.Width * newScreen.Height;
+						int totalPixelCount = 0;
+						int pixelCount = newScreen.Width * newScreen.Height;
 
-						while (iCount < iPixelCount)
+						while (totalPixelCount < pixelCount)
 						{
 							// draw it in batches, because of the slow timer
 							lock (OpenCiv1Game.KeyboardAndMouseLock)
 							{
-								for (int k = 0; k < 80 && iCount < iPixelCount; k++)
+								for (int k = 0; k < 80 && totalPixelCount < pixelCount; k++)
 								{
-									int xPos = oRNG.Next(newScreen.Width);
-									int yPos = oRNG.Next(newScreen.Height);
+									int x = rng.Next(newScreen.Width);
+									int y = rng.Next(newScreen.Height);
 
-									while (aPixels[xPos, yPos])
+									while (pixels[x, y])
 									{
-										xPos = oRNG.Next(newScreen.Width);
-										yPos = oRNG.Next(newScreen.Height);
+										x = rng.Next(newScreen.Width);
+										y = rng.Next(newScreen.Height);
 									}
 
-									aPixels[xPos, yPos] = true;
-									iCount++;
-									screen0.SetPixel(xPos, yPos, newScreen.GetPixel(xPos, yPos));
+									pixels[x, y] = true;
+									totalPixelCount++;
+									screen0.SetPixel(x, y, newScreen.GetPixel(x, y));
 								}
 							}
 
@@ -273,9 +231,8 @@ namespace OpenCiv1.Graphics
 			}
 		}
 
-		public void F0_VGA_06b7_DrawScreenToScreen0(int screenID)
+		public void DrawScreenToScreen0(int screenID)
 		{
-			// function body
 			if (screenID != 0)
 			{
 				if (this.screens.ContainsKey(screenID))
@@ -295,14 +252,13 @@ namespace OpenCiv1.Graphics
 			}
 		}
 
-		public void F0_VGA_07d8_DrawImage(CRectangle srcRect, int xFrom, int yFrom, int width, int height, CRectangle dstRect, int xTo, int yTo)
+		public void DrawImage(CRectangle srcRect, int xFrom, int yFrom, int width, int height, CRectangle dstRect, int xTo, int yTo)
 		{
-			int iXOffsetFrom = srcRect.Left + xFrom;
-			int iYOffsetFrom = srcRect.Top + yFrom;
-			int iXOffsetTo = dstRect.Left + xTo;
-			int iYOffsetTo = dstRect.Top + yTo;
+			int xOffsetFrom = srcRect.Left + xFrom;
+			int yOffsetFrom = srcRect.Top + yFrom;
+			int xOffsetTo = dstRect.Left + xTo;
+			int yOffsetTo = dstRect.Top + yTo;
 
-			// function body
 			if (this.screens.ContainsKey(srcRect.ScreenID))
 			{
 				GBitmap srcBitmap = this.screens.GetValueByKey(srcRect.ScreenID);
@@ -313,7 +269,7 @@ namespace OpenCiv1.Graphics
 					{
 						GBitmap destBitmap = this.screens.GetValueByKey(dstRect.ScreenID);
 
-						destBitmap.DrawBitmap(iXOffsetTo, iYOffsetTo, srcBitmap, new GRectangle(iXOffsetFrom, iYOffsetFrom, width, height), false);
+						destBitmap.DrawBitmap(xOffsetTo, yOffsetTo, srcBitmap, new GRectangle(xOffsetFrom, yOffsetFrom, width, height), false);
 					}
 				}
 				else
@@ -331,7 +287,6 @@ namespace OpenCiv1.Graphics
 		{
 			int newBitmapID = -1;
 
-			// function body
 			lock (OpenCiv1Game.KeyboardAndMouseLock)
 			{
 				GBitmap newBitmap = new GBitmap(width, height);
@@ -350,11 +305,10 @@ namespace OpenCiv1.Graphics
 			return newBitmapID;
 		}
 
-		public int F0_VGA_0b85_ScreenToBitmap(int screenID, int x, int y, int width, int height)
+		public int ScreenToBitmap(int screenID, int x, int y, int width, int height)
 		{
 			int newBitmapID = -1;
 
-			// function body
 			if (this.screens.ContainsKey(screenID))
 			{
 				lock (OpenCiv1Game.KeyboardAndMouseLock)
@@ -383,9 +337,8 @@ namespace OpenCiv1.Graphics
 			return newBitmapID;
 		}
 
-		public void F0_VGA_0c3e_DrawBitmapToScreen(CRectangle rect, int x, int y, int bitmapID)
+		public void DrawBitmapToScreen(CRectangle rect, int x, int y, int bitmapID)
 		{
-			// function body
 			if (this.screens.ContainsKey(rect.ScreenID))
 			{
 				if (this.bitmaps.ContainsKey(bitmapID))
@@ -409,9 +362,8 @@ namespace OpenCiv1.Graphics
 			}
 		}
 
-		public void F0_VGA_0c3e_DrawBitmapToScreen(CRectangle rect, int x, int y, GBitmap bitmap)
+		public void DrawBitmapToScreen(CRectangle rect, int x, int y, GBitmap bitmap)
 		{
-			// function body
 			if (this.screens.ContainsKey(rect.ScreenID))
 			{
 				lock (OpenCiv1Game.KeyboardAndMouseLock)
@@ -429,15 +381,13 @@ namespace OpenCiv1.Graphics
 
 		public void DrawBitmapToScreen(GBitmap bitmap, int xFrom, int yFrom, int width, int height, CRectangle dstRect, int xTo, int yTo)
 		{
-			// function body
 			if (this.screens.ContainsKey(dstRect.ScreenID))
 			{
 				lock (OpenCiv1Game.KeyboardAndMouseLock)
 				{
 					GBitmap screen = this.screens.GetValueByKey(dstRect.ScreenID);
 
-					screen.DrawBitmap(dstRect.Left + xTo, dstRect.Top + yTo, 
-						bitmap, new GRectangle(xFrom, yFrom, width, height), false);
+					screen.DrawBitmap(dstRect.Left + xTo, dstRect.Top + yTo, bitmap, new GRectangle(xFrom, yFrom, width, height), false);
 				}
 			}
 			else
@@ -448,8 +398,8 @@ namespace OpenCiv1.Graphics
 
 		public int LoadIcon(string filename)
 		{
-			byte[] aTemp;
-			GBitmap? bitmap = GBitmap.FromPICFile($"{OpenCiv1Game.ResourcePath}{filename}", out aTemp, true);
+			byte[] palette;
+			GBitmap? bitmap = GBitmap.FromPICFile($"{OpenCiv1Game.ResourcePath}{filename}", out palette, true);
 			int bitmapID = -1;
 
 			if (bitmap != null)
@@ -463,9 +413,8 @@ namespace OpenCiv1.Graphics
 			return bitmapID;
 		}
 
-		public byte F0_VGA_038c_GetPixel(int screenID, int x, int y)
+		public byte GetPixel(int screenID, int x, int y)
 		{
-			// function body
 			if (this.screens.ContainsKey(screenID))
 			{
 				lock (OpenCiv1Game.KeyboardAndMouseLock)
@@ -479,14 +428,13 @@ namespace OpenCiv1.Graphics
 			}
 		}
 
-		public void F0_VGA_0550_SetPixel(int screenID, int x, int y, byte frontColor)
+		public void SetPixel(int screenID, int x, int y, byte frontColor)
 		{
-			F0_VGA_0550_SetPixel(screenID, x, y, frontColor, 0);
+			SetPixel(screenID, x, y, frontColor, 0);
 		}
 
-		public void F0_VGA_0550_SetPixel(int screenID, int x, int y, byte frontColor, byte pixelMode)
+		public void SetPixel(int screenID, int x, int y, byte frontColor, byte pixelMode)
 		{
-			// function body
 			if (this.screens.ContainsKey(screenID))
 			{
 				lock (OpenCiv1Game.KeyboardAndMouseLock)
@@ -502,9 +450,8 @@ namespace OpenCiv1.Graphics
 			}
 		}
 
-		public void F0_VGA_0599_DrawLine(CRectangle rect, int x1, int y1, int x2, int y2, ushort mode)
+		public void DrawLine(CRectangle rect, int x1, int y1, int x2, int y2, ushort mode)
 		{
-			// function body
 			if (this.screens.ContainsKey(rect.ScreenID))
 			{
 				lock (OpenCiv1Game.KeyboardAndMouseLock)
@@ -525,9 +472,8 @@ namespace OpenCiv1.Graphics
 			}
 		}
 
-		public void F0_VGA_040a_FillRectangle(int screenID, GRectangle rect, byte frontColor, byte pixelMode)
+		public void FillRectangle(int screenID, GRectangle rect, byte frontColor, byte pixelMode)
 		{
-			// function body
 			if (this.screens.ContainsKey(screenID))
 			{
 				lock (OpenCiv1Game.KeyboardAndMouseLock)
@@ -541,17 +487,16 @@ namespace OpenCiv1.Graphics
 			}
 		}
 
-		public void F0_VGA_009a_ReplaceColor(CRectangle rect, int x, int y, int width, int height, byte oldColor, byte newColor)
+		public void ReplaceColor(CRectangle rect, int x, int y, int width, int height, byte oldColor, byte newColor)
 		{
-			// function body
 			lock (OpenCiv1Game.KeyboardAndMouseLock)
 			{
-				int iLeft = rect.Left + x;
-				int iTop = rect.Top + y;
+				int left = rect.Left + x;
+				int top = rect.Top + y;
 
 				if (this.screens.ContainsKey(rect.ScreenID))
 				{
-					this.screens.GetValueByKey(rect.ScreenID).ReplaceColor(new GRectangle(iLeft, iTop, width, height), oldColor, newColor);
+					this.screens.GetValueByKey(rect.ScreenID).ReplaceColor(new GRectangle(left, top, width, height), oldColor, newColor);
 				}
 				else
 				{
@@ -562,26 +507,20 @@ namespace OpenCiv1.Graphics
 		#endregion
 
 		#region Fonts
-		public int F0_VGA_115d_GetCharWidth(int fontID, byte ch)
+		public int GetCharWidth(int fontID, byte ch)
 		{
-			// function body
-			int width = GetDrawStringSize(fontID, new string((char)ch, 1)).Width;
-
-			return width;
+			return GetDrawStringSize(fontID, new string((char)ch, 1)).Width;
 		}
 
-		public int F0_VGA_115d_GetCharWidth(int fontID, char ch)
+		public int GetCharWidth(int fontID, char ch)
 		{
-			// function body
-			int width = GetDrawStringSize(fontID, new string(ch, 1)).Width;
-
-			return width;
+			return GetDrawStringSize(fontID, new string(ch, 1)).Width;
 		}
 
 		public GSize GetDrawStringSize(int fontID, string text)
 		{
-			int iWidth = 0;
-			int iHeight = 0;
+			int width = 0;
+			int height = 0;
 
 			if (!this.fonts.ContainsKey(fontID))
 			{
@@ -596,7 +535,7 @@ namespace OpenCiv1.Graphics
 				GFontChar fontCh;
 
 				//if (i > 0)
-				iWidth += font.CharacterWidthSpacing;
+				width += font.CharacterWidthSpacing;
 
 				if (font.Characters.ContainsKey(ch))
 				{
@@ -607,29 +546,25 @@ namespace OpenCiv1.Graphics
 					// unknown char, use '?'
 					fontCh = font.Characters.GetValueByKey('?');
 				}
-				iWidth += fontCh.Width;
-				iHeight = Math.Max(iHeight, fontCh.Height + font.LineSpacing);
+				width += fontCh.Width;
+				height = Math.Max(height, fontCh.Height + font.LineSpacing);
 			}
 
-			return new GSize(iWidth, iHeight);
+			return new GSize(width, height);
 		}
 
-		public int F0_VGA_11ae_GetTextHeight(int fontID)
+		public int GetTextHeight(int fontID)
 		{
-			// function body
-			int height = GetDrawStringSize(fontID, "?").Height;
-
-			return height;
+			return GetDrawStringSize(fontID, "?").Height;
 		}
 
-		public void F0_VGA_11d7_DrawString(CRectangle rect, int x, int y, string text)
+		public void DrawString(CRectangle rect, int x, int y, string text)
 		{
 			if (!this.fonts.ContainsKey(rect.FontID))
 			{
 				rect.FontID = 1; // default font
 			}
 
-			// function body
 			GFont font = this.fonts.GetValueByKey(rect.FontID);
 
 			if (this.screens.ContainsKey(rect.ScreenID))

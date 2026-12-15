@@ -113,7 +113,7 @@ namespace OpenCiv1
 				this.parent.Replay.AddReplayData(9, (byte)playerID, this.parent.GameData.Cities[cityID].NameID, (byte)((sbyte)cityX), (byte)((sbyte)cityY));
 
 				// Instruction address 0x2459:0x0239, size: 5
-				this.parent.AIEngine.F0_25fb_3401_PlayerClearContinentPolicies(playerID, UnitStrategyTypeEnum.Settle, cityX, cityY, 4);
+				this.parent.AIEngine.PlayerClearContinentPolicies(playerID, UnitStrategyTypeEnum.Settle, cityX, cityY, 4);
 
 				this.parent.GameData.Cities[cityID].ClearStatusFlags(CityStatusEnum.FortifiedUnitsRestored | CityStatusEnum.TechnologyStolen | CityStatusEnum.Celebrating);
 
@@ -262,7 +262,7 @@ namespace OpenCiv1
 				}
 			}
 
-			this.parent.StartGameMenu.F5_0000_0e6c_TestIfAIPlayerIsDestroyed(cityPlayerID, playerID);
+			this.parent.StartGameMenu.TestIfAIPlayerIsDestroyed(cityPlayerID, playerID);
 		}
 
 		/// <summary>
@@ -294,7 +294,7 @@ namespace OpenCiv1
 			this.parent.GameData.SpaceshipFlags |= (short)(0x1 << (playerID + 8));
 			this.parent.GameData.SpaceshipFlags ^= (short)(0x1 << (playerID + 8));
 
-			this.parent.StartGameMenu.F5_0000_1d1a_InitSpaceshipData(playerID);			
+			this.parent.StartGameMenu.InitSpaceshipData(playerID);			
 		}
 
 		/// <summary>
@@ -398,7 +398,7 @@ namespace OpenCiv1
 						this.parent.GameEngine.F0_1ade_1d2e_ResearchFinished(playerID1, playerID2, (TechnologyAdvanceEnum)latestTechnology);
 
 						// Instruction address 0x2459:0x08b9, size: 5
-						this.parent.AIEngine.F0_25fb_3459_PlayerChangeCityProductionForSameContinent(playerID1, -1);
+						this.parent.AIEngine.playerChangeCityProductionForSameContinent(playerID1, -1);
 					}
 				}
 			}

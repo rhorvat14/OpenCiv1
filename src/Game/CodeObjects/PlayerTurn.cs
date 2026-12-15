@@ -82,12 +82,6 @@ namespace OpenCiv1
 		Label19:
 			if (unitID > 127) goto Label748;
 
-			if (this.parent.Var_1ae0 != 0)
-			{
-				// Instruction address 0x1403:0x0160, size: 5
-				this.parent.GameEngine.F0_1238_1b44_RedrawMapWithBlankingEffect();
-			}
-
 			if (this.parent.Var_dc48_GameEndType != 0)
 			{
 				unitID = 128;
@@ -213,12 +207,6 @@ namespace OpenCiv1
 			}*/
 
 			int unitMoveRetryCount = 0;
-
-			if (flag3)
-			{
-				// Instruction address 0x1403:0x046b, size: 5
-				this.parent.CommonTools.SetMousePositionAndIcon(0, 0, (short)this.parent.Array_d4ce[7]);
-			}
 
 			flag3 = false;
 			flag7 = false;
@@ -392,7 +380,7 @@ namespace OpenCiv1
 					this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "CBACK.PIC", true);
 
 					// Instruction address 0x1403:0x0800, size: 5
-					this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+					this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 
 					// Instruction address 0x1403:0x080d, size: 5
 					this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
@@ -503,8 +491,6 @@ namespace OpenCiv1
 					}
 
 					flag3 = false;
-
-					this.parent.CommonTools.SetMousePositionAndIcon(0, 0, (short)this.parent.Array_d4ce[7]);
 				}
 				else
 				{
@@ -602,7 +588,7 @@ namespace OpenCiv1
 
 						this.parent.News.F21_0000_0000_ShowNews(-1, $"The {this.parent.GameData.Players[playerID].Nation} are\nrevolting! Citizens\ndemand new government.\n");
 
-						this.parent.StartGameMenu.F5_0000_1af6_LoadGovernmentImage();
+						this.parent.StartGameMenu.LoadGovernmentImage();
 
 						// Instruction address 0x1403:0x35be, size: 5
 						this.parent.GameEngine.F0_1238_1b44_RedrawMapWithBlankingEffect();
@@ -652,7 +638,7 @@ namespace OpenCiv1
 
 						if (unit.RemainingMoves != 0)
 						{
-							if (cityID == -1 || this.parent.AttackActions.F0_29f3_0c9e_ConfirmAttackAction(this.parent.GameData.Cities[cityID].PlayerID) != -1)
+							if (cityID == -1 || this.parent.AttackActions.ConfirmAttackAction(this.parent.GameData.Cities[cityID].PlayerID) != -1)
 							{
 								TerrainImprovementFlagsEnum improvements = this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y);
 
@@ -811,19 +797,6 @@ namespace OpenCiv1
 				// Go To
 				case 'g':
 					if (unit == null || unitID >= 128) break;
-
-					int mouseIconIndex = 0;
-
-					if (flag3)
-					{
-						mouseIconIndex = 7;
-					}
-					else
-					{
-						mouseIconIndex = 2;
-					}
-
-					this.parent.CommonTools.SetMousePositionAndIcon(0, 0, this.parent.Array_d4ce[mouseIconIndex]);
 
 					flag3 ^= true;
 					break;
@@ -1447,13 +1420,13 @@ namespace OpenCiv1
 					if (this.parent.GlobalPreferences.Debug.DebugMode)
 					{
 						// Instruction address 0x1403:0x33ae, size: 5
-						this.parent.Graphics.F0_VGA_06b7_DrawScreenToScreen0WithEffect(2);
+						this.parent.Graphics.DrawScreenToScreen0WithEffect(2);
 
 						// Instruction address 0x1403:0x33b6, size: 5
 						this.parent.getch();
 
 						// Instruction address 0x1403:0x33bf, size: 5
-						this.parent.Graphics.F0_VGA_06b7_DrawScreenToScreen0WithEffect(0);
+						this.parent.Graphics.DrawScreenToScreen0WithEffect(0);
 					}
 					else
 					{
@@ -1931,7 +1904,7 @@ namespace OpenCiv1
 							this.parent.Var_70d8 = true;
 						}
 
-						int attackResult = this.parent.AttackActions.F0_29f3_000e_AttackUnit(playerID, unitID, newActiveUnitPlayerID, newActiveUnitID, true);
+						int attackResult = this.parent.AttackActions.AttackUnit(playerID, unitID, newActiveUnitPlayerID, newActiveUnitID, true);
 						unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 						this.parent.Var_70d8 = false;
 
@@ -1980,7 +1953,7 @@ namespace OpenCiv1
 						{
 							// Instruction address 0x1403:0x2576, size: 5
 							this.parent.GameEngine.F0_1ade_018e_DeleteCity(cityID, newX, newY);
-							this.parent.StartGameMenu.F5_0000_0e6c_TestIfAIPlayerIsDestroyed(newActiveUnitPlayerID, playerID);
+							this.parent.StartGameMenu.TestIfAIPlayerIsDestroyed(newActiveUnitPlayerID, playerID);
 
 							if (playerID == this.parent.GameData.HumanPlayerID)
 							{
@@ -2010,7 +1983,7 @@ namespace OpenCiv1
 							if (newActiveUnitPlayerID != this.parent.GameData.HumanPlayerID)
 							{
 								// Instruction address 0x1403:0x2641, size: 5
-								this.parent.AIEngine.F0_25fb_3459_PlayerChangeCityProductionForSameContinent(newActiveUnitPlayerID, this.parent.MapManagement.F0_2aea_1942_GetGroupID(newX, newY));
+								this.parent.AIEngine.playerChangeCityProductionForSameContinent(newActiveUnitPlayerID, this.parent.MapManagement.F0_2aea_1942_GetGroupID(newX, newY));
 							}
 						}
 						return;
@@ -2039,7 +2012,7 @@ namespace OpenCiv1
 							// Instruction address 0x1403:0x271f, size: 5
 							this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID, unitID);
 							// Instruction address 0x1403:0x2730, size: 5
-							this.parent.AttackActions.F0_29f3_0d4d_NuclearAttack(playerID, newX, newY);
+							this.parent.AttackActions.NuclearAttack(playerID, newX, newY);
 						}
 						return;
 					}
@@ -2133,7 +2106,7 @@ namespace OpenCiv1
 									{
 										unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 
-										if ((short)this.parent.AttackActions.F0_29f3_0c9e_ConfirmAttackAction(ownerPlayerID) != -1)
+										if ((short)this.parent.AttackActions.ConfirmAttackAction(ownerPlayerID) != -1)
 										{
 											// Instruction address 0x1403:0x2a87, size: 5
 											this.parent.Diplomacy.F0_2517_0aa1_ClearDiplomacyFlags(playerID, ownerPlayerID, DiplomacyFlagsEnum.Peace);

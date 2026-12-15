@@ -82,7 +82,7 @@ namespace OpenCiv1
 			this.parent.GameData.ActiveCivilizations |= (short)(0x1 << newPlayerID);
 			this.parent.GameData.ActiveCivilizations ^= (short)(0x1 << newPlayerID);
 
-			if (!this.parent.StartGameMenu.F5_0000_07c7_InitPlayerData(newPlayerID))
+			if (!this.parent.StartGameMenu.InitPlayerData(newPlayerID))
 			{
 				return false;
 			}

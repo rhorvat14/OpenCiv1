@@ -27,11 +27,11 @@ namespace OpenCiv1
 		/// <returns>Index of selected option or -1 if no options provided</returns>
 		public int ShowDialog(string text, int x, int y)
 		{
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+			this.parent.Graphics.DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
 
 			int dialogResult = this.parent.MenuBoxDialog.F0_2d05_0031_ShowMenuBox(text, x, y, true, false, true);
 
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+			this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 
 			return dialogResult;
 		}
@@ -77,7 +77,7 @@ namespace OpenCiv1
 			this.parent.Var_2f9c_MenuBoxHelpRequested = false;
 
 			// Determine maximum line width and height
-			int lineHeight = this.parent.Graphics.F0_VGA_11ae_GetTextHeight(this.parent.Var_aa_Screen0_Rectangle.FontID);
+			int lineHeight = this.parent.Graphics.GetTextHeight(this.parent.Var_aa_Screen0_Rectangle.FontID);
 
 			if (lineHeight == 9)
 			{
@@ -200,7 +200,7 @@ namespace OpenCiv1
 			if (!windowFrame && y != 139)
 			{
 				// in this case we want for a background color to be as color on the screen
-				backgroundColor = this.parent.Graphics.F0_VGA_038c_GetPixel(0, x, y);
+				backgroundColor = this.parent.Graphics.GetPixel(0, x, y);
 				highlightColor = -1;
 			}
 
@@ -219,14 +219,14 @@ namespace OpenCiv1
 						this.parent.Var_2f9e_MessageBoxStyle == MenuBoxReportTypeEnum.ForeignMinisterReport ||
 						this.parent.Var_2f9e_MessageBoxStyle == MenuBoxReportTypeEnum.ScienceAdvisorReport)
 					{
-						this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19e8_Screen2_Rectangle,
+						this.parent.Graphics.DrawImage(this.parent.Var_19e8_Screen2_Rectangle,
 							40 + (40 * (int)this.parent.Var_2f9e_MessageBoxStyle), 140, 40, 60,
 							this.parent.Var_aa_Screen0_Rectangle, contentLeft - 44, contentTop);
 					}
 					else
 					{
 						// Instruction address 0x2d05:0x06c8, size: 5
-						this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, 
+						this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, 
 							contentLeft - 44, contentTop, this.parent.Array_df62[(int)this.parent.Var_2f9e_MessageBoxStyle]);
 					}
 				}
@@ -467,13 +467,13 @@ namespace OpenCiv1
 							int oldLineIndex = optionIndexes[oldSelectedOptionIndex];
 
 							// Instruction address 0x2d05:0x027c, size: 5
-							this.parent.Graphics.F0_VGA_009a_ReplaceColor(this.parent.Var_aa_Screen0_Rectangle,
+							this.parent.Graphics.ReplaceColor(this.parent.Var_aa_Screen0_Rectangle,
 								contentLeft, contentTop + (oldLineIndex * lineHeight) - 1, maxLineWidth, lineHeight, 11, (byte)backgroundColor);
 
 							if (highlightColor != -1)
 							{
 								// Instruction address 0x2d05:0x02b2, size: 5
-								this.parent.Graphics.F0_VGA_009a_ReplaceColor(this.parent.Var_aa_Screen0_Rectangle,
+								this.parent.Graphics.ReplaceColor(this.parent.Var_aa_Screen0_Rectangle,
 									contentLeft, contentTop + (oldLineIndex * lineHeight) - 1, maxLineWidth, lineHeight, 3, (byte)highlightColor);
 							}
 						}
@@ -483,13 +483,13 @@ namespace OpenCiv1
 							int lineIndex = optionIndexes[selectedOptionIndex];
 
 							// Instruction address 0x2d05:0x02ee, size: 5
-							this.parent.Graphics.F0_VGA_009a_ReplaceColor(this.parent.Var_aa_Screen0_Rectangle,
+							this.parent.Graphics.ReplaceColor(this.parent.Var_aa_Screen0_Rectangle,
 								contentLeft, contentTop + (lineIndex * lineHeight) - 1, maxLineWidth, lineHeight, (byte)backgroundColor, 11);
 
 							if (highlightColor != -1)
 							{
 								// Instruction address 0x2d05:0x0324, size: 5
-								this.parent.Graphics.F0_VGA_009a_ReplaceColor(this.parent.Var_aa_Screen0_Rectangle,
+								this.parent.Graphics.ReplaceColor(this.parent.Var_aa_Screen0_Rectangle,
 									contentLeft, contentTop + (lineIndex * lineHeight) - 1, maxLineWidth, lineHeight, (byte)highlightColor, 3);
 							}
 						}
@@ -539,13 +539,13 @@ namespace OpenCiv1
 
 			// function body
 			// Instruction address 0x0000:0x2546, size: 5
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 128, 320, 72, this.parent.Var_19d4_Screen1_Rectangle, 0, 128);
+			this.parent.Graphics.DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 128, 320, 72, this.parent.Var_19d4_Screen1_Rectangle, 0, 128);
 
 			// Instruction address 0x0000:0x2567, size: 5
 			int selectedChoice = F0_2d05_0031_ShowMenuBox(menuText, x, y, false, false, true);
 
 			// Instruction address 0x0000:0x2595, size: 5
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 128, 320, 72, this.parent.Var_aa_Screen0_Rectangle, 0, 128);
+			this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 128, 320, 72, this.parent.Var_aa_Screen0_Rectangle, 0, 128);
 
 			return selectedChoice;
 		}

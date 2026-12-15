@@ -1,9 +1,6 @@
 ﻿using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using IRB.Collections.Generic;
 using OpenCiv1.Compression;
-using System;
-using System.Runtime.CompilerServices;
 
 namespace OpenCiv1.Graphics
 {

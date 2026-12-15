@@ -381,10 +381,10 @@ namespace OpenCiv1
 						this.parent.CommonTools.ReadAndSetPalette("HILL.PAL");
 
 						// Instruction address 0x0000:0x0973, size: 5
-						int bitmapID = this.parent.Graphics.F0_VGA_0b85_ScreenToBitmap(1, (((topicIndex - 2) >> 2) * 50) + 1, (((topicIndex - 2) & 0x3) * 50) + 1, 49, 49);
+						int bitmapID = this.parent.Graphics.ScreenToBitmap(1, (((topicIndex - 2) >> 2) * 50) + 1, (((topicIndex - 2) & 0x3) * 50) + 1, 49, 49);
 
 						// Instruction address 0x0000:0x0992, size: 5
-						this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, 37, 17, bitmapID);
+						this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, 37, 17, bitmapID);
 
 						// Instruction address 0x0000:0x099d, size: 5
 						this.parent.Graphics.FreeResource(bitmapID, "Encyclopedia");
@@ -423,7 +423,7 @@ namespace OpenCiv1
 					this.parent.DrawTools.DrawCenteredStringToScreen0("Unit Type", xPosition, 36, 7);
 
 					// Instruction address 0x0000:0x0aa4, size: 5
-					this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 						216, 48, this.parent.Array_d4ce[96 + topicIndex]);
 
 					topicName = this.parent.GameData.Units[topicIndex].Name;
@@ -444,7 +444,7 @@ namespace OpenCiv1
 						this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "SP256.PAL", out palette);
 
 						// Instruction address 0x0000:0x0b0b, size: 5
-						this.parent.Graphics.F0_VGA_0162_SetColorsFromColorStruct(palette);
+						this.parent.Graphics.SetColorsFromColorStruct(palette);
 
 						// Instruction address 0x0000:0x0b1d, size: 5
 						this.parent.Graphics.SetPaletteColor(253, GBitmap.Color18ToColor(61, 61, 61));
@@ -565,7 +565,7 @@ namespace OpenCiv1
 						if (this.parent.GameData.Units[i].RequiredTechnology == (TechnologyAdvanceEnum)topicIndex)
 						{
 							// Instruction address 0x0000:0x0da3, size: 5
-							this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+							this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 								40, yPosition - 4, this.parent.Array_d4ce[64 + i + (this.parent.GameData.HumanPlayerID * 32)]);
 
 							// Instruction address 0x0000:0x0ddc, size: 5
@@ -919,7 +919,7 @@ namespace OpenCiv1
 			}
 		
 			// Instruction address 0x0000:0x1783, size: 5
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle,
+			this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle,
 				x, y, width, height, this.parent.Var_aa_Screen0_Rectangle, xOffset - (width / 2), yOffset - (height /2));
 		}
 	}

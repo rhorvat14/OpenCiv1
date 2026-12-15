@@ -35,7 +35,7 @@ namespace OpenCiv1
 			this.parent.Var_aa_Screen0_Rectangle.FrontColor = frontColor;
 
 			// Instruction address 0x1182:0x0053, size: 5
-			this.parent.Graphics.F0_VGA_11d7_DrawString(this.parent.Var_aa_Screen0_Rectangle, x, y, text);
+			this.parent.Graphics.DrawString(this.parent.Var_aa_Screen0_Rectangle, x, y, text);
 		}
 
 		/// <summary>
@@ -148,19 +148,19 @@ namespace OpenCiv1
 				x, y, x1 - x, y1 - y, mode);
 
 			// Instruction address 0x1d12:0x720e, size: 5
-			this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle,
+			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle,
 				x, y, x1, y, (ushort)((mode < 8) ? (mode + 8) : 7));
 
 			// Instruction address 0x1d12:0x7234, size: 5
-			this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle,
+			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle,
 				x, y, x, y1, (ushort)((mode < 8) ? (mode + 8) : 7));
 
 			// Instruction address 0x1d12:0x725c, size: 5
-			this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle,
+			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle,
 				x + 1, y1, x1, y1, (ushort)((mode < 8) ? 8 : (mode - 8)));
 
 			// Instruction address 0x1d12:0x7282, size: 5
-			this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle,
+			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle,
 				x1, y, x1, y1, (ushort)((mode < 0x8) ? 8 : (mode - 8)));
 
 			// Instruction address 0x1d12:0x72ae, size: 5
@@ -339,16 +339,16 @@ namespace OpenCiv1
 		{
 			// function body
 			// Instruction address 0x2d05:0x0a1d, size: 5
-			this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, x, y, x + width, y, mode);
+			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle, x, y, x + width, y, mode);
 
 			// Instruction address 0x2d05:0x0a34, size: 5
-			this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, x, y + height, x + width, y + height, mode);
+			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle, x, y + height, x + width, y + height, mode);
 
 			// Instruction address 0x2d05:0x0a45, size: 5
-			this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, x + width, y, x + width, y + height, mode);
+			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle, x + width, y, x + width, y + height, mode);
 
 			// Instruction address 0x2d05:0x0a5a, size: 5
-			this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, x, y, x, y + height, mode);
+			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle, x, y, x, y + height, mode);
 		}
 
 		/// <summary>
@@ -364,16 +364,16 @@ namespace OpenCiv1
 		{
 			// function body
 			// Instruction address 0x2d05:0x0a7e, size: 5
-			this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, x, y, x + width, y, mode1);
+			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle, x, y, x + width, y, mode1);
 
 			// Instruction address 0x2d05:0x0a95, size: 5
-			this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, x, y + height, x + width, y + height, mode);
+			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle, x, y + height, x + width, y + height, mode);
 
 			// Instruction address 0x2d05:0x0aa6, size: 5
-			this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, x + width, y, x + width, y + height, mode1);
+			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle, x + width, y, x + width, y + height, mode1);
 
 			// Instruction address 0x2d05:0x0abd, size: 5
-			this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, x, y + 1, x, y + height, mode);
+			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle, x, y + 1, x, y + height, mode);
 		}
 
 		/// <summary>
@@ -392,7 +392,7 @@ namespace OpenCiv1
 			// function body
 			if (width > 0 && height > 0)
 			{
-				this.parent.Graphics.F0_VGA_040a_FillRectangle(rect.ScreenID,
+				this.parent.Graphics.FillRectangle(rect.ScreenID,
 					new GRectangle(rect.Left + x, rect.Top + y, width, height), (byte)(mode & 0xff), (byte)((mode & 0xff00) >> 8));
 			}
 		}
@@ -433,7 +433,7 @@ namespace OpenCiv1
 					int cellWidth = Math.Min(currentWidth, patternWidth);
 
 					// Instruction address 0x2dc4:0x0435, size: 5
-					this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19e8_Screen2_Rectangle,
+					this.parent.Graphics.DrawImage(this.parent.Var_19e8_Screen2_Rectangle,
 						patternX, patternY, cellWidth, cellHeight, this.parent.Var_aa_Screen0_Rectangle, currentX, currentY);
 
 					currentX += cellWidth;

@@ -134,7 +134,7 @@ namespace OpenCiv1
 						// !!! Note: This should never happen because code erases current path with Unit.GoToNextDirection = -1 so the path should never go beyond ring 1
 						//throw new Exception("Error in GoTo algorithm!");
 
-						// ivalidate stale path
+						// Invalidate stale path
 						unit.GoToPath.Clear();
 
 						return GetNextGoToMove(unit, testVisibility);

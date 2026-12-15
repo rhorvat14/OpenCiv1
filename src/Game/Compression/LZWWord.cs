@@ -3,7 +3,7 @@
 namespace OpenCiv1.Compression
 {
 	/// <summary>
-	/// Implementation of dictionary item used by Lempel–Ziv–Welch compression algorithm as implemented in original Civilization game
+	/// Implementation of dictionary item used by Lempel–Ziv–Welch compression algorithm as implemented in original game
 	/// </summary>
 	public class LZWWord : IEquatable<LZWWord>, IEquatable<List<byte>>,
 		IComparable<LZWWord>, IComparable<List<byte>>

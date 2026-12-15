@@ -202,12 +202,12 @@ namespace OpenCiv1
 					{
 						this.parent.GameData.Players[playerID].GovernmentType = newGovernmentType;
 
-						this.parent.StartGameMenu.F5_0000_1af6_LoadGovernmentImage();
+						this.parent.StartGameMenu.LoadGovernmentImage();
 
 						// Instruction address 0x2517:0x05dc, size: 5
 						this.parent.GameEngine.F0_1238_1b44_RedrawMapWithBlankingEffect();
 
-						this.parent.StartGameMenu.F5_0000_1ba2_ChangeGovernment();
+						this.parent.StartGameMenu.ChangeGovernment();
 					}
 				}
 				else
@@ -279,12 +279,12 @@ namespace OpenCiv1
 
 					this.parent.GameData.Players[playerID].GovernmentType = governments[local_14];
 
-					this.parent.StartGameMenu.F5_0000_1af6_LoadGovernmentImage();
+					this.parent.StartGameMenu.LoadGovernmentImage();
 
 					// Instruction address 0x2517:0x05dc, size: 5
 					this.parent.GameEngine.F0_1238_1b44_RedrawMapWithBlankingEffect();
 
-					this.parent.StartGameMenu.F5_0000_1ba2_ChangeGovernment();
+					this.parent.StartGameMenu.ChangeGovernment();
 				}
 			}
 			else

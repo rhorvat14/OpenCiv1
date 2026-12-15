@@ -90,7 +90,7 @@ namespace OpenCiv1
 			this.parent.DrawTools.DrawCenteredStringToScreen0("HALL OF FAME", 160, 24, 0);
 
 			// Instruction address 0x0000:0x013d, size: 5
-			this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, 80, 32, 240, 32, 14);
+			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle, 80, 32, 240, 32, 14);
 
 			int y = 40;
 
@@ -130,7 +130,7 @@ namespace OpenCiv1
 					if (i == playerIndex)
 					{
 						// Instruction address 0x0000:0x04e8, size: 5
-						this.parent.Graphics.F0_VGA_009a_ReplaceColor(this.parent.Var_aa_Screen0_Rectangle, x - 4, y - 28, 296, 26, 15, 14);
+						this.parent.Graphics.ReplaceColor(this.parent.Var_aa_Screen0_Rectangle, x - 4, y - 28, 296, 26, 15, 14);
 					}
 				}
 			}
@@ -236,7 +236,7 @@ namespace OpenCiv1
 					personIndex = 19;
 				}
 			
-				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+				this.parent.Graphics.DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
 
 				// Instruction address 0x0000:0x06c8, size: 5
 				this.parent.CommonTools.PlayTune(34, 0);
@@ -248,10 +248,10 @@ namespace OpenCiv1
 				this.parent.UnitManagement.F0_1866_260e_DrawRandomFoodIcons();
 
 				// Instruction address 0x0000:0x070e, size: 5
-				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 200, 140, 40, 60, this.parent.Var_aa_Screen0_Rectangle, 10, 10);
+				this.parent.Graphics.DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 200, 140, 40, 60, this.parent.Var_aa_Screen0_Rectangle, 10, 10);
 
 				// Instruction address 0x0000:0x0736, size: 5
-				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 240, 140, 40, 60, this.parent.Var_aa_Screen0_Rectangle, 270, 10);
+				this.parent.Graphics.DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 240, 140, 40, 60, this.parent.Var_aa_Screen0_Rectangle, 270, 10);
 
 				this.parent.Var_aa_Screen0_Rectangle.FontID = 7;
 
@@ -301,7 +301,7 @@ namespace OpenCiv1
 				}
 
 				// Instruction address 0x0000:0x097c, size: 5
-				this.parent.Graphics.F0_VGA_009a_ReplaceColor(this.parent.Var_aa_Screen0_Rectangle, 80, 183 - personIndex * 8, 160, 8, 15, 14);
+				this.parent.Graphics.ReplaceColor(this.parent.Var_aa_Screen0_Rectangle, 80, 183 - personIndex * 8, 160, 8, 15, 14);
 
 				// Instruction address 0x0000:0x0984, size: 5
 				this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
@@ -311,7 +311,7 @@ namespace OpenCiv1
 
 				this.parent.Var_aa_Screen0_Rectangle.FontID = 1;
 
-				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+				this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 			}
 		}
 	}

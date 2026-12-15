@@ -97,7 +97,7 @@ namespace OpenCiv1
 					case 2:
 						if (!barbariansInvolved && (this.parent.GameData.Cities[destinationCityID].Status & CityStatusEnum.TechnologyStolen) == CityStatusEnum.None)
 						{
-							if (diplomatPlayerID != this.parent.GameData.HumanPlayerID || this.parent.AttackActions.F0_29f3_0c9e_ConfirmAttackAction(cityPlayerID) != -1)
+							if (diplomatPlayerID != this.parent.GameData.HumanPlayerID || this.parent.AttackActions.ConfirmAttackAction(cityPlayerID) != -1)
 							{
 								// Instruction address 0x0000:0x01c6, size: 5
 								this.parent.Diplomacy.F0_2517_0aa1_ClearDiplomacyFlags(diplomatPlayerID, cityPlayerID, DiplomacyFlagsEnum.Peace);

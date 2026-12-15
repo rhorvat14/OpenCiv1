@@ -107,7 +107,7 @@
 		{
 			if (minValue > maxValue)
 			{
-				throw new ArgumentOutOfRangeException("minValue", "'minValue' cannot be greater than maxValue.");
+				throw new ArgumentOutOfRangeException("minValue", "'minValue' cannot be greater than 'maxValue'.");
 			}
 
 			long num = maxValue - minValue;
@@ -126,7 +126,7 @@
 		{
 			if (minValue > maxValue)
 			{
-				throw new ArgumentOutOfRangeException("minValue", "'minValue' cannot be greater than maxValue.");
+				throw new ArgumentOutOfRangeException("minValue", "'minValue' cannot be greater than 'maxValue'.");
 			}
 
 			int num = maxValue - minValue;

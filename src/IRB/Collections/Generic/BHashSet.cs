@@ -1,5 +1,4 @@
-﻿using System;
-using IRB.Collections.Generic.Trees;
+﻿using IRB.Collections.Generic.Trees;
 
 namespace IRB.Collections.Generic
 {

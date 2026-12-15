@@ -137,7 +137,7 @@ namespace OpenCiv1
 			this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, 0);
 
 			// Instruction address 0x0000:0x0243, size: 5
-			this.parent.Graphics.F0_VGA_0162_SetColorsFromColorStruct(palette);
+			this.parent.Graphics.SetColorsFromColorStruct(palette);
 			
 			// Instruction address 0x0000:0x024b, size: 5
 			this.parent.CommonTools.AddDefaultPaletteCycleSlots();
@@ -194,7 +194,7 @@ namespace OpenCiv1
 						if (bitmap != null)
 						{
 							// Instruction address 0x0000:0x03af, size: 5
-							this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+							this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 								(cellX * 16) - 16, (cellY * 16) + 8, bitmap);
 						}
 					}
@@ -241,7 +241,7 @@ namespace OpenCiv1
 				if (this.spaceshipBitmaps[5] != null)
 				{
 					// Instruction address 0x0000:0x052c, size: 5
-					this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, 152, 88, this.spaceshipBitmaps[5]!);
+					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, 152, 88, this.spaceshipBitmaps[5]!);
 				}
 			}
 		
@@ -251,10 +251,10 @@ namespace OpenCiv1
 				this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 240, 8, 80, 192, this.parent.Array_1946_PlayerColours[playerID]);
 
 				// Instruction address 0x0000:0x0571, size: 5
-				this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, 0, 8, 0, 199, this.parent.Array_1946_PlayerColours[playerID]);
+				this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle, 0, 8, 0, 199, this.parent.Array_1946_PlayerColours[playerID]);
 
 				// Instruction address 0x0000:0x058a, size: 5
-				this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, 0, 199, 240, 199, this.parent.Array_1946_PlayerColours[playerID]);
+				this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle, 0, 199, 240, 199, this.parent.Array_1946_PlayerColours[playerID]);
 			}
 
 			int spaceshipSuccess = 100;
@@ -524,7 +524,7 @@ namespace OpenCiv1
 				if (this.Array_6866[i] != 0)
 				{
 					// Instruction address 0x0000:0x0d22, size: 5
-					this.parent.Graphics.F0_VGA_0550_SetPixel(0, this.Array_683e[i], this.Array_6852[i], 0);
+					this.parent.Graphics.SetPixel(0, this.Array_683e[i], this.Array_6852[i], 0);
 				}
 
 				int local_6 = 0;
@@ -562,12 +562,12 @@ namespace OpenCiv1
 				}
 
 				// Instruction address 0x0000:0x0c9c, size: 5
-				if (this.parent.Graphics.F0_VGA_038c_GetPixel(0, this.Array_683e[i], this.Array_6852[i]) == 0)
+				if (this.parent.Graphics.GetPixel(0, this.Array_683e[i], this.Array_6852[i]) == 0)
 				{
 					this.Array_6866[i] = 1;
 
 					// Instruction address 0x0000:0x0cc6, size: 5
-					this.parent.Graphics.F0_VGA_0550_SetPixel(0, this.Array_683e[i], this.Array_6852[i], (byte)local_6);
+					this.parent.Graphics.SetPixel(0, this.Array_683e[i], this.Array_6852[i], (byte)local_6);
 				}
 				else
 				{

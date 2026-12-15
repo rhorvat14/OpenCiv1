@@ -3,14 +3,14 @@
 namespace OpenCiv1.Compression
 {
 	/// <summary>
-	/// Run-length compression algorithm as implemented in original Civilization game
+	/// Run-length compression algorithm as implemented in original game
 	/// </summary>
 	public static class RLE
 	{
 		public static void Compress(Stream output, Stream input, int minCount)
 		{
-			int iOldValue = -1;
-			int iCount = 0;
+			int oldValue = -1;
+			int count = 0;
 			int c;
 			minCount = Math.Max(minCount, 2);
 
@@ -19,50 +19,50 @@ namespace OpenCiv1.Compression
 				if (c < 0)
 					break;
 
-				if (c == iOldValue && iCount < 255)
+				if (c == oldValue && count < 255)
 				{
-					iCount++;
+					count++;
 				}
 				else
 				{
-					if (iCount > minCount)
+					if (count > minCount)
 					{
-						output.WriteByte((byte)iOldValue);
-						if (iOldValue == 0x90)
+						output.WriteByte((byte)oldValue);
+						if (oldValue == 0x90)
 							output.WriteByte(0);
 						output.WriteByte(0x90);
-						output.WriteByte((byte)iCount);
+						output.WriteByte((byte)count);
 
-						iOldValue = c;
-						iCount = 1;
+						oldValue = c;
+						count = 1;
 					}
 					else
 					{
-						for (int i = 0; i < iCount; i++)
+						for (int i = 0; i < count; i++)
 						{
-							output.WriteByte((byte)iOldValue);
-							if (iOldValue == 0x90)
+							output.WriteByte((byte)oldValue);
+							if (oldValue == 0x90)
 								output.WriteByte(0);
 						}
-						iOldValue = c;
-						iCount = 1;
+						oldValue = c;
+						count = 1;
 					}
 				}
 			}
-			if (iCount > minCount)
+			if (count > minCount)
 			{
-				output.WriteByte((byte)iOldValue);
-				if (iOldValue == 0x90)
+				output.WriteByte((byte)oldValue);
+				if (oldValue == 0x90)
 					output.WriteByte(0);
 				output.WriteByte(0x90);
-				output.WriteByte((byte)iCount);
+				output.WriteByte((byte)count);
 			}
 			else
 			{
-				for (int i = 0; i < iCount; i++)
+				for (int i = 0; i < count; i++)
 				{
-					output.WriteByte((byte)iOldValue);
-					if (iOldValue == 0x90)
+					output.WriteByte((byte)oldValue);
+					if (oldValue == 0x90)
 						output.WriteByte(0);
 				}
 			}
@@ -70,34 +70,35 @@ namespace OpenCiv1.Compression
 
 		public static void Decompress(Stream output, Stream input)
 		{
-			byte ubOldValue = 0;
+			byte oldValue = 0;
 			int c;
 
 			while ((c = input.ReadByte()) >= 0)
 			{
 				if (c == 0x90)
 				{
-					int iLength = input.ReadByte();
-					if (iLength < 0)
+					int length = input.ReadByte();
+
+					if (length < 0)
 						break;
 
-					if (iLength == 0)
+					if (length == 0)
 					{
-						ubOldValue = (byte)c;
-						output.WriteByte(ubOldValue);
+						oldValue = (byte)c;
+						output.WriteByte(oldValue);
 					}
 					else
 					{
-						for (int i = 1; i < iLength; i++)
+						for (int i = 1; i < length; i++)
 						{
-							output.WriteByte(ubOldValue);
+							output.WriteByte(oldValue);
 						}
 					}
 				}
 				else
 				{
-					ubOldValue = (byte)c;
-					output.WriteByte(ubOldValue);
+					oldValue = (byte)c;
+					output.WriteByte(oldValue);
 				}
 			}
 		}

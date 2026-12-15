@@ -5,6 +5,7 @@ using OpenCiv1.Graphics;
 using OpenCiv1.UI;
 using SkiaSharp;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 
 namespace OpenCiv1
 {
@@ -229,7 +230,7 @@ namespace OpenCiv1
 				throw new ResourceMissingException($"Resource path not found at '{OpenCiv1Game.ResourcePath}'.");
 			}
 
-			string[] aResourceFiles = new string[] {
+			string[] resourceFiles = new string[] {
 				"adscreen.pic", "arch.pic", "back0a.pic", "back0m.pic", "back1a.pic", "back1m.pic", "back2a.pic", "back2m.pic",
 				"back3a.pic", "birth0.pic", "birth1.pic", "birth2.pic", "birth3.pic", "birth4.pic", "birth5.pic", "birth6.pic",
 				"birth7.pic", "birth8.pic", "castle0.pic", "castle1.pic", "castle2.pic", "castle3.pic", "castle4.pic", "cback.pic",
@@ -252,22 +253,60 @@ namespace OpenCiv1
 				"credits.txt", "error.txt", "help.txt", "intro.txt", "intro3.txt", "king.txt", "produce.txt", "story.txt"
 			};
 
-			for (int i = 0; i < aResourceFiles.Length; i++)
+			for (int i = 0; i < resourceFiles.Length; i++)
 			{
-				string sFilePath = $"{OpenCiv1Game.ResourcePath}{aResourceFiles[i].ToUpper()}";
+				string sFilePath = $"{OpenCiv1Game.ResourcePath}{resourceFiles[i].ToUpper()}";
 
 				if (!File.Exists(sFilePath))
 				{
-					throw new ResourceMissingException($"Missing resource file {sFilePath}. Please ensure that the file exists at specified path.");
+					throw new ResourceMissingException($"Missing resource file '{sFilePath}'. Please ensure that the file exists at specified path.");
 				}
 			}
 			#endregion
+
+			/*
+			// Old Random number generator test. The old RNG generates numbers in the range of [0...maxvalue)
+			// Meaning for maxvalue of 2 the results are [0, 1]
+			srand((short)(System.Environment.TickCount & 0x7fff));
+
+			for (int i = 0; i < 100000; i++)
+			{
+				short value = rand1(10);
+
+				if (value == 10)
+				{
+					Console.WriteLine($"Found number {value}");
+				}
+			}//*/
 
 			// Call our StartGame function
 			this.StartGame.StartMainGame();
 
 			this.Exit(0);
 		}
+
+		/*private uint rndseed = 0;
+
+		public void srand(short seed)
+		{
+			rndseed = (uint)seed;
+		}
+
+		public short rand()
+		{
+			uint temp = (rndseed * 0x343FD) + 0x269EC3;
+			rndseed = temp;
+
+			return (short)((temp >> 16) & 0x7fff);
+		}
+
+		// Seg16.Fn2()
+		public short rand1(short maxvalue)
+		{
+			uint temp = (uint)rand() * (uint)maxvalue;
+
+			return (short)((temp >> 15) & 0x7fff);
+		}//*/
 
 		public void Exit(int code)
 		{
@@ -430,29 +469,23 @@ namespace OpenCiv1
 			while (this.GetMouseEvent().Buttons != MouseButtonsEnum.None) { Thread.Sleep(1); }
 		}
 
-		public Window MainWindow { get => this.mainWindow; }
-
-		public GameData GameData { get => this.gameData; }
-
 		public static string ResourcePath { get => gameResourcePath; }
 
 		public static string MainPath { get => gameMainPath; }
 
 		public static string SavePath { get => gameSavePath; }
 
+		public Window MainWindow { get => this.mainWindow; }
+
 		public GlobalPreferences GlobalPreferences { get => this.globalPreferences; }
+
+		public GameData GameData { get => this.gameData; }
 
 		public bool ApplicationExit { get => this.applicationExit; }
 
-		public Queue<int> Keys
-		{
-			get { return this.keys; }
-		}
+		public Queue<int> Keys { get => this.keys; }
 
-		public List<MouseEvent> MouseEvents
-		{
-			get { return this.mouseEvents; }
-		}
+		public List<MouseEvent> MouseEvents { get => this.mouseEvents; }
 
 		public MT19937 GameRNG { get => this.gameRNG; set => this.gameRNG = value; }
 

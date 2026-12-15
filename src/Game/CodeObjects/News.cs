@@ -37,29 +37,29 @@ namespace OpenCiv1
 
 			if (cityID != -2)
 			{
-				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+				this.parent.Graphics.DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
 			}
 
 			this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 100, 15);
 
 			this.parent.Var_aa_Screen0_Rectangle.FontID = 4;
 
-			this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, 1, 1, 318, 1, 0);
+			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle, 1, 1, 318, 1, 0);
 
 			this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 8, 3, 304, 20, 15);
 
 			this.parent.Var_aa_Screen0_Rectangle.BackColor = 15;
 
-			this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, 0, 35, 319, 35, 0);
-			this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, 1, 1, 1, 35, 0);
-			this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, 318, 1, 318, 35, 0);
-			this.parent.Graphics.F0_VGA_0599_DrawLine(this.parent.Var_aa_Screen0_Rectangle, 0, 97, 319, 97, 0);
+			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle, 0, 35, 319, 35, 0);
+			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle, 1, 1, 1, 35, 0);
+			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle, 318, 1, 318, 35, 0);
+			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle, 0, 97, 319, 97, 0);
 
 			if (cityID != -2)
 			{
 				for (int i = 0; i < 16; i++)
 				{
-					this.parent.Graphics.F0_VGA_0c3e_DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
 						20 * i, 100 - this.parent.GameRNG.Next(2), this.parent.Var_df0c);
 				}
 			}
@@ -134,7 +134,7 @@ namespace OpenCiv1
 			{
 				this.parent.MenuBoxDialog.F0_2d05_0031_ShowMenuBox("Press any key to continue.", 80, 128, true, false, true);
 
-				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+				this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 			}
 		}
 	}

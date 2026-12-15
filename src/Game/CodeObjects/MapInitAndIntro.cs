@@ -1015,7 +1015,7 @@ namespace OpenCiv1
 				Thread.Sleep(1);
 			}
 
-			this.parent.Graphics.F0_VGA_040a_FillRectangle(2, new GRectangle(0, 0, 320, 200), 0, 0);
+			this.parent.Graphics.FillRectangle(2, new GRectangle(0, 0, 320, 200), 0, 0);
 
 			this.parent.Var_aa_Screen0_Rectangle.FontID = 1;
 		}
@@ -1350,7 +1350,7 @@ namespace OpenCiv1
 						if (this.buildImageIndex > 1)
 						{
 							// Instruction address 0x0000:0x194a, size: 5
-							this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 0, 160, 320, 8, this.parent.Var_aa_Screen0_Rectangle, 0, 160);
+							this.parent.Graphics.DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 0, 160, 320, 8, this.parent.Var_aa_Screen0_Rectangle, 0, 160);
 						}
 
 						// Instruction address 0x0000:0x1956, size: 5
@@ -1404,7 +1404,7 @@ namespace OpenCiv1
 								this.parent.CommonTools.TransformPaletteToColor(8, Color.FromRgb(0, 0, 0));
 
 								// Instruction address 0x0000:0x1a59, size: 5
-								this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+								this.parent.Graphics.DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 
 								// Instruction address 0x0000:0x1a73, size: 5
 								imageFileName = imageFileName.Replace(".PIC", ".PAL");

@@ -1,6 +1,4 @@
-﻿using System;
-using System.IO;
-using System.IO.Compression;
+﻿using System.IO.Compression;
 using System.Xml.Serialization;
 using IRB.Collections.Generic;
 
@@ -15,77 +13,78 @@ namespace OpenCiv1.Graphics
 		{
 			GFonts fonts = new GFonts();
 
-			int iCount = FontStructReadWord(fontStruct, 0);
+			int count = FontStructReadWord(fontStruct, 0);
 
-			for (int i = 0; i < iCount; i++)
+			for (int i = 0; i < count; i++)
 			{
 				GFont font = new GFont();
-				int iFontPtr = FontStructReadWord(fontStruct, (i + 1) * 2);
+				int fontPtr = FontStructReadWord(fontStruct, (i + 1) * 2);
 
-				char cFirstCharCode = (char)fontStruct[iFontPtr - 8];
-				char cLastCharCode = (char)fontStruct[iFontPtr - 7];
-				int iBytesPerChar = fontStruct[iFontPtr - 6];
-				int iCharWidth = fontStruct[iFontPtr - 5];
-				int iCharHeight = fontStruct[iFontPtr - 4];
-				int iCharWidthSpacing = fontStruct[iFontPtr - 3];
-				int iLineSpacing = fontStruct[iFontPtr - 2];
+				char firstCharCode = (char)fontStruct[fontPtr - 8];
+				char lastCharCode = (char)fontStruct[fontPtr - 7];
+				int bytesPerChar = fontStruct[fontPtr - 6];
+				int charWidth = fontStruct[fontPtr - 5];
+				int charHeight = fontStruct[fontPtr - 4];
+				int charWidthSpacing = fontStruct[fontPtr - 3];
+				int lineSpacing = fontStruct[fontPtr - 2];
+				int charCodeRange = lastCharCode - firstCharCode;
+				int fontWidthTablePtr = 0;
 
-				int iCharCodeRange = (int)(cLastCharCode - cFirstCharCode);
-				int iFontWidthTablePtr = 0;
-				if (iCharWidth == 0)
+				if (charWidth == 0)
 				{
-					iFontWidthTablePtr = (ushort)(iFontPtr - 9 - iCharCodeRange);
+					fontWidthTablePtr = (ushort)(fontPtr - 9 - charCodeRange);
 				}
-				int iCharTableRowWitdh = (ushort)((iCharCodeRange + 1) << (iBytesPerChar - 1));
+				
+				int charTableRowWitdh = (ushort)((charCodeRange + 1) << (bytesPerChar - 1));
 
-				font.CharacterWidthSpacing = iCharWidthSpacing;
-				font.LineSpacing = iLineSpacing;
+				font.CharacterWidthSpacing = charWidthSpacing;
+				font.LineSpacing = lineSpacing;
 
-				for (int j = 0; j <= iCharCodeRange; j++)
+				for (int j = 0; j <= charCodeRange; j++)
 				{
 					GFontChar fontChar = new GFontChar();
-					char ch = (char)(cFirstCharCode + j);
+					char ch = (char)(firstCharCode + j);
 
-					if (iFontWidthTablePtr != 0)
+					if (fontWidthTablePtr != 0)
 					{
-						fontChar.Width = fontStruct[iFontWidthTablePtr + j];
+						fontChar.Width = fontStruct[fontWidthTablePtr + j];
 					}
 					else
 					{
-						fontChar.Width = iCharWidth;
+						fontChar.Width = charWidth;
 					}
-					fontChar.Height = iCharHeight;
+					fontChar.Height = charHeight;
 
 					// parse bitmap
-					int iCharPtr = iFontPtr + (iBytesPerChar * j);
-					int[][] aBitmap = new int[fontChar.Height][];
+					int charPtr = fontPtr + (bytesPerChar * j);
+					int[][] bitmaps = new int[fontChar.Height][];
 
 					for (int k = 0; k < fontChar.Height; k++)
 					{
-						int iBitCount = 0;
-						int iValue = fontStruct[iCharPtr];
-						int iByteCount = 0;
-						aBitmap[k] = new int[fontChar.Width];
+						int bitCount = 0;
+						int value = fontStruct[charPtr];
+						int byteCount = 0;
+						bitmaps[k] = new int[fontChar.Width];
 
 						for (int l = 0; l < fontChar.Width; l++)
 						{
-							if (iBitCount >= 8)
+							if (bitCount >= 8)
 							{
-								iBitCount = 0;
-								iByteCount++;
-								iValue = fontStruct[iCharPtr + iByteCount];
+								bitCount = 0;
+								byteCount++;
+								value = fontStruct[charPtr + byteCount];
 							}
-							aBitmap[k][l] = 0;
-							if ((iValue & 0x80) != 0)
+							bitmaps[k][l] = 0;
+							if ((value & 0x80) != 0)
 							{
-								aBitmap[k][l] = 1;
+								bitmaps[k][l] = 1;
 							}
-							iBitCount++;
-							iValue <<= 1;
+							bitCount++;
+							value <<= 1;
 						}
-						iCharPtr += iCharTableRowWitdh;
+						charPtr += charTableRowWitdh;
 					}
-					fontChar.Bitmap = aBitmap;
+					fontChar.Bitmap = bitmaps;
 
 					font.Characters.Add(ch, fontChar);
 				}
@@ -113,13 +112,14 @@ namespace OpenCiv1.Graphics
 
 		/// <summary>
 		/// Deserializes a GeneOntology object.
-		/// Assumes file iz gzipped, if the filename ends with .gz
+		/// Assumes file is gzipped, if the filename ends with .gz
 		/// </summary>
 		/// <param name="path">A path to CivFonts xml</param>
 		/// <returns>A deserialized CivFonts object</returns>
 		public static GFonts Deserialize(string path)
 		{
 			Stream reader;
+
 			if (path.EndsWith(".gz"))
 			{
 				reader = new GZipStream(new BufferedStream(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read), 65536), CompressionMode.Decompress);
@@ -145,6 +145,7 @@ namespace OpenCiv1.Graphics
 		{
 			XmlSerializer ser = new XmlSerializer(typeof(GFonts));
 			object? obj = ser.Deserialize(reader);
+
 			if (obj == null)
 				throw new Exception("Can't deserialize object");
 
@@ -164,12 +165,13 @@ namespace OpenCiv1.Graphics
 
 		/// <summary>
 		/// Serializes a CivFonts object.
-		/// Assumes file iz gzipped, if the filename ends with .gz
+		/// Assumes file is gzipped, if the filename ends with .gz
 		/// </summary>
 		/// <param name="filePath">A path to a object xml file</param>
 		public void Serialize(string filePath)
 		{
 			StreamWriter writer;
+
 			if (filePath.EndsWith(".gz"))
 			{
 				writer = new StreamWriter(new GZipStream(new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.Read), CompressionMode.Compress));
@@ -192,6 +194,7 @@ namespace OpenCiv1.Graphics
 		public void Serialize(StreamWriter writer)
 		{
 			XmlSerializer ser = new XmlSerializer(typeof(GFonts));
+
 			ser.Serialize(writer, this);
 		}
 	}

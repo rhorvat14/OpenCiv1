@@ -272,7 +272,7 @@ namespace OpenCiv1
 			}
 
 			// Instruction address 0x2dc4:0x04b9, size: 5
-			this.parent.Graphics.F0_VGA_0162_SetColorsFromColorStruct(palette);
+			this.parent.Graphics.SetColorsFromColorStruct(palette);
 
 			// Instruction address 0x2dc4:0x04d2, size: 3
 			this.parent.Graphics.SetPaletteColor(45, GBitmap.Color18ToColor(51, 39, 25));
@@ -577,7 +577,7 @@ namespace OpenCiv1
 			//this.oCPU.Log.EnterBlock("Sound overlay 'F0_1000_0a2b_InitSound'");
 
 			// Instruction address 0x1000:0x0a2b, size: 5
-			this.parent.Sound.F0_0000_0048_InitSound();
+			this.parent.Sound.InitSoundEngine();
 			//this.oCPU.Log.ExitBlock("Sound overlay 'F0_1000_0a2b_InitSound'");
 		}
 
@@ -591,7 +591,7 @@ namespace OpenCiv1
 			if (this.parent.GameData.GameSettingFlags.Sound)
 			{
 				// Instruction address 0x1000:0x0a32, size: 5
-				this.parent.Sound.F0_0000_0062_PlayTune(tune, param2);
+				this.parent.Sound.PlayTune(tune, param2);
 			}
 		}
 
@@ -604,7 +604,7 @@ namespace OpenCiv1
 			//this.oCPU.Log.EnterBlock("Sound overlay 'F0_1000_0a39_CloseSound'");
 
 			// Instruction address 0x1000:0x0a39, size: 5
-			this.parent.Sound.F0_0000_006a_CloseSound();
+			this.parent.Sound.CloseSoundEngine();
 			//this.oCPU.Log.ExitBlock("Sound overlay 'F0_1000_0a39_CloseSound'");
 		}
 
@@ -617,7 +617,7 @@ namespace OpenCiv1
 			//this.oCPU.Log.EnterBlock("Sound overlay 'F0_1000_0a40_SoundWorker'");
 
 			// Instruction address 0x1000:0x0a40, size: 5
-			return this.parent.Sound.F0_0000_0055_SoundWorker();
+			return this.parent.Sound.SoundWorker();
 		}
 
 		/// <summary>
@@ -629,7 +629,7 @@ namespace OpenCiv1
 
 			// function body
 			// Instruction address 0x1000:0x0a47, size: 5
-			this.parent.Sound.F0_0000_005c_FastSoundWorker();
+			this.parent.Sound.FastSoundWorker();
 			//this.oCPU.Log.ExitBlock("Sound overlay 'F0_1000_0a47_FastSoundWorker'");
 		}
 
@@ -642,23 +642,7 @@ namespace OpenCiv1
 			//this.oCPU.Log.EnterBlock("Sound overlay 'F0_1000_0a4e_SoundTimer'");
 
 			// Instruction address 0x1000:0x0a4e, size: 5
-			return this.parent.Sound.F0_0000_005d_SoundTimer();
-		}
-
-		/// <summary>
-		/// Sets the mouse position and icon
-		/// </summary>
-		/// <param name="x"></param>
-		/// <param name="y"></param>
-		/// <param name="bitmapPtr"></param>
-		public void SetMousePositionAndIcon(int x, int y, int bitmapPtr)
-		{
-			//this.oCPU.Log.EnterBlock($"F0_1000_1697({x}, {y}, {bitmapPtr})");
-
-			// function body
-			this.parent.Var_5878_MouseIconXOffset = x;
-			this.parent.Var_587a_MouseIconYOffset = y;
-			this.parent.Var_5876_MouseIcon = bitmapPtr;
+			return this.parent.Sound.SoundTimer();
 		}
 
 		/// <summary>

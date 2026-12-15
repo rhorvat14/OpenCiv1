@@ -4,7 +4,7 @@ using IRB.Collections.Generic;
 namespace OpenCiv1.Compression
 {
 	/// <summary>
-	/// Lempel–Ziv–Welch compression algorithm as implemented in original Civilization game
+	/// Lempel–Ziv–Welch compression algorithm as implemented in original game
 	/// </summary>
 	public class LZW
 	{

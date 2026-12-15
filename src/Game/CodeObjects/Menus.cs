@@ -67,7 +67,7 @@ namespace OpenCiv1
 				menuIndex = this.parent.CommonTools.CheckValueRange(mouseEvent.Position.X / 60, 0, 4);
 			}
 
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
+			this.parent.Graphics.DrawImage(this.parent.Var_aa_Screen0_Rectangle, 0, 0, 320, 200, this.parent.Var_19d4_Screen1_Rectangle, 0, 0);
 
 			switch (menuIndex)
 			{
@@ -105,7 +105,7 @@ namespace OpenCiv1
 
 			if (this.Var_654a == 0)
 			{
-				this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+				this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 			}
 		}
 
@@ -462,7 +462,7 @@ namespace OpenCiv1
 			int selectedOption = this.parent.MenuBoxDialog.F0_2d05_0031_ShowMenuBox(" City Status (F1)\n Military Advisor (F2)\n Intelligence Advisor (F3)\n" +
 				" Attitude Advisor (F4)\n Trade Advisor (F5)\n Science Advisor (F6)\n", 112, 8, true, false, false);
 
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+			this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 
 			Var_654a = -1;
 
@@ -512,7 +512,7 @@ namespace OpenCiv1
 			int selectedOption = this.parent.MenuBoxDialog.F0_2d05_0031_ShowMenuBox(" Wonders of the World (F7)\n Top 5 Cities (F8)\n" +
 				" Civilization Score (F9)\n World Map (F10)\n Demographics\n SpaceShips\n", 144, 8, true, false, false);
 
-			this.parent.Graphics.F0_VGA_07d8_DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
+			this.parent.Graphics.DrawImage(this.parent.Var_19d4_Screen1_Rectangle, 0, 0, 320, 200, this.parent.Var_aa_Screen0_Rectangle, 0, 0);
 
 			this.Var_654a = -1;
 
