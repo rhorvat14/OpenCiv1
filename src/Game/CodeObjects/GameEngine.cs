@@ -916,7 +916,7 @@ namespace OpenCiv1
 						{
 							bool palaceSectionFinished = true;
 
-							randomValue = randomValue * 5 + 1;
+							randomValue = Math.Max(1, randomValue * 5 + 1);
 							palaceSection = randomValue % 9;
 							palaceLevel = palaceLevels[palaceSection] + 1;
 
