@@ -88,7 +88,6 @@ and <a href="https://codeberg.org/rhorvat/OpenCivOne/src/branch/master/CONTRIBUT
 Currently, you can contribute to this repository in one of the following ways:
 <ul>
 <li>By testing the game functionality and submitting Issues,</li>
-<li>By rewriting the part(s) of the code from pseudo assembly language to native C# language,</li>
 <li>By designing parts of a 'Default' Visual and Audio theme (which must preserve Original game appearance and feel as much as possible, SVG and MIDI/SoundFonts would be the best),</li>
 <li>By designing parts of a 'Custom' Visual and Audio theme(s) (SVG and MIDI/SoundFonts would be the best).</li>
 </ul>
