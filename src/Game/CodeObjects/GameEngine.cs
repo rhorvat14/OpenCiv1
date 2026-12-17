@@ -397,8 +397,7 @@ namespace OpenCiv1
 
 			for (int i = 1; i < 8; i++)
 			{
-				if ((this.parent.GameData.SpaceshipFlags & (0x1 << i)) != 0 &&
-					this.parent.GameData.Players[i].SpaceshipETAYear == this.parent.GameData.Year)
+				if ((this.parent.GameData.SpaceshipFlags & (0x1 << i)) != 0 && this.parent.GameData.Year >= this.parent.GameData.Players[i].SpaceshipETAYear)
 				{
 					playerIDSpaceVictory = i;
 					// no need to check any further
