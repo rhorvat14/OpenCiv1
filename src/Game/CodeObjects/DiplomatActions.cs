@@ -251,7 +251,7 @@ namespace OpenCiv1
 								F22_0000_0af5_InciteCityRevolt(destinationCityID, diplomatPlayerID);
 
 								// Instruction address 0x0000:0x05ce, size: 5
-								this.parent.MapManagement.F0_2aea_11d4_DrawCellWithUnit(this.parent.GameData.Cities[destinationCityID].Position.X, this.parent.GameData.Cities[destinationCityID].Position.Y);
+								this.parent.MapManagement.DrawCellWithUnit(this.parent.GameData.Cities[destinationCityID].Position.X, this.parent.GameData.Cities[destinationCityID].Position.Y);
 
 								// Instruction address 0x0000:0x05dc, size: 5
 								this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(diplomatPlayerID, diplomatUnitID);
@@ -320,7 +320,7 @@ namespace OpenCiv1
 					if (destinationPlayerID == this.parent.GameData.HumanPlayerID)
 					{
 						// Instruction address 0x0000:0x0806, size: 5
-						this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(destinationPlayerID,
+						this.parent.MapManagement.DrawVisibleMap(destinationPlayerID,
 							this.parent.GameData.Players[destinationPlayerID].Units[destinationUnitID].Position.X - 8, this.parent.GameData.Players[destinationPlayerID].Units[destinationUnitID].Position.Y - 6);
 
 						this.parent.Var_2f9e_MessageBoxStyle = MenuBoxReportTypeEnum.SpiesReport;
@@ -355,7 +355,7 @@ namespace OpenCiv1
 					if (this.parent.GlobalPreferences.Debug.DebugMode || destinationPlayerID == this.parent.GameData.HumanPlayerID)
 					{
 						// Instruction address 0x0000:0x0948, size: 5
-						this.parent.MapManagement.F0_2aea_11d4_DrawCellWithUnit(this.parent.GameData.Players[destinationPlayerID].Units[destinationUnitID].Position.X,
+						this.parent.MapManagement.DrawCellWithUnit(this.parent.GameData.Players[destinationPlayerID].Units[destinationUnitID].Position.X,
 							this.parent.GameData.Players[destinationPlayerID].Units[destinationUnitID].Position.Y);
 
 						// Instruction address 0x0000:0x0950, size: 5
@@ -440,7 +440,7 @@ namespace OpenCiv1
 					if ((this.parent.GameData.MapVisibility[cityX, cityY] & (0x1 << this.parent.GameData.HumanPlayerID)) != 0)
 					{
 						// Instruction address 0x0000:0x0cb6, size: 5
-						this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(this.parent.GameData.HumanPlayerID, cityX - 8, cityY - 5);
+						this.parent.MapManagement.DrawVisibleMap(this.parent.GameData.HumanPlayerID, cityX - 8, cityY - 5);
 					}
 
 					if (actionPlayerID == 0)
@@ -468,7 +468,7 @@ namespace OpenCiv1
 						int unitDistance = this.parent.MapManagement.GetDistance(cityX, cityY, this.parent.GameData.Players[cityPlayerID].Units[i].Position);
 
 						if (unitDistance <= 1 && (unitDistance == 0 ||
-							!this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(this.parent.GameData.Players[cityPlayerID].Units[i].Position.X,
+							!this.parent.MapManagement.GetVisibleTerrainImprovements(this.parent.GameData.Players[cityPlayerID].Units[i].Position.X,
 								this.parent.GameData.Players[cityPlayerID].Units[i].Position.Y).HasFlag(TerrainImprovementFlagsEnum.City)))
 						{
 							UnitTypeEnum unitType = this.parent.GameData.Players[cityPlayerID].Units[i].UnitType;
@@ -477,12 +477,12 @@ namespace OpenCiv1
 							this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(cityPlayerID, i);
 
 							// Instruction address 0x0000:0x0de5, size: 5
-							this.parent.MapManagement.F0_2aea_138c_SetCityOwner(this.parent.GameData.Players[cityPlayerID].Units[i].Position.X,
+							this.parent.MapManagement.SetCityOwner(this.parent.GameData.Players[cityPlayerID].Units[i].Position.X,
 								this.parent.GameData.Players[cityPlayerID].Units[i].Position.Y,
 								actionPlayerID);
 
 							// Instruction address 0x0000:0x0df9, size: 5
-							this.parent.MapManagement.F0_2aea_1511_ActiveUnitSetFlag8(
+							this.parent.MapManagement.ActiveUnitSetFlag8(
 								this.parent.GameData.Players[cityPlayerID].Units[i].Position.X,
 								this.parent.GameData.Players[cityPlayerID].Units[i].Position.Y);
 
@@ -515,7 +515,7 @@ namespace OpenCiv1
 				this.parent.GameData.GameSettingFlags.Value = gameSettings;
 
 				// Instruction address 0x0000:0x0ea1, size: 5
-				this.parent.MapManagement.F0_2aea_138c_SetCityOwner(this.parent.GameData.Cities[destinationCityID].Position.X,
+				this.parent.MapManagement.SetCityOwner(this.parent.GameData.Cities[destinationCityID].Position.X,
 					this.parent.GameData.Cities[destinationCityID].Position.Y, actionPlayerID);
 			}
 		}

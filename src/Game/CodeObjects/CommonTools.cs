@@ -229,7 +229,7 @@ namespace OpenCiv1
 			byte[] palette;
 
 			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0,
-				$"BACK{(char)((int)'0' + ((governmentType == GovernmentTypeEnum.Communist) ? 3 : (int)governmentType / 2))}" +
+				$"BACK{(char)('0' + ((governmentType == GovernmentTypeEnum.Communist) ? 3 : (int)governmentType / 2))}" +
 					$"{(this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(this.parent.GameData.HumanPlayerID, TechnologyAdvanceEnum.Invention) &&
 						governmentType != GovernmentTypeEnum.Communist ? 'M' : 'A')}.PAL", out palette);
 

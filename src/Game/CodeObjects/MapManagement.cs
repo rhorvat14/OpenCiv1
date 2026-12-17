@@ -29,7 +29,7 @@ namespace OpenCiv1
 		public static int XMedian = 80 / 2;
 
 		/// <summary>Number of cities currently visible on the screen</summary>
-		private List<CityInfo> VisibleCities = new List<CityInfo>();
+		private List<CityInfo> visibleCities = new List<CityInfo>();
 
 		public MapManagement(OpenCiv1Game parent)
 		{
@@ -41,7 +41,7 @@ namespace OpenCiv1
 		#region Map management functions
 
 		/// <summary>
-		/// Creates a new map with preloaded Earth landscape
+		/// Creates a new map with loaded Earth landscape
 		/// </summary>
 		public void LoadEarthMap()
 		{
@@ -60,7 +60,7 @@ namespace OpenCiv1
 				this.gameData.Map.DrawBitmap(0, 0, earthMap, false);
 
 				// Add this Map to a screen collection so we can inspect it later
-				//this.gameData.Map.Visible = true;
+				// this.gameData.Map.Visible = true;
 				if (this.parent.Graphics.Screens.ContainsKey(3))
 				{
 					this.parent.Graphics.Screens.RemoveByKey(3);
@@ -82,7 +82,7 @@ namespace OpenCiv1
 			this.gameData.Map.FillRectangle(new GRectangle(0, 0, 80, 50), 1, PixelWriteModeEnum.Normal);
 
 			// Add this Map screen to a screen collection so we can inspect it later
-			//this.gameData.Map.Visible = true;
+			// this.gameData.Map.Visible = true;
 			if (this.parent.Graphics.Screens.ContainsKey(3))
 			{
 				this.parent.Graphics.Screens.RemoveByKey(3);
@@ -99,11 +99,10 @@ namespace OpenCiv1
 		/// <param name="playerID"></param>
 		/// <param name="x"></param>
 		/// <param name="y"></param>
-		public void F0_1866_16a9_CenterMap(int playerID, int x, int y)
+		public void CenterMap(int playerID, int x, int y)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_1866_16a9({playerID}, {x}, {y})");
 
-			// function body
 			bool flag = false;
 
 			if (x < 16 && this.parent.Var_d4cc_MapViewX > 64)
@@ -119,8 +118,7 @@ namespace OpenCiv1
 
 			if (flag)
 			{
-				// Instruction address 0x1866:0x1719, size: 5
-				this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(playerID, this.parent.MapManagement.AdjustXPosition(x - 8), y - 6);
+				DrawVisibleMap(playerID, AdjustXPosition(x - 8), y - 6);
 			}
 		}
 
@@ -130,22 +128,21 @@ namespace OpenCiv1
 		/// <param name="playerID"></param>
 		/// <param name="x"></param>
 		/// <param name="y"></param>
-		public void F0_2aea_0008_DrawVisibleMap(int playerID, int x, int y)
+		public void DrawVisibleMap(int playerID, int x, int y)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_2aea_0008({playerID}, {x}, {y})");
 
-			// function body
 			this.parent.Menus.F0_1238_0fea_DrawMainMenu();
 			this.parent.GameEngine.F0_1238_107e_ReportHumanTaxAndPopulation();
 
-			this.parent.Var_d4cc_MapViewX = this.parent.MapManagement.AdjustXPosition(x);
+			this.parent.Var_d4cc_MapViewX = AdjustXPosition(x);
 			this.parent.Var_d75e_MapViewY = this.parent.CommonTools.CheckValueRange(y, 0, 38);
 
 			// Another error, the code modified first parameter (playerID) to a
 			// Visibility Mask and that conflicts with other code which expects playerID.
 			int mapPlayerVisibilityMask = (0x1 << playerID);
 
-			this.VisibleCities.Clear();
+			this.visibleCities.Clear();
 
 			// Draw Visible Map on screen
 
@@ -159,15 +156,13 @@ namespace OpenCiv1
 				if (cellXPos < 15 && cellYPos < 12)
 				{
 					if (this.parent.GlobalPreferences.Debug.DebugMode ||
-						(this.parent.GameData.MapVisibility[this.parent.MapManagement.AdjustXPosition(this.parent.Var_d4cc_MapViewX + cellXPos),
+						(this.parent.GameData.MapVisibility[AdjustXPosition(this.parent.Var_d4cc_MapViewX + cellXPos),
 							this.parent.Var_d75e_MapViewY + cellYPos] & mapPlayerVisibilityMask) != 0)
 					{
-						// Instruction address 0x2aea:0x0122, size: 3
-						F0_2aea_11d4_DrawCellWithUnit(this.parent.MapManagement.AdjustXPosition(this.parent.Var_d4cc_MapViewX + cellXPos), this.parent.Var_d75e_MapViewY + cellYPos);
+						F0_2aea_11d4_DrawCellWithUnit(AdjustXPosition(this.parent.Var_d4cc_MapViewX + cellXPos), this.parent.Var_d75e_MapViewY + cellYPos);
 					}
 					else
 					{
-						// Instruction address 0x2aea:0x0094, size: 5
 						this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 80 + (cellXPos * 16), 8 + (cellYPos * 16), 16, 16, 0);
 					}
 				}
@@ -183,33 +178,30 @@ namespace OpenCiv1
 			{
 				for (int j = 0; j < 12; j++)
 				{
-					int mapX = this.parent.MapManagement.AdjustXPosition(this.parent.Var_d4cc_MapViewX + i);
+					int mapX = AdjustXPosition(this.parent.Var_d4cc_MapViewX + i);
 					int mapY = this.parent.Var_d75e_MapViewY + j;
 
 					if (this.parent.GlobalPreferences.Debug.DebugMode || (this.parent.GameData.MapVisibility[mapX, mapY] & mapPlayerVisibilityMask) != 0)
 					{
-						// Instruction address 0x2aea:0x0122, size: 3
-						F0_2aea_11d4_DrawCellWithUnit(mapX, mapY);
+						DrawCellWithUnit(mapX, mapY);
 					}
 					else
 					{
-						// Instruction address 0x2aea:0x0094, size: 5
 						this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 80 + (i * 16), 8 + (j * 16), 16, 16, 0);
 					}
 				}
 			}
 
 			// Draw city names
-			for (int i = 0; i < this.VisibleCities.Count; i++)
+			for (int i = 0; i < this.visibleCities.Count; i++)
 			{
-				CityInfo cityInfo = this.VisibleCities[i];
+				CityInfo cityInfo = this.visibleCities[i];
 
 				if (cityInfo.ScreenPos.Y >= 184)
 				{
 					continue;
 				}
 
-				// Instruction address 0x2aea:0x018d, size: 5
 				this.parent.DrawTools.DrawStringWithShadow(
 					this.parent.LanguageTools.F0_2f4d_04f7_TrimStringToWidth(this.parent.Actions.F0_2459_08c6_GetCityName(cityInfo.CityID), 327 - cityInfo.ScreenPos.X),
 					this.parent.CommonTools.CheckValueRange(cityInfo.ScreenPos.X - 8, 80, 999), cityInfo.ScreenPos.Y + 16, 11);
@@ -223,7 +215,6 @@ namespace OpenCiv1
 			int mapYDst;
 			int mapYOffset;
 
-			// Instruction address 0x2aea:0x01b9, size: 5
 			if (this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, TechnologyAdvanceEnum.Navigation))
 			{
 				yMap = 0;
@@ -258,8 +249,6 @@ namespace OpenCiv1
 			this.parent.Var_70ea_MiniMapY = yMap;
 
 			// Draw Mini Map
-
-			// Instruction address 0x2aea:0x0233, size: 5
 			this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, 0, 8, 80, 50, 0);
 
 			if (this.parent.GlobalPreferences.Debug.DebugMode)
@@ -275,13 +264,11 @@ namespace OpenCiv1
 			}
 			else
 			{
-				// Instruction address 0x2aea:0x02af, size: 5
 				this.parent.Graphics.DrawBitmapToScreen(this.gameData.Map, mapXSrc + 240, mapYSrc, mapXDst, mapYDst,
 					this.parent.Var_aa_Screen0_Rectangle, 0, mapYOffset + 8);
 
 				if (mapXDst < 80)
 				{
-					// Instruction address 0x2aea:0x02da, size: 5
 					this.parent.Graphics.DrawBitmapToScreen(this.gameData.Map, 240, mapYSrc, 80 - mapXDst, mapYDst,
 						this.parent.Var_aa_Screen0_Rectangle, mapXDst, mapYOffset + 8);
 				}
@@ -293,23 +280,18 @@ namespace OpenCiv1
 
 				if (city.Status != CityStatusEnum.Invalid && (city.VisibleSize != 0 || city.PlayerID == this.parent.GameData.HumanPlayerID))
 				{
-					// Instruction address 0x2aea:0x031a, size: 5
-					int cellXPos = this.parent.MapManagement.AdjustXPosition(city.Position.X - mapXSrc);
+					int cellXPos = AdjustXPosition(city.Position.X - mapXSrc);
 					int cellYPos = city.Position.Y - mapYSrc + mapYOffset;
 
 					if (cellYPos >= 0 && cellYPos < 50)
 					{
-						// Instruction address 0x2aea:0x0355, size: 3
 						this.parent.Graphics.SetPixel(this.parent.Var_aa_Screen0_Rectangle.ScreenID, cellXPos, cellYPos + 8,
 							this.parent.Array_1946_PlayerColours[city.PlayerID]);
 					}
 				}
 			}
 
-			// Instruction address 0x2aea:0x037c, size: 5
 			this.parent.DrawTools.DrawShadowRectangle(0, 8, 79, 49, 15, 8);
-
-			// Instruction address 0x2aea:0x03a2, size: 5
 			this.parent.DrawTools.DrawRectangle(x - xMap - 1, y - yMap + 7, 17, 10, 15);
 		}
 
@@ -319,32 +301,29 @@ namespace OpenCiv1
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <returns></returns>
-		public bool F0_2aea_03ba_DrawCell(int x, int y)
+		public bool DrawCell(int x, int y)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_2aea_03ba({x}, {y})");
 
-			// function body
 			// Tile position in screen coordinates
-			int scrX = this.parent.MapManagement.AdjustXPosition(x - this.parent.Var_d4cc_MapViewX) * 16 + 80;
+			int scrX = AdjustXPosition(x - this.parent.Var_d4cc_MapViewX) * 16 + 80;
 			int scrY = (y - this.parent.Var_d75e_MapViewY) * 16 + 8;
 
 			if (scrX < 80 || scrX >= 320 || scrY < 8 || scrY > 192)
 			{
 				// if cells screen coordinates are outside of actual screen
-
 				return false;
 			}
 			else
 			{
 				TerrainTypeEnum terrainType = GetTerrainType(x, y);
-				TerrainImprovementFlagsEnum terrainImprovements = F0_2aea_15c1_GetTerrainImprovements(x, y);
+				TerrainImprovementFlagsEnum terrainImprovements = GetTerrainImprovements(x, y);
 
 				if (this.parent.GlobalPreferences.Debug.DebugMode)
 				{
-					// Instruction address 0x2aea:0x04a3, size: 3
-					terrainImprovements = F0_2aea_1585_GetVisibleTerrainImprovements(x, y);
+					terrainImprovements = GetVisibleTerrainImprovements(x, y);
 				}
-			
+
 				if (terrainType == TerrainTypeEnum.Water)
 				{
 					// Draw ocean, coastal cells and river deltas
@@ -356,9 +335,10 @@ namespace OpenCiv1
 
 						GPoint direction = this.parent.MoveDirections[i];
 
-						// Instruction address 0x2aea:0x0570, size: 3
-						if (GetTerrainType(this.parent.MapManagement.AdjustXPosition(x + direction.X), y + direction.Y) != TerrainTypeEnum.Water &&
-							ValidateMapCoordinates(0, y + direction.Y))
+						int newX = AdjustXPosition(x + direction.X);
+						int newY = y + direction.Y;
+
+						if (ValidateMapCoordinates(newX, newY) && GetTerrainType(newX, newY) != TerrainTypeEnum.Water)
 						{
 							mask |= 0x80;
 						}
@@ -371,13 +351,11 @@ namespace OpenCiv1
 					{
 						if (i < 2)
 						{
-							// Instruction address 0x2aea:0x05f4, size: 5
 							this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX + ((i & 0x1) * 8), scrY,
 								this.parent.Array_d294[(bitmapMask >> (i * 2)) & 0x7, i]);
 						}
 						else
 						{
-							// Instruction address 0x2aea:0x05f4, size: 5
 							this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX - ((i & 0x1) * 8) + 8, scrY + 8,
 								this.parent.Array_d294[(bitmapMask >> (i * 2)) & 0x7, i]);
 						}
@@ -386,32 +364,26 @@ namespace OpenCiv1
 					switch (mask)
 					{
 						case 0x1c:
-							// Instruction address 0x2aea:0x0656, size: 5
 							this.parent.Graphics.DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 224, 100, 16, 16, this.parent.Var_aa_Screen0_Rectangle, scrX, scrY);
 							break;
 
 						case 0xc1:
-							// Instruction address 0x2aea:0x0680, size: 5
 							this.parent.Graphics.DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 240, 100, 16, 16, this.parent.Var_aa_Screen0_Rectangle, scrX, scrY);
 							break;
 
 						case 0x7:
-							// Instruction address 0x2aea:0x06a9, size: 5
 							this.parent.Graphics.DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 256, 100, 16, 16, this.parent.Var_aa_Screen0_Rectangle, scrX, scrY);
 							break;
 
 						case 0x70:
-							// Instruction address 0x2aea:0x06d2, size: 5
 							this.parent.Graphics.DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 272, 100, 16, 16, this.parent.Var_aa_Screen0_Rectangle, scrX, scrY);
 							break;
 
 						case 0x8f:
-							// Instruction address 0x2aea:0x06fc, size: 5
 							this.parent.Graphics.DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 288, 100, 16, 16, this.parent.Var_aa_Screen0_Rectangle, scrX, scrY);
 							break;
 
 						case 0xf8:
-							// Instruction address 0x2aea:0x0726, size: 5
 							this.parent.Graphics.DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 304, 100, 16, 16, this.parent.Var_aa_Screen0_Rectangle, scrX, scrY);
 							break;
 					}
@@ -421,10 +393,11 @@ namespace OpenCiv1
 					{
 						GPoint direction = this.parent.MoveDirections[i];
 
-						// Instruction address 0x2aea:0x0752, size: 3
-						if (GetTerrainType(this.parent.MapManagement.AdjustXPosition(x + direction.X), y + direction.Y) == TerrainTypeEnum.River)
+						int newX = AdjustXPosition(x + direction.X);
+						int newY = y + direction.Y;
+
+						if (ValidateMapCoordinates(newX, newY) && GetTerrainType(newX, newY) == TerrainTypeEnum.River)
 						{
-							// Instruction address 0x2aea:0x0777, size: 5
 							this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX, scrY, this.parent.Array_d2d4[(i - 1) / 2]);
 						}
 					}
@@ -433,7 +406,6 @@ namespace OpenCiv1
 				if (terrainType != TerrainTypeEnum.Water)
 				{
 					// Draw grassland background for land cells
-					// Instruction address 0x2aea:0x07cd, size: 5
 					this.parent.Graphics.DrawImage(this.parent.Var_19e8_Screen2_Rectangle, 256, 120, 16, 16, this.parent.Var_aa_Screen0_Rectangle, scrX, scrY);
 				}
 
@@ -441,7 +413,6 @@ namespace OpenCiv1
 					this.parent.Var_dcfc == 0 && !terrainImprovements.HasFlag(TerrainImprovementFlagsEnum.City))
 				{
 					// Draw irrigation
-					// Instruction address 0x2aea:0x07f8, size: 5
 					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX, scrY, this.parent.Array_d4ce[4]);
 				}
 
@@ -455,22 +426,28 @@ namespace OpenCiv1
 						mask >>= 1;
 
 						GPoint direction = this.parent.MoveDirections[i];
-						TerrainTypeEnum terrainType1 = GetTerrainType(this.parent.MapManagement.AdjustXPosition(x + direction.X), y + direction.Y);
 
-						if (terrainType1 == TerrainTypeEnum.Water || terrainType1 == TerrainTypeEnum.River)
+						int newX = AdjustXPosition(x + direction.X);
+						int newY = y + direction.Y;
+
+						if (ValidateMapCoordinates(newX, newY))
 						{
-							mask |= 0x8;
+							TerrainTypeEnum terrainType1 = GetTerrainType(newX, newY);
+
+							if (terrainType1 == TerrainTypeEnum.Water || terrainType1 == TerrainTypeEnum.River)
+							{
+								mask |= 0x8;
+							}
 						}
 					}
 
-					if (this.F0_2aea_1585_GetVisibleTerrainImprovements(x, y).HasFlag(TerrainImprovementFlagsEnum.Flag80))
+					if (this.GetVisibleTerrainImprovements(x, y).HasFlag(TerrainImprovementFlagsEnum.Flag80))
 					{
 						mask += 0x10;
 					}
 
 					if (mask > 0)
 					{
-						// Instruction address 0x2aea:0x0885, size: 5
 						this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX, scrY, this.parent.Array_6e00[mask - 1]);
 					}
 				}
@@ -486,20 +463,20 @@ namespace OpenCiv1
 
 						GPoint direction = this.parent.MoveDirections[i];
 
-						if (GetTerrainType(this.parent.MapManagement.AdjustXPosition(x + direction.X), y + direction.Y) == terrainType &&
-							ValidateMapCoordinates(0, y + direction.Y))
+						int newX = AdjustXPosition(x + direction.X);
+						int newY = y + direction.Y;
+
+						if (ValidateMapCoordinates(newX, newY) && GetTerrainType(newX, newY) == terrainType)
 						{
 							mask |= 0x8;
 						}
 					}
 
-					// Instruction address 0x2aea:0x091e, size: 5
 					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX, scrY, this.parent.Array_b886[(int)terrainType, mask]);
 
 					if (terrainType == TerrainTypeEnum.Grassland && (((7 * x) + (11 * y)) & 0x2) == 0)
 					{
 						// Draw grassland tiles with production bonus
-						// Instruction address 0x2aea:0x0996, size: 5
 						this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX + 4, scrY + 4, this.parent.Var_b880);
 					}
 				}
@@ -507,8 +484,6 @@ namespace OpenCiv1
 				if (terrainImprovements.HasFlag(TerrainImprovementFlagsEnum.Pollution))
 				{
 					// Draw pollution
-
-					// Instruction address 0x2aea:0x09bc, size: 5
 					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX, scrY, this.parent.Array_d4ce[6]);
 				}
 
@@ -521,25 +496,27 @@ namespace OpenCiv1
 					{
 						GPoint direction = this.parent.MoveDirections[i];
 
-						// Instruction address 0x2aea:0x0a9a, size: 3
-						TerrainImprovementFlagsEnum terrainImprovements1 =
-							F0_2aea_15c1_GetTerrainImprovements(this.parent.MapManagement.AdjustXPosition(x + direction.X), y + direction.Y);
+						int newX = AdjustXPosition(x + direction.X);
+						int newY = y + direction.Y;
 
-						if (terrainImprovements1.HasFlag(TerrainImprovementFlagsEnum.Road))
+						if (ValidateMapCoordinates(newX, newY))
 						{
-							roadIcon = -1;
+							TerrainImprovementFlagsEnum terrainImprovements1 = GetTerrainImprovements(newX, newY);
 
-							TerrainImprovementFlagsEnum railRoadOrCity = TerrainImprovementFlagsEnum.RailRoad | TerrainImprovementFlagsEnum.City;
+							if (terrainImprovements1.HasFlag(TerrainImprovementFlagsEnum.Road))
+							{
+								roadIcon = -1;
 
-							if ((terrainImprovements & railRoadOrCity) == 0 || (terrainImprovements1 & railRoadOrCity) == 0)
-							{
-								// Instruction address 0x2aea:0x0a73, size: 5
-								this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX, scrY, this.parent.Array_b27a[i - 1]);
-							}
-							else
-							{
-								// Instruction address 0x2aea:0x0a73, size: 5
-								this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX, scrY, this.parent.Array_b29a[i - 1]);
+								TerrainImprovementFlagsEnum railRoadOrCity = TerrainImprovementFlagsEnum.RailRoad | TerrainImprovementFlagsEnum.City;
+
+								if ((terrainImprovements & railRoadOrCity) == 0 || (terrainImprovements1 & railRoadOrCity) == 0)
+								{
+									this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX, scrY, this.parent.Array_b27a[i - 1]);
+								}
+								else
+								{
+									this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX, scrY, this.parent.Array_b29a[i - 1]);
+								}
 							}
 						}
 					}
@@ -547,8 +524,6 @@ namespace OpenCiv1
 					if (roadIcon != -1)
 					{
 						// Draw single cell road or railroad
-
-						// Instruction address 0x2aea:0x0ae0, size: 5
 						this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, scrX + 7, scrY + 7, 2, 2, (ushort)roadIcon);
 					}
 				}
@@ -556,34 +531,24 @@ namespace OpenCiv1
 				if (terrainImprovements.HasFlag(TerrainImprovementFlagsEnum.Mines) && this.parent.Var_dcfc == 0)
 				{
 					// Draw mines
-
-					// Instruction address 0x2aea:0x0aff, size: 5
 					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX, scrY, this.parent.Array_d4ce[5]);
 				}
 
-				// Instruction address 0x2aea:0x0b11, size: 3
-				if (F0_2aea_1836_CellHasSpecialResource(x, y))
+				if (CellHasSpecialResource(x, y))
 				{
 					// Draw special resources
-
-					// Instruction address 0x2aea:0x0b28, size: 5
 					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX, scrY, this.parent.Array_d4ce[(int)terrainType + 16]);
 				}
 
-				// Instruction address 0x2aea:0x0b3a, size: 3
-				if (F0_2aea_1894_CellHasMinorTribeHut(x, y, terrainType))
+				if (CellHasMinorTribeHut(x, y, terrainType))
 				{
 					// Draw Minot tribe hut
-
-					// Instruction address 0x2aea:0x0b4e, size: 5
 					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX, scrY, this.parent.Array_d4ce[31]);
 				}
 
 				if (terrainImprovements.HasFlag(TerrainImprovementFlagsEnum.Fortress))
 				{
 					// Draw fortresses
-
-					// Instruction address 0x2aea:0x0b66, size: 5
 					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX, scrY, this.parent.Array_d4ce[30]);
 				}
 
@@ -595,15 +560,15 @@ namespace OpenCiv1
 					{
 						GPoint direction = this.parent.MoveDirections[i];
 
-						// Instruction address 0x2aea:0x0b87, size: 5
-						int yTemp = y + direction.Y;
-						int visibilityMask = (yTemp >= 0 && yTemp < 50) ?
-							this.parent.GameData.MapVisibility[this.parent.MapManagement.AdjustXPosition(x + direction.X), yTemp] : 0;
+						int newX = AdjustXPosition(x + direction.X);
+						int newY = y + direction.Y;
 
-						if ((visibilityMask & (0x1 << this.parent.GameData.HumanPlayerID)) == 0)
+						if (ValidateMapCoordinates(newX, newY))
 						{
-							// Instruction address 0x2aea:0x0bce, size: 5
-							this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX, scrY, this.parent.Array_7eec[(i - 1) / 2]);
+							if ((this.parent.GameData.MapVisibility[newX, newY] & (0x1 << this.parent.GameData.HumanPlayerID)) == 0)
+							{
+								this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX, scrY, this.parent.Array_7eec[(i - 1) / 2]);
+							}
 						}
 					}
 				}
@@ -611,8 +576,6 @@ namespace OpenCiv1
 				if (terrainImprovements.HasFlag(TerrainImprovementFlagsEnum.City) && this.parent.Var_dcfc == 0)
 				{
 					// Draw city
-
-					// Instruction address 0x2aea:0x0c09, size: 5
 					int cityID = this.parent.MapManagement.GetCityByLocation(x, y);
 
 					if (cityID != -1)
@@ -622,67 +585,49 @@ namespace OpenCiv1
 
 						if (city.PlayerID == this.parent.GameData.HumanPlayerID || city.VisibleSize > 0 || this.parent.GlobalPreferences.Debug.DebugMode)
 						{
-							// Instruction address 0x2aea:0x0c4b, size: 5
 							this.parent.DrawTools.DrawRectangle(scrX + 1, scrY + 1, 13, 13, 15);
 
 							// Draw city dark borders at the top and right sides
-
-							// Instruction address 0x2aea:0x0c7d, size: 5
 							this.parent.DrawTools.DrawRectangle(scrX + 2, scrY + 1, 12, 12, this.parent.Array_1956[city.PlayerID]);
 
 							// Draw city main color
-
-							// Instruction address 0x2aea:0x0cac, size: 5
 							this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, scrX + 2, scrY + 2, 12, 12,
 								this.parent.Array_1946_PlayerColours[city.PlayerID]);
 
 							// Draw city 'streets'
-
-							// Instruction address 0x2aea:0x0cba, size: 5
 							this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX + 1, scrY + 1, this.parent.Array_d4ce[28]);
 
 							// Color city 'streets' according to player nation
-
-							// Instruction address 0x2aea:0x0ce5, size: 5
 							this.parent.Graphics.ReplaceColor(this.parent.Var_aa_Screen0_Rectangle, scrX + 2, scrY + 2, 12, 12, 5,
 								this.parent.Array_1956[city.PlayerID]);
 
 							int citySize = (city.PlayerID == this.parent.GameData.HumanPlayerID || this.parent.GlobalPreferences.Debug.DebugMode) ?
-									city.ActualSize : city.VisibleSize;
+								city.ActualSize : city.VisibleSize;
 
 							if ((city.Status & CityStatusEnum.CivilDisorder) != CityStatusEnum.None)
 							{
 								// Draw city disorder
-
-								// Instruction address 0x2aea:0x0d66, size: 5
 								this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX + 5, scrY + 2, this.parent.Array_6e96[4]);
 							}
 							else
 							{
 								// Draw city size
-
-								// Instruction address 0x2aea:0x0d8d, size: 5
 								this.parent.DrawTools.DrawStringToScreen0($"{citySize}", ((citySize < 10) ? 6 : 3) + scrX, scrY + 5, 0);
 							}
 
-							// Instruction address 0x2aea:0x0d9c, size: 3
-							if (F0_2aea_1458_GetCellActiveUnitID(x, y) != -1 || city.FirstFortifiedCityUnits[0] != -1)
+							if (GetCellActiveUnitID(x, y) != -1 || city.FirstFortifiedCityUnits[0] != -1)
 							{
 								// Draw city defenders
-
-								// Instruction address 0x2aea:0x0dc2, size: 5
 								this.parent.DrawTools.DrawRectangle(scrX, scrY, 15, 15, 0);
 							}
 
 							if (city.HasImprovement(ImprovementEnum.CityWalls))
 							{
 								// Draw city walls
-
-								// Instruction address 0x2aea:0x0de7, size: 5
 								this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, scrX + 1, scrY + 1, this.parent.Array_d4ce[29]);
 							}
 
-							this.VisibleCities.Add(new CityInfo(scrX, scrY, cityID));
+							this.visibleCities.Add(new CityInfo(scrX, scrY, cityID));
 						}
 					}
 				}
@@ -697,14 +642,12 @@ namespace OpenCiv1
 		/// <param name="playerID"></param>
 		/// <param name="unitID"></param>
 		/// <returns>true if unit is drawn, otherwise false</returns>
-		public bool F0_2aea_0e29_DrawUnit(int playerID, int unitID)
+		public bool DrawUnit(int playerID, int unitID)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_2aea_0e29({playerID}, {unitID})");
 
-			// function body
-			// Instruction address 0x2aea:0x0ecd, size: 5
 			Unit unit = this.parent.GameData.Players[playerID].Units[unitID];
-			int x = this.parent.MapManagement.AdjustXPosition(unit.Position.X - this.parent.Var_d4cc_MapViewX) * 16 + 80;
+			int x = AdjustXPosition(unit.Position.X - this.parent.Var_d4cc_MapViewX) * 16 + 80;
 			int y = (unit.Position.Y - this.parent.Var_d75e_MapViewY) * 16 + 8;
 
 			if (x >= 80 && x < 320 && y >= 8 && y < 193)
@@ -720,8 +663,7 @@ namespace OpenCiv1
 							this.parent.Array_d4ce[64 + (playerID * 32) + (int)unit.UnitType]);
 					}
 
-					// Instruction address 0x2aea:0x0fa0, size: 3
-					F0_2aea_0fb3_DrawUnitWithStatus(playerID, unitID, x, y);
+					DrawUnitWithStatus(playerID, unitID, x, y);
 
 					return true;
 				}
@@ -737,39 +679,33 @@ namespace OpenCiv1
 		/// <param name="unitID"></param>
 		/// <param name="x"></param>
 		/// <param name="y"></param>
-		public void F0_2aea_0fb3_DrawUnitWithStatus(int playerID, int unitID, int x, int y)
+		public void DrawUnitWithStatus(int playerID, int unitID, int x, int y)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_2aea_0fb3({playerID}, {unitID}, {xPos}, {yPos})");
 
-			// function body
 			Unit unit = this.parent.GameData.Players[playerID].Units[unitID];
 
-			// Instruction address 0x2aea:0x0fe2, size: 5
 			this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, x, y,
 				this.parent.Array_d4ce[64 + (playerID * 32) + (int)unit.UnitType]);
 
 			if ((unit.Status & UnitStatusEnum.Fortified) != UnitStatusEnum.None)
 			{
-
-				// Instruction address 0x2aea:0x0ffb, size: 5
 				this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, x, y, this.parent.Array_d4ce[29]);
 			}
 			else
 			{
 				if ((unit.Status & UnitStatusEnum.Fortifying) != UnitStatusEnum.None)
 				{
-					// Instruction address 0x2aea:0x103d, size: 5
 					this.parent.DrawTools.DrawStringWithShadowToScreen0("F", x + 4, y + 7, (byte)((playerID == 1) ? 9 : 15));
 				}
 			}
 
 			if (playerID == this.parent.GameData.HumanPlayerID && unit.GoToDestination.X != -1)
 			{
-				// Instruction address 0x2aea:0x1085, size: 5
 				this.parent.DrawTools.DrawStringWithShadowToScreen0("G", x + 4, y + 7, (byte)((playerID == 1) ? 9 : 15));
 			}
 
-			if ((unit.Status & (UnitStatusEnum.SettlerBuildRoadOrRail | UnitStatusEnum.SettlerBuildIrrigation | UnitStatusEnum.SettlerBuildMineOrForest)) != UnitStatusEnum.None && 
+			if ((unit.Status & (UnitStatusEnum.SettlerBuildRoadOrRail | UnitStatusEnum.SettlerBuildIrrigation | UnitStatusEnum.SettlerBuildMineOrForest)) != UnitStatusEnum.None &&
 				this.parent.GameData.Units[(int)unit.UnitType].MovementType != UnitMovementTypeEnum.Air)
 			{
 				string status = "R";
@@ -794,19 +730,13 @@ namespace OpenCiv1
 					}
 				}
 
-				// Instruction address 0x2aea:0x1157, size: 5
 				this.parent.DrawTools.DrawStringWithShadowToScreen0(status, x + 4, y + 7, (byte)((playerID == 1) ? 9 : 15));
-
-				// Instruction address 0x2aea:0x1172, size: 5
 				this.parent.DrawTools.DrawRectangle(x - 1, y - 1, 15, 15, 7);
 			}
-		
+
 			if ((unit.Status & UnitStatusEnum.Sentry) != UnitStatusEnum.None)
 			{
-				// Instruction address 0x2aea:0x11a8, size: 5
 				this.parent.Graphics.ReplaceColor(this.parent.Var_aa_Screen0_Rectangle, x, y, 16, 16, 5, 7);
-
-				// Instruction address 0x2aea:0x11c7, size: 5
 				this.parent.Graphics.ReplaceColor(this.parent.Var_aa_Screen0_Rectangle, x, y, 16, 16, 8, 7);
 			}
 		}
@@ -816,31 +746,26 @@ namespace OpenCiv1
 		/// </summary>
 		/// <param name="x"></param>
 		/// <param name="y"></param>
-		public void F0_2aea_11d4_DrawCellWithUnit(int x, int y)
+		public void DrawCellWithUnit(int x, int y)
 		{
 			// this.oCPU.Log.EnterBlock($"F0_2aea_11d4({x}, {y})");
 
-			// function body
-			// Instruction address 0x2aea:0x11e2, size: 3
-			F0_2aea_03ba_DrawCell(x, y);
+			DrawCell(x, y);
 
 			if (this.parent.Var_dcfc == 0)
 			{
-				// Instruction address 0x2aea:0x11f6, size: 3
-				int unitID = F0_2aea_1458_GetCellActiveUnitID(x, y);
+				int unitID = GetCellActiveUnitID(x, y);
 
 				if (unitID != -1)
 				{
-					int playerID = F0_2aea_14e0_GetCellActiveUnitPlayerID(x, y);
+					int playerID = GetCellActiveUnitPlayerID(x, y);
 
 					if (this.parent.GlobalPreferences.Debug.DebugMode || playerID == this.parent.GameData.HumanPlayerID ||
 						(this.parent.GameData.Players[playerID].Units[unitID].VisibleByPlayer & (0x1 << this.parent.GameData.HumanPlayerID)) != 0)
 					{
-						// Instruction address 0x2aea:0x123e, size: 3
-						if (!F0_2aea_1585_GetVisibleTerrainImprovements(x, y).HasFlag(TerrainImprovementFlagsEnum.City))
+						if (!GetVisibleTerrainImprovements(x, y).HasFlag(TerrainImprovementFlagsEnum.City))
 						{
-							// Instruction address 0x2aea:0x1250, size: 3
-							F0_2aea_125b_DrawWaterUnit((short)playerID, (short)unitID);
+							DrawWaterUnit((short)playerID, (short)unitID);
 						}
 					}
 				}
@@ -852,12 +777,10 @@ namespace OpenCiv1
 		/// </summary>
 		/// <param name="playerID"></param>
 		/// <param name="unitID"></param>
-		private void F0_2aea_125b_DrawWaterUnit(int playerID, int unitID)
+		private void DrawWaterUnit(int playerID, int unitID)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_2aea_125b({playerID}, {unitID})");
 
-			// function body
-			// Instruction address 0x2aea:0x127f, size: 3
 			Unit unit = this.parent.GameData.Players[playerID].Units[unitID];
 
 			if (unit.NextUnitID != -1 && GetTerrainType(unit.Position.X, unit.Position.Y) == TerrainTypeEnum.Water &&
@@ -871,8 +794,7 @@ namespace OpenCiv1
 
 					if (this.parent.GameData.Units[(int)this.parent.GameData.Players[playerID].Units[currentUnitID].UnitType].MovementType == UnitMovementTypeEnum.Water)
 					{
-						// Instruction address 0x2aea:0x12e2, size: 3
-						F0_2aea_0e29_DrawUnit(playerID, currentUnitID);
+						DrawUnit(playerID, currentUnitID);
 
 						currentUnitID = -1;
 					}
@@ -881,14 +803,12 @@ namespace OpenCiv1
 
 				if (currentUnitID == unitID)
 				{
-					// Instruction address 0x2aea:0x131b, size: 3
-					F0_2aea_0e29_DrawUnit(playerID, unitID);
+					DrawUnit(playerID, unitID);
 				}
 			}
 			else
 			{
-				// Instruction address 0x2aea:0x131b, size: 3
-				F0_2aea_0e29_DrawUnit(playerID, (short)this.parent.UnitManagement.F0_1866_1122_GetBestDefenseUnitInStack(playerID, unitID));
+				DrawUnit(playerID, (short)this.parent.UnitManagement.F0_1866_1122_GetBestDefenseUnitInStack(playerID, unitID));
 			}
 		}
 		#endregion
@@ -901,7 +821,6 @@ namespace OpenCiv1
 		/// <returns>Adjusted map X position</returns>
 		public int AdjustXPosition(int x)
 		{
-			// function body
 			while (x < 0)
 			{
 				x += 80;
@@ -925,7 +844,6 @@ namespace OpenCiv1
 		{
 			//this.oCPU.Log.EnterBlock($"F0_2aea_1326_CheckMapBounds({xPos}, {yPos})");
 
-			// function body
 			x = AdjustXPosition(x);
 			return x >= 0 && x < 80 && y >= 0 && y < 50;
 		}
@@ -955,7 +873,7 @@ namespace OpenCiv1
 		{
 			//this.oCPU.Log.EnterBlock($"F0_2aea_134a_GetTerrainID({xPos}, {yPos})");
 			// function body
-			return this.parent.PixelValuesToTerrainTypes[this.gameData.Map.GetPixel(this.AdjustXPosition(x), y)];
+			return this.parent.PixelValuesToTerrainTypes[this.gameData.Map.GetPixel(AdjustXPosition(x), y)];
 		}
 
 		/// <summary>
@@ -968,7 +886,7 @@ namespace OpenCiv1
 		{
 			//this.oCPU.Log.EnterBlock($"F0_2aea_134a_GetTerrainID({xPos}, {yPos})");
 			// function body
-			return this.parent.PixelValuesToTerrainTypes[this.gameData.Map.GetPixel(this.AdjustXPosition(pt.X), pt.Y)];
+			return this.parent.PixelValuesToTerrainTypes[this.gameData.Map.GetPixel(AdjustXPosition(pt.X), pt.Y)];
 		}
 
 		/// <summary>
@@ -985,17 +903,17 @@ namespace OpenCiv1
 				throw new Exception($"Trying to set invalid TerrainTypeEnum value at position {x}, {y}");
 			}
 
-			this.gameData.Map.SetPixel(this.AdjustXPosition(x), y, (byte)this.parent.TerrainTypeToPixelValues[(int)terrainType]);
+			this.gameData.Map.SetPixel(AdjustXPosition(x), y, (byte)this.parent.TerrainTypeToPixelValues[(int)terrainType]);
 		}
 
 		public int GetPlayerLandOwnership(int x, int y)
 		{
-			return this.gameData.Map.GetPixel(80 + this.AdjustXPosition(x), y);
+			return this.gameData.Map.GetPixel(80 + AdjustXPosition(x), y);
 		}
 
 		public void SetPlayerLandOwnership(int x, int y, int playerID)
 		{
-			this.gameData.Map.SetPixel(80 + this.AdjustXPosition(x), y, (byte)playerID);
+			this.gameData.Map.SetPixel(80 + AdjustXPosition(x), y, (byte)playerID);
 		}
 
 		/// <summary>
@@ -1004,10 +922,10 @@ namespace OpenCiv1
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <returns>ID of a player that owns the city</returns>
-		public int F0_2aea_1369_GetCityOwner(int x, int y)
+		public int GetCityOwner(int x, int y)
 		{
 			// function body
-			return (this.gameData.Map.GetPixel(x + 160, y) & 0x7);
+			return (this.gameData.Map.GetPixel(160 + AdjustXPosition(x), y) & 0x7);
 		}
 
 		/// <summary>
@@ -1016,14 +934,12 @@ namespace OpenCiv1
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <param name="playerID"></param>
-		public void F0_2aea_138c_SetCityOwner(int x, int y, int playerID)
+		public void SetCityOwner(int x, int y, int playerID)
 		{
-			// function body
-			// Instruction address 0x2aea:0x13a2, size: 5
-			ushort oldValue = this.gameData.Map.GetPixel(x + 160, y);
+			x = AdjustXPosition(x);
+			byte oldValue = this.gameData.Map.GetPixel(x + 160, y);
 
-			// Instruction address 0x2aea:0x13c0, size: 3
-			this.gameData.Map.SetPixel(x + 160, y, (byte)((oldValue & 0x8) | playerID), 0);
+			this.gameData.Map.SetPixel(160 + x, y, (byte)((oldValue & 0x8) | playerID), 0);
 		}
 
 		/// <summary>
@@ -1033,44 +949,39 @@ namespace OpenCiv1
 		/// <param name="y"></param>
 		/// <param name="playerID"></param>
 		/// <param name="unitID"></param>
-		public void F0_2aea_13cb_SetCellPlayerID(int x, int y, int playerID, int unitID)
+		public void SetCellPlayerID(int x, int y, int playerID, int unitID)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_2aea_13cb({playerID}, {unitID}, {xPos}, {yPos})");
-
-			// function body
-			// Instruction address 0x2aea:0x13d8, size: 3
-			int activeUnitID = F0_2aea_1458_GetCellActiveUnitID(x, y);
+			x = AdjustXPosition(x);
+			int activeUnitID = GetCellActiveUnitID(x, y);
 
 			if (activeUnitID != -1)
 			{
-				// Instruction address 0x2aea:0x13ed, size: 5
 				this.parent.AttackActions.AddUnitToStack(playerID, unitID, activeUnitID);
 			}
-		
-			// Instruction address 0x2aea:0x140b, size: 3
-			this.gameData.Map.SetPixel(x + 160, y, (byte)(playerID | 0x8));
+
+			this.gameData.Map.SetPixel(160 + x, y, (byte)(playerID | 0x8));
 		}
 
 		/// <summary>
-		/// ?
+		/// Sets map cell active player
 		/// </summary>
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <param name="playerID"></param>
 		/// <param name="unitID"></param>
-		public void F0_2aea_1412_SetCellActivePlayerID(int x, int y, int playerID, int unitID)
+		public void SetCellActivePlayerID(int x, int y, int playerID, int unitID)
 		{
 			//this.CPU.Log.EnterBlock($"F0_2aea_1412({playerID}, {unitID}, {x}, {y})");
 
-			// function body			
+			x = AdjustXPosition(x);
+
 			if (this.parent.GameData.Players[playerID].Units[unitID].NextUnitID != -1)
 			{
-				// Instruction address 0x2aea:0x1433, size: 5
 				this.parent.AttackActions.RemoveUnitFromStack(playerID, unitID);
 			}
 			else
 			{
-				// Instruction address 0x2aea:0x144f, size: 3
 				this.gameData.Map.SetPixel(x + 160, y, (byte)playerID);
 			}
 		}
@@ -1081,13 +992,12 @@ namespace OpenCiv1
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <returns>Unit ID if the unit is present, otherwise -1</returns>
-		public int F0_2aea_1458_GetCellActiveUnitID(int x, int y)
+		public int GetCellActiveUnitID(int x, int y)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_2aea_1458_GetCellActiveUnitID({x}, {y})");
 
-			// function body
-			// Instruction address 0x2aea:0x1466, size: 3
-			int playerID = F0_2aea_14e0_GetCellActiveUnitPlayerID(x, y);
+			x = AdjustXPosition(x);
+			int playerID = GetCellActiveUnitPlayerID(x, y);
 
 			if (playerID != -1)
 			{
@@ -1114,10 +1024,9 @@ namespace OpenCiv1
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <returns>Player ID of the active unit present, otherwise -1</returns>
-		public int F0_2aea_14e0_GetCellActiveUnitPlayerID(int x, int y)
+		public int GetCellActiveUnitPlayerID(int x, int y)
 		{
-			// function body
-			// Instruction address 0x2aea:0x14f4, size: 5
+			x = AdjustXPosition(x);
 			int value = this.gameData.Map.GetPixel(x + 160, y);
 
 			if ((value & 8) != 0)
@@ -1137,10 +1046,9 @@ namespace OpenCiv1
 		/// </summary>
 		/// <param name="x"></param>
 		/// <param name="y"></param>
-		public void F0_2aea_1511_ActiveUnitSetFlag8(int x, int y)
+		public void ActiveUnitSetFlag8(int x, int y)
 		{
-			// function body
-			// Instruction address 0x2aea:0x1539, size: 3
+			x = AdjustXPosition(x);
 			this.gameData.Map.SetPixel(x + 160, y, (byte)((this.gameData.Map.GetPixel(x + 160, y) & 0x7) | 0x8), 0);
 		}
 
@@ -1150,11 +1058,9 @@ namespace OpenCiv1
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <returns></returns>
-		public bool F0_2aea_1570_CheckIfCellHasRoad(int x, int y)
+		public bool CheckIfCellHasRoad(int x, int y)
 		{
-			// function body
-			// Instruction address 0x2aea:0x157a, size: 3
-			return F0_2aea_1585_GetVisibleTerrainImprovements(x, y).HasFlag(TerrainImprovementFlagsEnum.Road);			
+			return GetVisibleTerrainImprovements(x, y).HasFlag(TerrainImprovementFlagsEnum.Road);
 		}
 
 		/// <summary>
@@ -1165,31 +1071,32 @@ namespace OpenCiv1
 		/// <returns></returns>
 		public bool CanIrrigateCell(int x, int y)
 		{
-			// function body
-			if (this.parent.MapManagement.GetTerrainType(x, y) != TerrainTypeEnum.River)
+			x = AdjustXPosition(x);
+
+			if (this.parent.MapManagement.GetTerrainType(x, y) == TerrainTypeEnum.River)
+				return true;
+
+			for (int i = 1; i < 9; i++)
 			{
-				for (int Local_8 = 1; Local_8 < 9; Local_8 += 2)
+				GPoint direction = this.parent.MoveDirections[i];
+
+				int newX = AdjustXPosition(x + direction.X);
+				int newY = y + direction.Y;
+
+				if (ValidateMapCoordinates(newX, newY))
 				{
-					GPoint direction = this.parent.MoveDirections[Local_8];
-					int newX = x + direction.X;
-					int newY = y + direction.Y;
+					TerrainTypeEnum terrainType = GetTerrainType(newX, newY);
+					TerrainImprovementFlagsEnum terrainImprovements = GetVisibleTerrainImprovements(newX, newY);
 
-					TerrainTypeEnum terrainType = this.parent.MapManagement.GetTerrainType(newX, newY);
-					TerrainImprovementFlagsEnum terrainImprovements = this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(newX, newY);
-
-					if (((int)terrainImprovements & 0x1) == 0)
+					if (!terrainImprovements.HasFlag(TerrainImprovementFlagsEnum.City) &&
+						(terrainType == TerrainTypeEnum.Water || terrainType == TerrainTypeEnum.River || terrainImprovements.HasFlag(TerrainImprovementFlagsEnum.Irrigation)))
 					{
-						if (terrainType == TerrainTypeEnum.Water || terrainType == TerrainTypeEnum.River || ((int)terrainImprovements & 0x2) != 0)
-						{
-							return true;
-						}
+						return true;
 					}
 				}
-
-				return false;
 			}
 
-			return true;
+			return false;
 		}
 
 		/// <summary>
@@ -1198,9 +1105,10 @@ namespace OpenCiv1
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <returns>Terrain improvements flags</returns>
-		public TerrainImprovementFlagsEnum F0_2aea_1585_GetVisibleTerrainImprovements(int x, int y)
+		public TerrainImprovementFlagsEnum GetVisibleTerrainImprovements(int x, int y)
 		{
-			// function body
+			x = AdjustXPosition(x);
+
 			return (TerrainImprovementFlagsEnum)(this.gameData.Map.GetPixel(x, y + 100) |
 				(this.gameData.Map.GetPixel(x, y + 150) << 4));
 		}
@@ -1211,9 +1119,10 @@ namespace OpenCiv1
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <returns></returns>
-		public TerrainImprovementFlagsEnum F0_2aea_15c1_GetTerrainImprovements(int x, int y)
+		public TerrainImprovementFlagsEnum GetTerrainImprovements(int x, int y)
 		{
-			// function body			
+			x = AdjustXPosition(x);
+
 			return (TerrainImprovementFlagsEnum)(this.gameData.Map.GetPixel(x + 80, y + 100) |
 				(this.gameData.Map.GetPixel(x + 80, y + 150) << 4));
 		}
@@ -1223,13 +1132,10 @@ namespace OpenCiv1
 		/// </summary>
 		/// <param name="x"></param>
 		/// <param name="y"></param>
-		public void F0_2aea_1601_UpdateVisibleCellStatus(int x, int y)
+		public void UpdateVisibleCellStatus(int x, int y)
 		{
-			// function body			
-			// Instruction address 0x2aea:0x1627, size: 3
+			x = AdjustXPosition(x);
 			this.gameData.Map.SetPixel(x + 80, y + 100, (byte)this.gameData.Map.GetPixel(x, y + 100), 0);
-
-			// Instruction address 0x2aea:0x1649, size: 3
 			this.gameData.Map.SetPixel(x + 80, y + 150, (byte)this.gameData.Map.GetPixel(x, y + 150), 0);
 		}
 
@@ -1239,11 +1145,12 @@ namespace OpenCiv1
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <param name="improvements"></param>
-		public void F0_2aea_1653_SetTerrainImprovements(int x, int y, TerrainImprovementFlagsEnum improvements)
+		public void SetTerrainImprovements(int x, int y, TerrainImprovementFlagsEnum improvements)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_2aea_1653({improvements}, {xPos}, {yPos})");
 
-			// function body
+			x = AdjustXPosition(x);
+
 			if (improvements == TerrainImprovementFlagsEnum.None)
 			{
 				// Instruction address 0x2aea:0x16b7, size: 3
@@ -1272,19 +1179,20 @@ namespace OpenCiv1
 			if (this.parent.Var_6b90_CurrentPlayer == this.parent.GameData.HumanPlayerID)
 			{
 				// Instruction address 0x2aea:0x16e5, size: 3
-				F0_2aea_1601_UpdateVisibleCellStatus(x, y);
-			}		
+				UpdateVisibleCellStatus(x, y);
+			}
 		}
 
 		/// <summary>
-		/// ?
+		/// Clears the terrain improvements
 		/// </summary>
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <param name="improvements"></param>
-		public void F0_2aea_16ee_ClearTerrainImprovements(int x, int y, TerrainImprovementFlagsEnum improvements)
+		public void ClearTerrainImprovements(int x, int y, TerrainImprovementFlagsEnum improvements)
 		{
-			// function body
+			x = AdjustXPosition(x);
+
 			if (((int)improvements & 0xf) != 0)
 			{
 				// Instruction address 0x2aea:0x171c, size: 3
@@ -1295,7 +1203,7 @@ namespace OpenCiv1
 			{
 				// Instruction address 0x2aea:0x1751, size: 3
 				this.gameData.Map.SetPixel(x, y + 150, (byte)(((~((int)improvements >> 4)) & this.gameData.Map.GetPixel(x, y + 150)) & 0xff), 0);
-			}		
+			}
 		}
 
 		public void SetMiniMapCell(int x, int y, int value)
@@ -1318,12 +1226,12 @@ namespace OpenCiv1
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <returns></returns>
-		public int F0_2aea_175a_FindCityHumanPlayer(int x, int y)
+		public int FindCityHumanPlayer(int x, int y)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_2aea_175a({x}, {y})");
 
-			// function body
-			// Instruction address 0x2aea:0x1768, size: 3
+			x = AdjustXPosition(x);
+
 			for (int i = 0; i < 128; i++)
 			{
 				City city = this.parent.GameData.Cities[i];
@@ -1346,11 +1254,13 @@ namespace OpenCiv1
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <returns>true if this cell has special resource</returns>
-		public bool F0_2aea_1836_CellHasSpecialResource(int x, int y)
+		public bool CellHasSpecialResource(int x, int y)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_2aea_1836_CellHasSpecialResource({xPos}, {yPos})");
-			// function body
-			if (y > 1 && y < 48 && 
+
+			x = AdjustXPosition(x);
+
+			if (y > 1 && y < 48 &&
 				(((x & 0x3) * 4) + (y & 0x3)) == ((((x / 4) * 13) + ((y / 4) * 11) + this.parent.GameData.RandomSeed) & 0xf))
 			{
 				return true;
@@ -1365,13 +1275,15 @@ namespace OpenCiv1
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <param name="terrainType"></param>
-		public bool F0_2aea_1894_CellHasMinorTribeHut(int x, int y, TerrainTypeEnum terrainType)
+		public bool CellHasMinorTribeHut(int x, int y, TerrainTypeEnum terrainType)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_2aea_1894({terrainType}, {x}, {y})");
-			// function body
+
+			x = AdjustXPosition(x);
+
 			// When 'Minor Tribe Hut' is explored the (this.oParent.GameData.MapVisibility[x, y] & 0x1) != 0
-			if (y > 1 && y < 48 && terrainType != TerrainTypeEnum.Water && 
-				!F0_2aea_1585_GetVisibleTerrainImprovements(x, y).HasFlag(TerrainImprovementFlagsEnum.City) &&
+			if (y > 1 && y < 48 && terrainType != TerrainTypeEnum.Water &&
+				!GetVisibleTerrainImprovements(x, y).HasFlag(TerrainImprovementFlagsEnum.City) &&
 				(this.parent.GameData.MapVisibility[x, y] & 0x1) == 0 &&
 				(((x & 0x3) * 4) + (y & 0x3)) == ((((x / 4) * 13) + ((y / 4) * 11) + this.parent.GameData.RandomSeed + 8) & 0x1f))
 			{
@@ -1387,10 +1299,9 @@ namespace OpenCiv1
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <returns></returns>
-		public int F0_2aea_1942_GetGroupID(GPoint pt)
+		public int GetGroupID(GPoint pt)
 		{
-			// Instruction address 0x2aea:0x1953, size: 5
-			return F0_2aea_1942_GetGroupID(pt.X, pt.Y);
+			return GetGroupID(pt.X, pt.Y);
 		}
 
 		/// <summary>
@@ -1399,9 +1310,10 @@ namespace OpenCiv1
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <returns></returns>
-		public int F0_2aea_1942_GetGroupID(int x, int y)
+		public int GetGroupID(int x, int y)
 		{
-			// Instruction address 0x2aea:0x1953, size: 5
+			x = AdjustXPosition(x);
+
 			return this.gameData.Map.GetPixel(x, y + 50);
 		}
 
@@ -1413,6 +1325,8 @@ namespace OpenCiv1
 		/// <returns></returns>
 		public void SetGroupID(int x, int y, int groupID)
 		{
+			x = AdjustXPosition(x);
+
 			this.gameData.Map.SetPixel(x, y + 50, (byte)groupID);
 		}
 
@@ -1422,32 +1336,34 @@ namespace OpenCiv1
 		/// <param name="x"></param>
 		/// <param name="y"></param>
 		/// <returns></returns>
-		public int F0_2aea_195d_GetMapGroupSize(int x, int y)
+		public int GetMapGroupSize(int x, int y)
 		{
 			//this.oCPU.Log.EnterBlock($"F0_2aea_195d({x}, {y})");
 
-			// function body
-			// Instruction address 0x2aea:0x1967, size: 3
 			if (GetTerrainType(x, y) != TerrainTypeEnum.Water)
 			{
 				// Land
-				return this.parent.GameData.Continents[F0_2aea_1942_GetGroupID(x, y)].Size;
+				return this.parent.GameData.Continents[GetGroupID(x, y)].Size;
 			}
 			else
 			{
 				// Oceans
-				return this.parent.GameData.Oceans[F0_2aea_1942_GetGroupID(x, y)].Size;
+				return this.parent.GameData.Oceans[GetGroupID(x, y)].Size;
 			}
 		}
 
 		public int GetBuildLocationScore(int x, int y)
 		{
+			x = AdjustXPosition(x);
+
 			return this.gameData.Map.GetPixel(x + 80, y + 50);
 		}
 
 		public void SetBuildLocationScore(int x, int y, int score)
 		{
-			this.gameData.Map.SetPixel(80 + this.AdjustXPosition(x), y + 50, (byte)score);
+			x = AdjustXPosition(x);
+
+			this.gameData.Map.SetPixel(80 + x, y + 50, (byte)score);
 		}
 
 		public TerrainMapGroupTypeEnum GetGroupType(int x, int y)
@@ -1664,7 +1580,8 @@ namespace OpenCiv1
 		{
 			//this.oCPU.Log.EnterBlock($"F0_2dc4_00ba({x}, {y})");
 
-			// function body
+			x = AdjustXPosition(x);
+
 			for (int i = 0; i < 128; i++)
 			{
 				City city = this.parent.GameData.Cities[i];

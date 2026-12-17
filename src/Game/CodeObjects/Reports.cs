@@ -101,7 +101,7 @@ namespace OpenCiv1
 							this.parent.Var_aa_Screen0_Rectangle, cellX, cellY);
 
 						// Instruction address 0x0000:0x01ae, size: 5
-						if (this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(j, i).HasFlag(TerrainImprovementFlagsEnum.City))
+						if (this.parent.MapManagement.GetVisibleTerrainImprovements(j, i).HasFlag(TerrainImprovementFlagsEnum.City))
 						{
 							// Instruction address 0x0000:0x01c0, size: 5
 							int cityID = this.parent.MapManagement.GetCityByLocation(j, i);
@@ -111,7 +111,7 @@ namespace OpenCiv1
 								this.parent.GameData.Cities[cityID].PlayerID == this.parent.GameData.HumanPlayerID)
 							{
 								// Instruction address 0x0000:0x01f5, size: 5
-								int cityPlayerID = this.parent.MapManagement.F0_2aea_1369_GetCityOwner(j, i);
+								int cityPlayerID = this.parent.MapManagement.GetCityOwner(j, i);
 
 								// Instruction address 0x0000:0x02a2, size: 5
 								this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle,
@@ -121,12 +121,12 @@ namespace OpenCiv1
 						else
 						{
 							// Instruction address 0x0000:0x0215, size: 5
-							int unitPlayerID = this.parent.MapManagement.F0_2aea_14e0_GetCellActiveUnitPlayerID(j, i);
+							int unitPlayerID = this.parent.MapManagement.GetCellActiveUnitPlayerID(j, i);
 
 							if (unitPlayerID != -1)
 							{
 								// Instruction address 0x0000:0x023d, size: 5
-								int unitID = this.parent.MapManagement.F0_2aea_1458_GetCellActiveUnitID(j, i);
+								int unitID = this.parent.MapManagement.GetCellActiveUnitID(j, i);
 
 								if (this.parent.GlobalPreferences.Debug.DebugMode || 
 									unitPlayerID == this.parent.GameData.HumanPlayerID ||
@@ -559,7 +559,7 @@ namespace OpenCiv1
 				{
 					if (this.parent.MapManagement.GetTerrainType(i, j) != TerrainTypeEnum.Water)
 					{
-						int cityPlayerID = this.parent.MapManagement.F0_2aea_1369_GetCityOwner(i, j);
+						int cityPlayerID = this.parent.MapManagement.GetCityOwner(i, j);
 
 						if (cityPlayerID != -1)
 						{

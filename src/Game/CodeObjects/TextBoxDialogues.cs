@@ -230,7 +230,7 @@ namespace OpenCiv1
 					if ((this.parent.GameData.MapVisibility[city.Position.X, city.Position.Y] & (1 << this.parent.GameData.HumanPlayerID)) != 0)
 					{
 						// Center map at the found city
-						this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(this.parent.GameData.HumanPlayerID, city.Position.X - 7, city.Position.Y - 6);
+						this.parent.MapManagement.DrawVisibleMap(this.parent.GameData.HumanPlayerID, city.Position.X - 7, city.Position.Y - 6);
 
 						return;
 					}

@@ -126,7 +126,7 @@ namespace OpenCiv1
 
 				if (playerID != this.parent.GameData.HumanPlayerID)
 				{
-					if (this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(this.parent.GameData.Players[playerID].Units[unitID].Position.X,
+					if (this.parent.MapManagement.GetVisibleTerrainImprovements(this.parent.GameData.Players[playerID].Units[unitID].Position.X,
 						this.parent.GameData.Players[playerID].Units[unitID].Position.Y).HasFlag(TerrainImprovementFlagsEnum.City))
 					{
 						int cityID = this.parent.MapManagement.GetCityByLocation(this.parent.GameData.Players[playerID].Units[unitID].Position.X,
@@ -139,7 +139,7 @@ namespace OpenCiv1
 					}
 				}
 
-				if (this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(this.parent.GameData.Players[playerID].Units[unitID].Position.X,
+				if (this.parent.MapManagement.GetVisibleTerrainImprovements(this.parent.GameData.Players[playerID].Units[unitID].Position.X,
 					this.parent.GameData.Players[playerID].Units[unitID].Position.Y).HasFlag(TerrainImprovementFlagsEnum.City))
 				{
 					int cityID = this.parent.MapManagement.GetCityByLocation(this.parent.GameData.Players[playerID].Units[unitID].Position.X,
@@ -176,7 +176,7 @@ namespace OpenCiv1
 							if (!this.parent.GlobalPreferences.Debug.FastMode)
 								this.parent.CommonTools.WaitTimer(30);
 
-							this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(playerID,
+							this.parent.MapManagement.DrawVisibleMap(playerID,
 								this.parent.GameData.Players[playerID].Units[unitID].Position.X - 7,
 								this.parent.GameData.Players[playerID].Units[unitID].Position.Y - 6);
 
@@ -277,7 +277,7 @@ namespace OpenCiv1
 		Label79:
 			if (this.parent.RefreshScreenMap)
 			{
-				this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
+				this.parent.MapManagement.DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
 
 				this.parent.RefreshScreenMap = false;
 			}
@@ -359,7 +359,7 @@ namespace OpenCiv1
 
 					//this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(playerID, mouseEvent.Position.X - 1, mouseEvent.Position.Y - 9);
 
-					this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(playerID,
+					this.parent.MapManagement.DrawVisibleMap(playerID,
 						this.parent.MapManagement.AdjustXPosition(mouseEvent.Position.X - 7 + this.parent.Var_6ed6_MiniMapX),
 						this.parent.CommonTools.CheckValueRange(mouseEvent.Position.Y - 14 + this.parent.Var_70ea_MiniMapY, 0, 49));
 					//}
@@ -483,7 +483,7 @@ namespace OpenCiv1
 					if ((this.parent.GameData.MapVisibility[mouseX, mouseY] & (0x1 << this.parent.GameData.HumanPlayerID)) != 0 &&
 						((this.parent.GameData.Units[(int)this.parent.GameData.Players[playerID].Units[unitID].UnitType].MovementType == UnitMovementTypeEnum.Air && newTerrainType1 == TerrainTypeEnum.Water) ||
 						(this.parent.GameData.Units[(int)this.parent.GameData.Players[playerID].Units[unitID].UnitType].MovementType == UnitMovementTypeEnum.Land && newTerrainType1 != TerrainTypeEnum.Water) ||
-						(this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(mouseX, mouseY).HasFlag(TerrainImprovementFlagsEnum.City) ||
+						(this.parent.MapManagement.GetVisibleTerrainImprovements(mouseX, mouseY).HasFlag(TerrainImprovementFlagsEnum.City) ||
 							this.parent.GameData.Units[(int)this.parent.GameData.Players[playerID].Units[unitID].UnitType].MovementType == UnitMovementTypeEnum.Water)))
 					{
 						this.parent.GameData.Players[playerID].Units[unitID].GoToDestination = new(mouseX, mouseY);
@@ -494,8 +494,8 @@ namespace OpenCiv1
 				}
 				else
 				{
-					if (this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(mouseX, mouseY).HasFlag(TerrainImprovementFlagsEnum.City) &&
-						(this.parent.MapManagement.F0_2aea_1369_GetCityOwner(mouseX, mouseY) == this.parent.GameData.HumanPlayerID ||
+					if (this.parent.MapManagement.GetVisibleTerrainImprovements(mouseX, mouseY).HasFlag(TerrainImprovementFlagsEnum.City) &&
+						(this.parent.MapManagement.GetCityOwner(mouseX, mouseY) == this.parent.GameData.HumanPlayerID ||
 							this.parent.GlobalPreferences.Debug.DebugMode))
 					{
 						int cityID = this.parent.MapManagement.GetCityByLocation(mouseX, mouseY);
@@ -509,8 +509,8 @@ namespace OpenCiv1
 					}
 					else
 					{
-						int activeUnitID1 = this.parent.MapManagement.F0_2aea_1458_GetCellActiveUnitID(mouseX, mouseY);
-						int playerID1 = this.parent.MapManagement.F0_2aea_14e0_GetCellActiveUnitPlayerID(mouseX, mouseY);
+						int activeUnitID1 = this.parent.MapManagement.GetCellActiveUnitID(mouseX, mouseY);
+						int playerID1 = this.parent.MapManagement.GetCellActiveUnitPlayerID(mouseX, mouseY);
 
 						if (activeUnitID1 != -1 && this.parent.GlobalPreferences.Debug.DebugMode)
 						{
@@ -537,7 +537,7 @@ namespace OpenCiv1
 						else
 						{
 							// Instruction address 0x1403:0x0cdd, size: 5
-							this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(playerID, mouseX - 7, mouseY - 6);
+							this.parent.MapManagement.DrawVisibleMap(playerID, mouseX - 7, mouseY - 6);
 						}
 					}
 				}
@@ -630,7 +630,7 @@ namespace OpenCiv1
 				case 'P':
 					if (unit == null || unitID >= 128) break;
 
-					if (!this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y).HasFlag(TerrainImprovementFlagsEnum.City) &&
+					if (!this.parent.MapManagement.GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y).HasFlag(TerrainImprovementFlagsEnum.City) &&
 						unit.UnitType != UnitTypeEnum.Fighter)
 					{
 						// Instruction address 0x1403:0x0df1, size: 5
@@ -640,24 +640,24 @@ namespace OpenCiv1
 						{
 							if (cityID == -1 || this.parent.AttackActions.ConfirmAttackAction(this.parent.GameData.Cities[cityID].PlayerID) != -1)
 							{
-								TerrainImprovementFlagsEnum improvements = this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y);
+								TerrainImprovementFlagsEnum improvements = this.parent.MapManagement.GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y);
 
 								if (improvements.HasFlag(TerrainImprovementFlagsEnum.Mines) || improvements.HasFlag(TerrainImprovementFlagsEnum.Irrigation))
 								{
-									this.parent.MapManagement.F0_2aea_16ee_ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Mines | TerrainImprovementFlagsEnum.Irrigation);
+									this.parent.MapManagement.ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Mines | TerrainImprovementFlagsEnum.Irrigation);
 								}
 								else if (improvements.HasFlag(TerrainImprovementFlagsEnum.RailRoad))
 								{
-									this.parent.MapManagement.F0_2aea_16ee_ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.RailRoad | TerrainImprovementFlagsEnum.Irrigation | TerrainImprovementFlagsEnum.Mines);
+									this.parent.MapManagement.ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.RailRoad | TerrainImprovementFlagsEnum.Irrigation | TerrainImprovementFlagsEnum.Mines);
 								}
 								else
 								{
-									this.parent.MapManagement.F0_2aea_16ee_ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Road);
+									this.parent.MapManagement.ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Road);
 								}
 
 								if (cityID != -1 && this.parent.GameData.Cities[cityID].PlayerID == this.parent.GameData.HumanPlayerID)
 								{
-									this.parent.MapManagement.F0_2aea_1601_UpdateVisibleCellStatus(unit.Position.X, unit.Position.Y);
+									this.parent.MapManagement.UpdateVisibleCellStatus(unit.Position.X, unit.Position.Y);
 								}
 
 								F0_1403_3ed7_DrawVisibleCell(unit.Position.X, unit.Position.Y);
@@ -695,9 +695,9 @@ namespace OpenCiv1
 					}
 					else if (terrainType != TerrainTypeEnum.Water && unit.Position.Y >= 2 && unit.Position.Y < 48)
 					{
-						if (this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y).HasFlag(TerrainImprovementFlagsEnum.City))
+						if (this.parent.MapManagement.GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y).HasFlag(TerrainImprovementFlagsEnum.City))
 						{
-							int cityID = this.parent.MapManagement.F0_2aea_175a_FindCityHumanPlayer(unit.Position.X, unit.Position.Y);
+							int cityID = this.parent.MapManagement.FindCityHumanPlayer(unit.Position.X, unit.Position.Y);
 
 							if (this.parent.GameData.Cities[cityID].ActualSize < 10)
 							{
@@ -708,7 +708,7 @@ namespace OpenCiv1
 								// Instruction address 0x1403:0x1a6a, size: 5
 								this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID, unitID);
 
-								this.parent.MapManagement.F0_2aea_11d4_DrawCellWithUnit(unitPosition.X, unitPosition.Y);
+								this.parent.MapManagement.DrawCellWithUnit(unitPosition.X, unitPosition.Y);
 
 								// Instruction address 0x1403:0x1a78, size: 5
 								//F0_1403_3f13_RedrawUnit(playerID, unitID);
@@ -752,21 +752,21 @@ namespace OpenCiv1
 							F0_1403_3f13_DrawVisibleCellWithUnit(playerID, unitID);
 
 							if (playerID != this.parent.GameData.HumanPlayerID &&
-								this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y).HasFlag(TerrainImprovementFlagsEnum.City))
+								this.parent.MapManagement.GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y).HasFlag(TerrainImprovementFlagsEnum.City))
 							{
 								unit.HomeCityID = (short)this.parent.MapManagement.GetCityByLocation(unit.Position.X, unit.Position.Y);
 							}
 						}
 						else
 						{
-							if (this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y).HasFlag(TerrainImprovementFlagsEnum.City) ||
-								this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y).HasFlag(TerrainImprovementFlagsEnum.Fortress) ||
+							if (this.parent.MapManagement.GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y).HasFlag(TerrainImprovementFlagsEnum.City) ||
+								this.parent.MapManagement.GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y).HasFlag(TerrainImprovementFlagsEnum.Fortress) ||
 								!this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, TechnologyAdvanceEnum.Construction))
 							{
 								unit.ClearStatusFlags(UnitStatusEnum.SettlerBuildFortress);
 								unit.SpecialMoves = 0;
 
-								this.parent.MapManagement.F0_1866_16a9_CenterMap(playerID, unit.Position.X, unit.Position.Y);
+								this.parent.MapManagement.CenterMap(playerID, unit.Position.X, unit.Position.Y);
 							}
 							else
 							{
@@ -781,7 +781,7 @@ namespace OpenCiv1
 								if ((this.parent.GameData.Terrains[(int)terrainType].MovementCost + 4) <= unit.SpecialMoves)
 								{
 									// Instruction address 0x1403:0x13bf, size: 5
-									this.parent.MapManagement.F0_2aea_1653_SetTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Fortress);
+									this.parent.MapManagement.SetTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Fortress);
 
 									// Instruction address 0x1403:0x13db, size: 5
 									this.parent.UnitManagement.F0_1866_01dc_UpdateUnitVisibility(unit.Position.X, unit.Position.Y, playerID, unitID, true);
@@ -814,10 +814,10 @@ namespace OpenCiv1
 
 					if (unit.UnitType != UnitTypeEnum.Settler ||
 						(this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit1) == RuleDebugFlagEnum.None ||
-						this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y).HasFlag(TerrainImprovementFlagsEnum.Irrigation))
+						this.parent.MapManagement.GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y).HasFlag(TerrainImprovementFlagsEnum.Irrigation))
 					{
 						// Instruction address 0x1403:0x15ce, size: 5
-						this.parent.MapManagement.F0_1866_16a9_CenterMap(playerID, unit.Position.X, unit.Position.Y);
+						this.parent.MapManagement.CenterMap(playerID, unit.Position.X, unit.Position.Y);
 
 						if (unit.UnitType != UnitTypeEnum.Settler)
 						{
@@ -837,7 +837,7 @@ namespace OpenCiv1
 						if (irrigatedTerrainType == -1)
 						{
 							// Instruction address 0x1403:0x165e, size: 5
-							this.parent.MapManagement.F0_1866_16a9_CenterMap(playerID, unit.Position.X, unit.Position.Y);
+							this.parent.MapManagement.CenterMap(playerID, unit.Position.X, unit.Position.Y);
 							this.parent.Help.F4_0000_03aa_ShowInstantWarningPopup("*NOIRR");
 
 							unit.ClearStatusFlags(UnitStatusEnum.SettlerBuildIrrigation);
@@ -866,14 +866,14 @@ namespace OpenCiv1
 										this.parent.GameData.MapVisibility[unit.Position.X, unit.Position.Y] |= 1;
 
 										// Instruction address 0x1403:0x176a, size: 5
-										this.parent.MapManagement.F0_2aea_16ee_ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Irrigation | TerrainImprovementFlagsEnum.Mines);
+										this.parent.MapManagement.ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Irrigation | TerrainImprovementFlagsEnum.Mines);
 									}
 									else
 									{
 										// Instruction address 0x1403:0x177f, size: 5
-										this.parent.MapManagement.F0_2aea_16ee_ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Mines);
+										this.parent.MapManagement.ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Mines);
 										// Instruction address 0x1403:0x1791, size: 5
-										this.parent.MapManagement.F0_2aea_1653_SetTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Irrigation);
+										this.parent.MapManagement.SetTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Irrigation);
 									}
 
 									// Instruction address 0x1403:0x179f, size: 5
@@ -886,7 +886,7 @@ namespace OpenCiv1
 							else
 							{
 								// Instruction address 0x1403:0x16b2, size: 5
-								this.parent.MapManagement.F0_1866_16a9_CenterMap(playerID, unit.Position.X, unit.Position.Y);
+								this.parent.MapManagement.CenterMap(playerID, unit.Position.X, unit.Position.Y);
 								// Instruction address 0x1403:0x16be, size: 5
 								this.parent.Help.F4_0000_03aa_ShowInstantWarningPopup("*NOWATER");
 
@@ -901,10 +901,10 @@ namespace OpenCiv1
 					if (unit == null || unitID >= 128) break;
 
 					if (unit.UnitType != UnitTypeEnum.Settler ||
-						this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y).HasFlag(TerrainImprovementFlagsEnum.Mines))
+						this.parent.MapManagement.GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y).HasFlag(TerrainImprovementFlagsEnum.Mines))
 					{
 						// Instruction address 0x1403:0x17fc, size: 5
-						this.parent.MapManagement.F0_1866_16a9_CenterMap(playerID, unit.Position.X, unit.Position.Y);
+						this.parent.MapManagement.CenterMap(playerID, unit.Position.X, unit.Position.Y);
 
 						if (unit.UnitType != UnitTypeEnum.Settler)
 						{
@@ -925,7 +925,7 @@ namespace OpenCiv1
 						if (minedTerrainType == -1)
 						{
 							// Instruction address 0x1403:0x188c, size: 5
-							this.parent.MapManagement.F0_1866_16a9_CenterMap(playerID, unit.Position.X, unit.Position.Y);
+							this.parent.MapManagement.CenterMap(playerID, unit.Position.X, unit.Position.Y);
 							// Instruction address 0x1403:0x1898, size: 5
 							this.parent.Help.F4_0000_03aa_ShowInstantWarningPopup("*NOMINE");
 
@@ -957,7 +957,7 @@ namespace OpenCiv1
 										this.parent.GameData.MapVisibility[unit.Position.X, unit.Position.Y] |= 1;
 
 										// Instruction address 0x1403:0x1965, size: 5
-										this.parent.MapManagement.F0_2aea_16ee_ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Mines | TerrainImprovementFlagsEnum.Irrigation);
+										this.parent.MapManagement.ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Mines | TerrainImprovementFlagsEnum.Irrigation);
 										// Instruction address 0x1403:0x199a, size: 5
 										F0_1403_3f13_DrawVisibleCellWithUnit(playerID, unitID);
 
@@ -968,9 +968,9 @@ namespace OpenCiv1
 								else
 								{
 									// Instruction address 0x1403:0x197a, size: 5
-									this.parent.MapManagement.F0_2aea_16ee_ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Irrigation);
+									this.parent.MapManagement.ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Irrigation);
 									// Instruction address 0x1403:0x198c, size: 5
-									this.parent.MapManagement.F0_2aea_1653_SetTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Mines);
+									this.parent.MapManagement.SetTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Mines);
 									// Instruction address 0x1403:0x199a, size: 5
 									F0_1403_3f13_DrawVisibleCellWithUnit(playerID, unitID);
 
@@ -993,7 +993,7 @@ namespace OpenCiv1
 					}
 					else
 					{
-						TerrainImprovementFlagsEnum terrainImprovements = this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y);
+						TerrainImprovementFlagsEnum terrainImprovements = this.parent.MapManagement.GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y);
 
 						if (!terrainImprovements.HasFlag(TerrainImprovementFlagsEnum.Pollution))
 						{
@@ -1001,7 +1001,7 @@ namespace OpenCiv1
 							unit.SpecialMoves = 0;
 
 							// Instruction address 0x1403:0x11e6, size: 5
-							this.parent.MapManagement.F0_1866_16a9_CenterMap(playerID, unit.Position.X, unit.Position.Y);
+							this.parent.MapManagement.CenterMap(playerID, unit.Position.X, unit.Position.Y);
 						}
 						else
 						{
@@ -1018,9 +1018,9 @@ namespace OpenCiv1
 							if (unit.SpecialMoves >= 4)
 							{
 								// Instruction address 0x1403:0x123e, size: 5
-								this.parent.MapManagement.F0_2aea_16ee_ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Pollution);
+								this.parent.MapManagement.ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Pollution);
 								// Instruction address 0x1403:0x124c, size: 5
-								this.parent.MapManagement.F0_2aea_1601_UpdateVisibleCellStatus(unit.Position.X, unit.Position.Y);
+								this.parent.MapManagement.UpdateVisibleCellStatus(unit.Position.X, unit.Position.Y);
 
 								this.parent.GameData.PollutedSquareCount--;
 
@@ -1045,7 +1045,7 @@ namespace OpenCiv1
 					}
 					else
 					{
-						TerrainImprovementFlagsEnum terrainImprovements = this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y);
+						TerrainImprovementFlagsEnum terrainImprovements = this.parent.MapManagement.GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y);
 
 						if ((terrainImprovements.HasFlag(TerrainImprovementFlagsEnum.Road) &&
 							(!this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(playerID, TechnologyAdvanceEnum.Railroad) ||
@@ -1055,7 +1055,7 @@ namespace OpenCiv1
 							unit.SpecialMoves = 0;
 
 							// Instruction address 0x1403:0x148f, size: 5
-							this.parent.MapManagement.F0_1866_16a9_CenterMap(playerID, unit.Position.X, unit.Position.Y);
+							this.parent.MapManagement.CenterMap(playerID, unit.Position.X, unit.Position.Y);
 						}
 						else
 						{
@@ -1074,7 +1074,7 @@ namespace OpenCiv1
 								if ((((terrainImprovements.HasFlag(TerrainImprovementFlagsEnum.Road)) ? 4 : 2) * this.parent.GameData.Terrains[(int)terrainType].MovementCost) <= oldSpecialMoves)
 								{
 									// Instruction address 0x1403:0x154b, size: 5
-									this.parent.MapManagement.F0_2aea_1653_SetTerrainImprovements(
+									this.parent.MapManagement.SetTerrainImprovements(
 										unit.Position.X, unit.Position.Y, ((terrainImprovements.HasFlag(TerrainImprovementFlagsEnum.Road)) ? TerrainImprovementFlagsEnum.RailRoad : TerrainImprovementFlagsEnum.Road));
 									// Instruction address 0x1403:0x1567, size: 5
 									this.parent.UnitManagement.F0_1866_01dc_UpdateUnitVisibility(unit.Position.X, unit.Position.Y, playerID, unitID, true);
@@ -1135,7 +1135,7 @@ namespace OpenCiv1
 				case 'c':
 					if (unit == null || unitID >= 128) break;
 
-					this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(playerID, unit.Position.X - 7, unit.Position.Y - 6);
+					this.parent.MapManagement.DrawVisibleMap(playerID, unit.Position.X - 7, unit.Position.Y - 6);
 					break;
 
 				// Move unit Up
@@ -1260,14 +1260,14 @@ namespace OpenCiv1
 					this.parent.Var_dcfc = 1;
 
 					// Instruction address 0x1403:0x37bc, size: 5
-					this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(playerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
+					this.parent.MapManagement.DrawVisibleMap(playerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
 					// Instruction address 0x1403:0x37c4, size: 5
 					this.parent.Actions.F0_2459_0918_WaitForKeyPressOrMouseClick();
 
 					this.parent.Var_dcfc = 0;
 
 					// Instruction address 0x1403:0x37da, size: 5
-					this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(playerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
+					this.parent.MapManagement.DrawVisibleMap(playerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
 					break;
 
 				// Alt + Q - Quit game
@@ -1345,7 +1345,7 @@ namespace OpenCiv1
 					this.parent.GlobalPreferences.Debug.DebugMode ^= true;
 
 					// Instruction address 0x1403:0x3506, size: 5
-					this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
+					this.parent.MapManagement.DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
 					break;
 
 				// Alt + F - Activate / Deactivate Fast mode
@@ -1501,7 +1501,7 @@ namespace OpenCiv1
 					this.parent.Var_d75e_MapViewY += direction.Y * 4;
 
 					// Instruction address 0x1403:0x3506, size: 5
-					this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
+					this.parent.MapManagement.DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
 					break;
 
 				// Shift + Up - Move Map
@@ -1511,7 +1511,7 @@ namespace OpenCiv1
 					this.parent.Var_d75e_MapViewY += direction.Y * 4;
 
 					// Instruction address 0x1403:0x3506, size: 5
-					this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
+					this.parent.MapManagement.DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
 					break;
 
 				// Shift + PageUp - Move Map
@@ -1521,7 +1521,7 @@ namespace OpenCiv1
 					this.parent.Var_d75e_MapViewY += direction.Y * 4;
 
 					// Instruction address 0x1403:0x3506, size: 5
-					this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
+					this.parent.MapManagement.DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
 					break;
 
 				// Shift + Left - Move Map
@@ -1531,7 +1531,7 @@ namespace OpenCiv1
 					this.parent.Var_d75e_MapViewY += direction.Y * 4;
 
 					// Instruction address 0x1403:0x3506, size: 5
-					this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
+					this.parent.MapManagement.DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
 					break;
 
 				// Shift + Right - Move Map
@@ -1541,7 +1541,7 @@ namespace OpenCiv1
 					this.parent.Var_d75e_MapViewY += direction.Y * 4;
 
 					// Instruction address 0x1403:0x3506, size: 5
-					this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
+					this.parent.MapManagement.DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
 					break;
 
 				// Shift + End - Move Map
@@ -1551,7 +1551,7 @@ namespace OpenCiv1
 					this.parent.Var_d75e_MapViewY += direction.Y * 4;
 
 					// Instruction address 0x1403:0x3506, size: 5
-					this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
+					this.parent.MapManagement.DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
 					break;
 
 				// Shift + Down - Move Map
@@ -1561,7 +1561,7 @@ namespace OpenCiv1
 					this.parent.Var_d75e_MapViewY += direction.Y * 4;
 
 					// Instruction address 0x1403:0x3506, size: 5
-					this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
+					this.parent.MapManagement.DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
 					break;
 
 				// Shift + PageDown - Move Map
@@ -1571,7 +1571,7 @@ namespace OpenCiv1
 					this.parent.Var_d75e_MapViewY += direction.Y * 4;
 
 					// Instruction address 0x1403:0x3506, size: 5
-					this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
+					this.parent.MapManagement.DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
 					break;
 			}
 
@@ -1591,7 +1591,7 @@ namespace OpenCiv1
 					{
 						if (this.parent.GameData.Units[(int)this.parent.GameData.Players[playerID].Units[unitID].UnitType].TurnsOutside != 0)
 						{
-							if (((int)this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(
+							if (((int)this.parent.MapManagement.GetVisibleTerrainImprovements(
 								this.parent.GameData.Players[playerID].Units[unitID].Position.X, this.parent.GameData.Players[playerID].Units[unitID].Position.Y) & 0x1) != 0 ||
 								this.parent.UnitManagement.F0_1866_1331_CountUnitTypesInStack(playerID, unitID, UnitTypeEnum.Carrier) != 0)
 							{
@@ -1661,7 +1661,7 @@ namespace OpenCiv1
 					// Barbarian units (excluding diplomat units)
 					if (playerID == 0 && unit.UnitType != UnitTypeEnum.Diplomat)
 					{
-						TerrainImprovementFlagsEnum terrainImprovements = this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y);
+						TerrainImprovementFlagsEnum terrainImprovements = this.parent.MapManagement.GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y);
 
 						if (!terrainImprovements.HasFlag(TerrainImprovementFlagsEnum.City) &&
 							(terrainImprovements.HasFlag(TerrainImprovementFlagsEnum.Mines) || terrainImprovements.HasFlag(TerrainImprovementFlagsEnum.Irrigation)) &&
@@ -1669,14 +1669,14 @@ namespace OpenCiv1
 							this.parent.GameData.Cities[this.parent.MapManagement.FindNearestCity(unit.Position.X, unit.Position.Y)].PlayerID == this.parent.GameData.HumanPlayerID)
 						{
 							// Instruction address 0x1403:0x1d35, size: 5
-							this.parent.MapManagement.F0_2aea_16ee_ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Mines | TerrainImprovementFlagsEnum.Irrigation);
+							this.parent.MapManagement.ClearTerrainImprovements(unit.Position.X, unit.Position.Y, TerrainImprovementFlagsEnum.Mines | TerrainImprovementFlagsEnum.Irrigation);
 
 							if ((this.parent.GameData.MapVisibility[unit.Position.X, unit.Position.Y] & (0x1 << this.parent.GameData.HumanPlayerID)) != 0)
 							{
 								// Instruction address 0x1403:0x1d68, size: 5
-								this.parent.MapManagement.F0_2aea_1601_UpdateVisibleCellStatus(unit.Position.X, unit.Position.Y);
+								this.parent.MapManagement.UpdateVisibleCellStatus(unit.Position.X, unit.Position.Y);
 								// Instruction address 0x1403:0x1d76, size: 5
-								this.parent.MapManagement.F0_2aea_11d4_DrawCellWithUnit(unit.Position.X, unit.Position.Y);
+								this.parent.MapManagement.DrawCellWithUnit(unit.Position.X, unit.Position.Y);
 							}
 
 							unit.RemainingMoves = 0;
@@ -1692,9 +1692,9 @@ namespace OpenCiv1
 					int newX = this.parent.MapManagement.AdjustXPosition(unit.Position.X + direction.X);
 					int newY = unit.Position.Y + direction.Y;
 					TerrainTypeEnum newTerrainType = this.parent.MapManagement.GetTerrainType(newX, newY);
-					TerrainImprovementFlagsEnum newImprovements = this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(newX, newY);
-					int newActiveUnitID = this.parent.MapManagement.F0_2aea_1458_GetCellActiveUnitID(newX, newY);
-					int newActiveUnitPlayerID = this.parent.MapManagement.F0_2aea_14e0_GetCellActiveUnitPlayerID(newX, newY);
+					TerrainImprovementFlagsEnum newImprovements = this.parent.MapManagement.GetVisibleTerrainImprovements(newX, newY);
+					int newActiveUnitID = this.parent.MapManagement.GetCellActiveUnitID(newX, newY);
+					int newActiveUnitPlayerID = this.parent.MapManagement.GetCellActiveUnitPlayerID(newX, newY);
 
 					// Land unit movement for Diplomat or Caravan unit
 					if (this.parent.GameData.Units[(int)unit.UnitType].MovementType == UnitMovementTypeEnum.Land)
@@ -1741,7 +1741,7 @@ namespace OpenCiv1
 										unit.VisibleByPlayer |= (ushort)(1 << this.parent.GameData.HumanPlayerID);
 
 										// Instruction address 0x1403:0x1f7f, size: 5
-										this.parent.MapManagement.F0_1866_16a9_CenterMap(this.parent.GameData.HumanPlayerID,
+										this.parent.MapManagement.CenterMap(this.parent.GameData.HumanPlayerID,
 											unit.Position.X, unit.Position.Y);
 
 										if (this.parent.GlobalPreferences.Debug.FastMode)
@@ -1769,7 +1769,7 @@ namespace OpenCiv1
 
 									if (this.parent.GameData.Cities[cityID].PlayerID != playerID ||
 										this.parent.GameData.Cities[cityID].CurrentProductionID < -24 || distance >= 10 ||
-										this.parent.MapManagement.F0_2aea_1942_GetGroupID(newX, newY) != this.parent.MapManagement.F0_2aea_1942_GetGroupID(
+										this.parent.MapManagement.GetGroupID(newX, newY) != this.parent.MapManagement.GetGroupID(
 											this.parent.GameData.Cities[unit.HomeCityID].Position.X, this.parent.GameData.Cities[unit.HomeCityID].Position.Y))
 									{
 										int selectedCaravanOption = 1;
@@ -1894,7 +1894,7 @@ namespace OpenCiv1
 						if (newActiveUnitPlayerID == this.parent.GameData.HumanPlayerID)
 						{
 							// Instruction address 0x1403:0x23eb, size: 5
-							this.parent.MapManagement.F0_1866_16a9_CenterMap(this.parent.GameData.HumanPlayerID, newX, newY);
+							this.parent.MapManagement.CenterMap(this.parent.GameData.HumanPlayerID, newX, newY);
 						}
 
 						newActiveUnitID = this.parent.UnitManagement.F0_1866_1122_GetBestDefenseUnitInStack(newActiveUnitPlayerID, newActiveUnitID);
@@ -1957,8 +1957,8 @@ namespace OpenCiv1
 
 							if (playerID == this.parent.GameData.HumanPlayerID)
 							{
-								newActiveUnitID = this.parent.MapManagement.F0_2aea_1458_GetCellActiveUnitID(newX, newY);
-								newActiveUnitPlayerID = this.parent.MapManagement.F0_2aea_14e0_GetCellActiveUnitPlayerID(newX, newY);
+								newActiveUnitID = this.parent.MapManagement.GetCellActiveUnitID(newX, newY);
+								newActiveUnitPlayerID = this.parent.MapManagement.GetCellActiveUnitPlayerID(newX, newY);
 
 								if (newActiveUnitID != -1)
 								{
@@ -1975,15 +1975,15 @@ namespace OpenCiv1
 							this.parent.GameData.Cities[cityID].VisibleSize = this.parent.GameData.Cities[cityID].ActualSize;
 
 							// Instruction address 0x1403:0x2606, size: 5
-							this.parent.MapManagement.F0_2aea_11d4_DrawCellWithUnit(newX, newY);
+							this.parent.MapManagement.DrawCellWithUnit(newX, newY);
 						}
 
-						if (this.parent.MapManagement.F0_2aea_14e0_GetCellActiveUnitPlayerID(newX, newY) == -1)
+						if (this.parent.MapManagement.GetCellActiveUnitPlayerID(newX, newY) == -1)
 						{
 							if (newActiveUnitPlayerID != this.parent.GameData.HumanPlayerID)
 							{
 								// Instruction address 0x1403:0x2641, size: 5
-								this.parent.AIEngine.playerChangeCityProductionForSameContinent(newActiveUnitPlayerID, this.parent.MapManagement.F0_2aea_1942_GetGroupID(newX, newY));
+								this.parent.AIEngine.playerChangeCityProductionForSameContinent(newActiveUnitPlayerID, this.parent.MapManagement.GetGroupID(newX, newY));
 							}
 						}
 						return;
@@ -1998,7 +1998,7 @@ namespace OpenCiv1
 					}
 
 					if (unit.UnitType != UnitTypeEnum.None && this.parent.GameData.Units[(int)unit.UnitType].MovementType != UnitMovementTypeEnum.Land &&
-						newImprovements.HasFlag(TerrainImprovementFlagsEnum.City) && this.parent.MapManagement.F0_2aea_1369_GetCityOwner(newX, newY) != playerID)
+						newImprovements.HasFlag(TerrainImprovementFlagsEnum.City) && this.parent.MapManagement.GetCityOwner(newX, newY) != playerID)
 					{
 						if (unit.UnitType != UnitTypeEnum.Nuclear)
 						{
@@ -2024,10 +2024,10 @@ namespace OpenCiv1
 
 					if (this.parent.GameData.Units[(int)unit.UnitType].MovementType == UnitMovementTypeEnum.Land)
 					{
-						if ((this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y) & newImprovements).HasFlag(TerrainImprovementFlagsEnum.Road) &&
+						if ((this.parent.MapManagement.GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y) & newImprovements).HasFlag(TerrainImprovementFlagsEnum.Road) &&
 							unit.RemainingMoves != 0)
 						{
-							if (!this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y).HasFlag(TerrainImprovementFlagsEnum.RailRoad) ||
+							if (!this.parent.MapManagement.GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y).HasFlag(TerrainImprovementFlagsEnum.RailRoad) ||
 								playerID != this.parent.GameData.HumanPlayerID || unit.GoToDestination.X != -1)
 							{
 								unit.RemainingMoves -= 1;
@@ -2100,7 +2100,7 @@ namespace OpenCiv1
 							{
 								if ((playerID == this.parent.GameData.HumanPlayerID || ownerPlayerID == this.parent.GameData.HumanPlayerID) &&
 									this.parent.GameData.Units[(int)unit.UnitType].MovementType == UnitMovementTypeEnum.Land &&
-									this.parent.MapManagement.F0_2aea_14e0_GetCellActiveUnitPlayerID(newX, newY) != playerID)
+									this.parent.MapManagement.GetCellActiveUnitPlayerID(newX, newY) != playerID)
 								{
 									if (playerID == this.parent.GameData.HumanPlayerID)
 									{
@@ -2128,7 +2128,7 @@ namespace OpenCiv1
 
 							if (playerID != ownerPlayerID)
 							{
-								if (((int)this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(newX, newY) & 0xe) != 0)
+								if (((int)this.parent.MapManagement.GetVisibleTerrainImprovements(newX, newY) & 0xe) != 0)
 								{
 									unit.VisibleByPlayer |= (ushort)(1 << ownerPlayerID);
 								}
@@ -2136,7 +2136,7 @@ namespace OpenCiv1
 						}
 					}
 
-					int cityPlayerID1 = this.parent.MapManagement.F0_2aea_1369_GetCityOwner(newX, newY);
+					int cityPlayerID1 = this.parent.MapManagement.GetCityOwner(newX, newY);
 
 					if (playerID == 0 && newTerrainType != TerrainTypeEnum.Water &&
 						(this.parent.GameData.MapVisibility[unit.Position.X, unit.Position.Y] & (0x1 << this.parent.GameData.HumanPlayerID)) != 0 &&
@@ -2156,7 +2156,7 @@ namespace OpenCiv1
 
 					if (newTerrainType == TerrainTypeEnum.Water)
 					{
-						if (((int)this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(newX, newY) & 0x2) != 0)
+						if (((int)this.parent.MapManagement.GetVisibleTerrainImprovements(newX, newY) & 0x2) != 0)
 						{
 							unit.VisibleByPlayer |= (ushort)(1 << cityPlayerID1);
 						}
@@ -2168,12 +2168,12 @@ namespace OpenCiv1
 						if (!this.parent.GameData.GameSettingFlags.EnemyMoves && playerID != this.parent.GameData.HumanPlayerID)
 						{
 							// Instruction address 0x1403:0x2cd5, size: 5
-							this.parent.MapManagement.F0_2aea_03ba_DrawCell(unit.Position.X, unit.Position.Y);
+							this.parent.MapManagement.DrawCell(unit.Position.X, unit.Position.Y);
 						}
 						else
 						{
 							// Instruction address 0x1403:0x2cb3, size: 5
-							this.parent.MapManagement.F0_1866_16a9_CenterMap(this.parent.GameData.HumanPlayerID, newX, newY);
+							this.parent.MapManagement.CenterMap(this.parent.GameData.HumanPlayerID, newX, newY);
 							// Instruction address 0x1403:0x2cc4, size: 5
 							this.parent.UnitManagement.F0_1866_1d55_AnimateUnitMove(playerID, unitID, newMoveDirection);
 						}
@@ -2185,10 +2185,10 @@ namespace OpenCiv1
 					int oldNextUnitID = unit.NextUnitID;
 
 					// Instruction address 0x1403:0x2d01, size: 5
-					this.parent.MapManagement.F0_2aea_1412_SetCellActivePlayerID(oldX, oldY, playerID, unitID);
+					this.parent.MapManagement.SetCellActivePlayerID(oldX, oldY, playerID, unitID);
 
 					// Instruction address 0x1403:0x2d21, size: 5
-					this.parent.MapManagement.F0_2aea_13cb_SetCellPlayerID(newX, newY, playerID, unitID);
+					this.parent.MapManagement.SetCellPlayerID(newX, newY, playerID, unitID);
 
 					unit.Position = new(newX, newY);
 					unit.VisibleByPlayer = 0;
@@ -2242,9 +2242,9 @@ namespace OpenCiv1
 									this.parent.GameData.Players[playerID].Units[nextUnitID].NextUnitID != -1))
 								{
 									// Instruction address 0x1403:0x2efb, size: 5
-									this.parent.MapManagement.F0_2aea_1412_SetCellActivePlayerID(oldX, oldY, playerID, nextUnitID);
+									this.parent.MapManagement.SetCellActivePlayerID(oldX, oldY, playerID, nextUnitID);
 									// Instruction address 0x1403:0x2f0f, size: 5
-									this.parent.MapManagement.F0_2aea_13cb_SetCellPlayerID(newX, newY, playerID, nextUnitID);
+									this.parent.MapManagement.SetCellPlayerID(newX, newY, playerID, nextUnitID);
 
 									this.parent.GameData.Players[playerID].Units[nextUnitID].Position = new(newX, newY);
 									this.parent.GameData.Players[playerID].Units[nextUnitID].VisibleByPlayer = 0;
@@ -2280,15 +2280,15 @@ namespace OpenCiv1
 						// Instruction address 0x1403:0x303e, size: 5
 						this.parent.Actions.F0_2459_0000_CityTakeover(playerID, this.parent.MapManagement.GetCityByLocation(newX, newY), false);
 						// Instruction address 0x1403:0x304c, size: 5
-						this.parent.MapManagement.F0_2aea_1511_ActiveUnitSetFlag8(newX, newY);
+						this.parent.MapManagement.ActiveUnitSetFlag8(newX, newY);
 					}
 
 					// Instruction address 0x1403:0x305d, size: 5
-					this.parent.MapManagement.F0_2aea_138c_SetCityOwner(newX, newY, playerID);
+					this.parent.MapManagement.SetCityOwner(newX, newY, playerID);
 					// Instruction address 0x1403:0x3079, size: 5
 					this.parent.UnitManagement.F0_1866_01dc_UpdateUnitVisibility(newX, newY, playerID, unitID, true);
 
-					if (this.parent.MapManagement.F0_2aea_1894_CellHasMinorTribeHut(newX, newY, newTerrainType))
+					if (this.parent.MapManagement.CellHasMinorTribeHut(newX, newY, newTerrainType))
 					{
 						// Instruction address 0x1403:0x30a0, size: 5
 						this.parent.UnitManagement.F0_1866_1931_FoundMinorTribeHut(playerID, unitID);
@@ -2320,9 +2320,9 @@ namespace OpenCiv1
 						if (playerID == this.parent.GameData.HumanPlayerID || this.parent.GameData.GameSettingFlags.EnemyMoves)
 						{
 							// Instruction address 0x1403:0x31e6, size: 5
-							this.parent.MapManagement.F0_1866_16a9_CenterMap(this.parent.GameData.HumanPlayerID, newX, newY);
+							this.parent.MapManagement.CenterMap(this.parent.GameData.HumanPlayerID, newX, newY);
 							// Instruction address 0x1403:0x31f4, size: 5
-							this.parent.MapManagement.F0_2aea_0e29_DrawUnit(playerID, unitID);
+							this.parent.MapManagement.DrawUnit(playerID, unitID);
 
 							if (playerID != this.parent.GameData.HumanPlayerID)
 							{
@@ -2338,7 +2338,7 @@ namespace OpenCiv1
 						}
 						else
 						{
-							if (this.parent.MapManagement.F0_2aea_0e29_DrawUnit(playerID, unitID))
+							if (this.parent.MapManagement.DrawUnit(playerID, unitID))
 							{
 								if (this.parent.GlobalPreferences.Debug.FastMode)
 								{
@@ -2421,7 +2421,7 @@ namespace OpenCiv1
 			if ((this.parent.GameData.MapVisibility[x, y] & (1 << this.parent.GameData.HumanPlayerID)) != 0 || this.parent.GlobalPreferences.Debug.DebugMode)
 			{
 				// Instruction address 0x1403:0x3f09, size: 5
-				this.parent.MapManagement.F0_2aea_11d4_DrawCellWithUnit(x, y);
+				this.parent.MapManagement.DrawCellWithUnit(x, y);
 			}
 		}
 
@@ -2479,7 +2479,7 @@ namespace OpenCiv1
 				(this.parent.GameData.Players[playerID].Units[unitID].VisibleByPlayer & (0x1 << this.parent.GameData.HumanPlayerID)) != 0)
 			{
 				// Instruction address 0x1403:0x3f5d, size: 5
-				this.parent.MapManagement.F0_2aea_11d4_DrawCellWithUnit(
+				this.parent.MapManagement.DrawCellWithUnit(
 					this.parent.GameData.Players[playerID].Units[unitID].Position.X,
 					this.parent.GameData.Players[playerID].Units[unitID].Position.Y);
 			}
@@ -2495,7 +2495,7 @@ namespace OpenCiv1
 		{
 			//this.oCPU.Log.EnterBlock("'Fn4'(Cdecl, Far, Return) at 0x3f68");
 			// function body
-			if ((this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(x, y) & 
+			if ((this.parent.MapManagement.GetVisibleTerrainImprovements(x, y) & 
 				(TerrainImprovementFlagsEnum.City | TerrainImprovementFlagsEnum.Irrigation | TerrainImprovementFlagsEnum.Mines)) == TerrainImprovementFlagsEnum.None)
 			{
 				// Instruction address 0x1403:0x3f8a, size: 5
@@ -2591,7 +2591,7 @@ namespace OpenCiv1
 
 					y += 8;
 
-					TerrainImprovementFlagsEnum terraintImprovements = this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(
+					TerrainImprovementFlagsEnum terraintImprovements = this.parent.MapManagement.GetVisibleTerrainImprovements(
 						this.parent.GameData.Players[playerID].Units[unitID].Position.X, this.parent.GameData.Players[playerID].Units[unitID].Position.Y);
 
 					if (terraintImprovements.HasFlag(TerrainImprovementFlagsEnum.RailRoad))
@@ -2643,7 +2643,7 @@ namespace OpenCiv1
 					int nextUnitID = this.parent.GameData.Players[playerID].Units[unitID].NextUnitID;
 					int x = 8;
 
-					if (this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(this.parent.GameData.Players[playerID].Units[unitID].Position.X,
+					if (this.parent.MapManagement.GetVisibleTerrainImprovements(this.parent.GameData.Players[playerID].Units[unitID].Position.X,
 						this.parent.GameData.Players[playerID].Units[unitID].Position.Y).HasFlag(TerrainImprovementFlagsEnum.City))
 					{
 						int cityID = this.parent.MapManagement.GetCityByLocation(
@@ -2661,7 +2661,7 @@ namespace OpenCiv1
 								this.parent.GameData.Players[playerID].Units[127].GoToDestination = OpenCiv1Game.InvalidPosition;
 
 								// Instruction address 0x1403:0x4468, size: 5
-								this.parent.MapManagement.F0_2aea_0fb3_DrawUnitWithStatus(playerID, 127, x, y);
+								this.parent.MapManagement.DrawUnitWithStatus(playerID, 127, x, y);
 
 								this.parent.GameData.Players[playerID].Units[127].UnitType = UnitTypeEnum.None;
 
@@ -2676,7 +2676,7 @@ namespace OpenCiv1
 							break;
 
 						// Instruction address 0x1403:0x449f, size: 5
-						this.parent.MapManagement.F0_2aea_0fb3_DrawUnitWithStatus(playerID, nextUnitID, x, y);
+						this.parent.MapManagement.DrawUnitWithStatus(playerID, nextUnitID, x, y);
 
 						x += 16;
 

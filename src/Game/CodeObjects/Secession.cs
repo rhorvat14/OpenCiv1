@@ -53,7 +53,7 @@ namespace OpenCiv1
 				if (this.parent.GameData.Cities[i].Status != CityStatusEnum.Invalid && this.parent.GameData.Cities[i].PlayerID == playerID)
 				{
 					// Instruction address 0x0000:0x0086, size: 5
-					int groupID = this.parent.MapManagement.F0_2aea_1942_GetGroupID(
+					int groupID = this.parent.MapManagement.GetGroupID(
 						this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y);
 
 					groupPopulationSizes[groupID] += this.parent.GameData.Cities[i].ActualSize;
@@ -63,7 +63,7 @@ namespace OpenCiv1
 						if (oldMainCityGroupID == -1 || this.parent.GameData.Players[playerID].XStart == this.parent.GameData.Cities[i].Position.X)
 						{
 							// Instruction address 0x0000:0x00cc, size: 5
-							oldMainCityGroupID = this.parent.MapManagement.F0_2aea_1942_GetGroupID(
+							oldMainCityGroupID = this.parent.MapManagement.GetGroupID(
 								this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y);
 
 							oldMainCityX = this.parent.GameData.Cities[i].Position.X;
@@ -189,7 +189,7 @@ namespace OpenCiv1
 					if (this.parent.GameData.Cities[i].Status != CityStatusEnum.Invalid && this.parent.GameData.Cities[i].PlayerID == playerID)
 					{
 						// Instruction address 0x0000:0x03ce, size: 5
-						int groupID = this.parent.MapManagement.F0_2aea_1942_GetGroupID(
+						int groupID = this.parent.MapManagement.GetGroupID(
 							this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y);
 
 						if (groupPopulationSizes[groupID] == 2)
@@ -243,7 +243,7 @@ namespace OpenCiv1
 				{
 					UnitTypeEnum unitType = this.parent.GameData.Players[playerID].Units[i].UnitType;
 
-					if (this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(
+					if (this.parent.MapManagement.GetVisibleTerrainImprovements(
 						this.parent.GameData.Players[playerID].Units[i].Position.X, this.parent.GameData.Players[playerID].Units[i].Position.Y).HasFlag(TerrainImprovementFlagsEnum.City))
 					{
 						// Instruction address 0x0000:0x0780, size: 5
@@ -260,7 +260,7 @@ namespace OpenCiv1
 								this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID, i);
 
 								// Instruction address 0x0000:0x04f1, size: 5
-								this.parent.MapManagement.F0_2aea_1511_ActiveUnitSetFlag8(
+								this.parent.MapManagement.ActiveUnitSetFlag8(
 									this.parent.GameData.Players[playerID].Units[i].Position.X, this.parent.GameData.Players[playerID].Units[i].Position.Y);
 
 								// Instruction address 0x0000:0x050b, size: 5
@@ -278,7 +278,7 @@ namespace OpenCiv1
 							this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID, i);
 
 							// Instruction address 0x0000:0x07cc, size: 5
-							this.parent.MapManagement.F0_2aea_1511_ActiveUnitSetFlag8(
+							this.parent.MapManagement.ActiveUnitSetFlag8(
 								this.parent.GameData.Players[playerID].Units[i].Position.X, this.parent.GameData.Players[playerID].Units[i].Position.Y);
 
 							// Instruction address 0x0000:0x07e7, size: 5
@@ -298,11 +298,11 @@ namespace OpenCiv1
 							this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID, i);
 
 							// Instruction address 0x0000:0x0583, size: 5
-							this.parent.MapManagement.F0_2aea_138c_SetCityOwner(
+							this.parent.MapManagement.SetCityOwner(
 								this.parent.GameData.Players[playerID].Units[i].Position.X, this.parent.GameData.Players[playerID].Units[i].Position.Y, newPlayerID);
 
 							// Instruction address 0x0000:0x0597, size: 5
-							this.parent.MapManagement.F0_2aea_1511_ActiveUnitSetFlag8(
+							this.parent.MapManagement.ActiveUnitSetFlag8(
 								this.parent.GameData.Players[playerID].Units[i].Position.X, this.parent.GameData.Players[playerID].Units[i].Position.Y);
 
 							// Instruction address 0x0000:0x05b1, size: 5
@@ -322,13 +322,13 @@ namespace OpenCiv1
 								this.parent.UnitManagement.F0_1866_0f10_DeleteUnit(playerID, nextUnitID);
 
 								// Instruction address 0x0000:0x063e, size: 5
-								this.parent.MapManagement.F0_2aea_138c_SetCityOwner(
+								this.parent.MapManagement.SetCityOwner(
 									this.parent.GameData.Players[playerID].Units[i].Position.X, this.parent.GameData.Players[playerID].Units[i].Position.Y, newPlayerID);
 
 								if (unitType != UnitTypeEnum.None)
 								{
 									// Instruction address 0x0000:0x065b, size: 5
-									this.parent.MapManagement.F0_2aea_1511_ActiveUnitSetFlag8(
+									this.parent.MapManagement.ActiveUnitSetFlag8(
 										this.parent.GameData.Players[playerID].Units[i].Position.X, this.parent.GameData.Players[playerID].Units[i].Position.Y);
 
 									// Instruction address 0x0000:0x0678, size: 5
@@ -376,7 +376,7 @@ namespace OpenCiv1
 			if (playerID == this.parent.GameData.HumanPlayerID)
 			{
 				// Instruction address 0x0000:0x082f, size: 5
-				this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
+				this.parent.MapManagement.DrawVisibleMap(this.parent.GameData.HumanPlayerID, this.parent.Var_d4cc_MapViewX, this.parent.Var_d75e_MapViewY);
 			}
 			else
 			{
@@ -411,7 +411,7 @@ namespace OpenCiv1
 			city.PlayerID = (short)playerID;
 
 			// Instruction address 0x0000:0x08a1, size: 5
-			this.parent.MapManagement.F0_2aea_138c_SetCityOwner(city.Position.X, city.Position.Y, playerID);
+			this.parent.MapManagement.SetCityOwner(city.Position.X, city.Position.Y, playerID);
 
 			this.parent.GameData.Players[playerID].TotalCitySize += city.ActualSize;
 		}

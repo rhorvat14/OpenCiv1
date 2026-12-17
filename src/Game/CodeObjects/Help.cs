@@ -79,7 +79,7 @@ namespace OpenCiv1
 
 				if (showInstantAdvice)
 				{
-					this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(this.parent.GameData.HumanPlayerID,
+					this.parent.MapManagement.DrawVisibleMap(this.parent.GameData.HumanPlayerID,
 						this.parent.GameData.Players[playerID].Units[unitID].Position.X - 7, this.parent.GameData.Players[playerID].Units[unitID].Position.Y - 6);
 
 					F4_0000_02d3_ShowInstantAdvicePopup("*BUILDCITY");
@@ -93,7 +93,7 @@ namespace OpenCiv1
 						this.parent.MapManagement.GetDistance(this.parent.GameData.Players[playerID].Units[unitID].Position,
 							this.parent.GameData.Cities[nearestCityID].Position) == 1)
 					{
-						TerrainImprovementFlagsEnum terrainImprovements = this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(
+						TerrainImprovementFlagsEnum terrainImprovements = this.parent.MapManagement.GetVisibleTerrainImprovements(
 							this.parent.GameData.Players[playerID].Units[unitID].Position.X, this.parent.GameData.Players[playerID].Units[unitID].Position.Y);
 
 						// Instruction address 0x0000:0x0240, size: 5

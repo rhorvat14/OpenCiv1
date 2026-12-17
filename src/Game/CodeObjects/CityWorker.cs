@@ -30,7 +30,7 @@ namespace OpenCiv1
 		}
 
 		/// <summary>
-		/// ?
+		/// Processes city state according to flag
 		/// </summary>
 		/// <param name="cityID"></param>
 		/// <param name="flag"></param>
@@ -38,7 +38,9 @@ namespace OpenCiv1
 		{
 			//this.CPU.Log.EnterBlock($"F0_1d12_0045({cityID}, {flag})");
 
-			// function body
+			if (cityID < 0 || cityID > 127)
+				return 0;
+
 			bool flag_b8 = false;
 
 			int outsideUnitIndex;
@@ -106,12 +108,13 @@ namespace OpenCiv1
 							{
 								if ((this.parent.GameData.Cities[i].WorkerFlags & (uint)(1 << j)) != 0 || j == 20)
 								{
-									int xPos = this.parent.GameData.Cities[i].Position.X + this.parent.CityOffsets[j].X;
-									int yPos = this.parent.GameData.Cities[i].Position.Y + this.parent.CityOffsets[j].Y;
+									int newX = this.parent.MapManagement.AdjustXPosition(this.parent.GameData.Cities[i].Position.X + this.parent.CityOffsets[j].X);
+									int newY = this.parent.GameData.Cities[i].Position.Y + this.parent.CityOffsets[j].Y;
 
-									if (Math.Abs(xPos - city.Position.X) <= 2 && Math.Abs(yPos - city.Position.Y) <= 2)
+									if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY) &&
+										Math.Abs(newX - city.Position.X) <= 2 && Math.Abs(newY - city.Position.Y) <= 2)
 									{
-										cityArea[xPos - city.Position.X + 2, yPos - city.Position.Y + 2] = true;
+										cityArea[newX - city.Position.X + 2, newY - city.Position.Y + 2] = true;
 									}
 								}
 							}
@@ -228,28 +231,29 @@ namespace OpenCiv1
 					this.parent.Var_d75e_MapViewY = city.Position.Y - 3;
 
 					// Instruction address 0x1d12:0x05cd, size: 5
-					this.parent.MapManagement.F0_2aea_03ba_DrawCell(city.Position.X, city.Position.Y);
+					this.parent.MapManagement.DrawCell(city.Position.X, city.Position.Y);
 
 					for (int i = 0; i < this.Var_6540_CityOffsetCount; i++)
 					{
-						int newX = city.Position.X + this.parent.CityOffsets[i].X;
+						int newX = this.parent.MapManagement.AdjustXPosition(city.Position.X + this.parent.CityOffsets[i].X);
 						int newY = city.Position.Y + this.parent.CityOffsets[i].Y;
 
-						if (this.Var_6548_PlayerID != this.parent.GameData.HumanPlayerID ||
-							(this.parent.GameData.MapVisibility[newX, newY] & (1 << this.Var_6548_PlayerID)) != 0)
+						if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY) &&
+							(this.Var_6548_PlayerID != this.parent.GameData.HumanPlayerID ||
+							(this.parent.GameData.MapVisibility[newX, newY] & (1 << this.Var_6548_PlayerID)) != 0))
 						{
 							// Instruction address 0x1d12:0x0664, size: 5
-							cityPopulation = this.parent.MapManagement.F0_2aea_14e0_GetCellActiveUnitPlayerID(newX, newY);
+							cityPopulation = this.parent.MapManagement.GetCellActiveUnitPlayerID(newX, newY);
 
 							if (cityPopulation != -1 && cityPopulation != this.Var_6548_PlayerID)
 							{
 								// Instruction address 0x1d12:0x068e, size: 5
-								this.parent.MapManagement.F0_2aea_11d4_DrawCellWithUnit(newX, newY);
+								this.parent.MapManagement.DrawCellWithUnit(newX, newY);
 							}
 							else
 							{
 								// Instruction address 0x1d12:0x06a1, size: 5
-								this.parent.MapManagement.F0_2aea_03ba_DrawCell(newX, newY);
+								this.parent.MapManagement.DrawCell(newX, newY);
 
 								if (cityArea[this.parent.CityOffsets[i].X + 2, this.parent.CityOffsets[i].Y + 2])
 								{
@@ -429,36 +433,39 @@ namespace OpenCiv1
 				{
 					cityFreeArea[i] = 0;
 
-					int newX = city.Position.X + this.parent.CityOffsets[i].X;
+					int newX = this.parent.MapManagement.AdjustXPosition(city.Position.X + this.parent.CityOffsets[i].X);
 					int newY = city.Position.Y + this.parent.CityOffsets[i].Y;
 
-					if (this.Var_6548_PlayerID != 0 && (this.parent.GameData.MapVisibility[newX, newY] & (1 << this.Var_6548_PlayerID)) == 0)
+					if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY))
 					{
-						cityFreeArea[i] = 1;
-					}
-
-					// Instruction address 0x1d12:0x0bf4, size: 5
-					int activeUnitPlayerID = this.parent.MapManagement.F0_2aea_14e0_GetCellActiveUnitPlayerID(newX, newY);
-
-					if (activeUnitPlayerID != -1 && activeUnitPlayerID != this.Var_6548_PlayerID)
-					{
-						cityArea[this.parent.CityOffsets[i].X + 2, this.parent.CityOffsets[i].Y + 2] = true;
-						cityFreeArea[i] = 1;
-
-						if (activeUnitPlayerID == this.parent.GameData.HumanPlayerID)
+						if (this.Var_6548_PlayerID != 0 && (this.parent.GameData.MapVisibility[newX, newY] & (1 << this.Var_6548_PlayerID)) == 0)
 						{
-							this.Var_70e8 = 1;
+							cityFreeArea[i] = 1;
 						}
-					}
 
-					if (cityArea[this.parent.CityOffsets[i].X + 2, this.parent.CityOffsets[i].Y + 2])
-					{
-						cityFreeArea[i] = 1;
-					}
+						// Instruction address 0x1d12:0x0bf4, size: 5
+						int activeUnitPlayerID = this.parent.MapManagement.GetCellActiveUnitPlayerID(newX, newY);
 
-					if (cityFreeArea[i] != 0)
-					{
-						city.WorkerFlags &= (uint)(~(1 << i));
+						if (activeUnitPlayerID != -1 && activeUnitPlayerID != this.Var_6548_PlayerID)
+						{
+							cityArea[this.parent.CityOffsets[i].X + 2, this.parent.CityOffsets[i].Y + 2] = true;
+							cityFreeArea[i] = 1;
+
+							if (activeUnitPlayerID == this.parent.GameData.HumanPlayerID)
+							{
+								this.Var_70e8 = 1;
+							}
+						}
+
+						if (cityArea[this.parent.CityOffsets[i].X + 2, this.parent.CityOffsets[i].Y + 2])
+						{
+							cityFreeArea[i] = 1;
+						}
+
+						if (cityFreeArea[i] != 0)
+						{
+							city.WorkerFlags &= (uint)(~(1 << i));
+						}
 					}
 				}
 
@@ -541,25 +548,28 @@ namespace OpenCiv1
 					{
 						if (cityFreeArea[i] == 0)
 						{
-							int newX = city.Position.X + this.parent.CityOffsets[i].X;
+							int newX = this.parent.MapManagement.AdjustXPosition(city.Position.X + this.parent.CityOffsets[i].X);
 							int newY = city.Position.Y + this.parent.CityOffsets[i].Y;
 
-							// Instruction address 0x1d12:0x0f9e, size: 5
-							int cityFood = F0_1d12_6abc_GetCityResourceCount(this.Var_6548_PlayerID, this.Var_653e_CityID, newX, newY, CityResourceTypeEnum.Food);
-
-							// Instruction address 0x1d12:0x0fb6, size: 5
-							int cityProduction = F0_1d12_6abc_GetCityResourceCount(this.Var_6548_PlayerID, this.Var_653e_CityID, newX, newY, CityResourceTypeEnum.Production) * 2;
-
-							if (currentWorkingCitizenCount != 1 || this.parent.Var_70da_Arr[1] != 0 || cityProduction != 0)
+							if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY))
 							{
-								// Instruction address 0x1d12:0x0ff0, size: 5
-								cityProduction += F0_1d12_6abc_GetCityResourceCount(this.Var_6548_PlayerID, this.Var_653e_CityID, newX, newY, CityResourceTypeEnum.Trade);
+								// Instruction address 0x1d12:0x0f9e, size: 5
+								int cityFood = F0_1d12_6abc_GetCityResourceCount(this.Var_6548_PlayerID, this.Var_653e_CityID, newX, newY, CityResourceTypeEnum.Food);
 
-								if (cityFood > maximumCellFood || (cityFood == maximumCellFood && cityProduction > maximumCityProduction))
+								// Instruction address 0x1d12:0x0fb6, size: 5
+								int cityProduction = F0_1d12_6abc_GetCityResourceCount(this.Var_6548_PlayerID, this.Var_653e_CityID, newX, newY, CityResourceTypeEnum.Production) * 2;
+
+								if (currentWorkingCitizenCount != 1 || this.parent.Var_70da_Arr[1] != 0 || cityProduction != 0)
 								{
-									maximumCellFood = cityFood;
-									maximumCityProduction = cityProduction;
-									bestCityCellIndex = i;
+									// Instruction address 0x1d12:0x0ff0, size: 5
+									cityProduction += F0_1d12_6abc_GetCityResourceCount(this.Var_6548_PlayerID, this.Var_653e_CityID, newX, newY, CityResourceTypeEnum.Trade);
+
+									if (cityFood > maximumCellFood || (cityFood == maximumCellFood && cityProduction > maximumCityProduction))
+									{
+										maximumCellFood = cityFood;
+										maximumCityProduction = cityProduction;
+										bestCityCellIndex = i;
+									}
 								}
 							}
 						}
@@ -591,30 +601,33 @@ namespace OpenCiv1
 					{
 						if (cityFreeArea[i] == 0)
 						{
-							int newX = city.Position.X + this.parent.CityOffsets[i].X;
+							int newX = this.parent.MapManagement.AdjustXPosition(city.Position.X + this.parent.CityOffsets[i].X);
 							int newY = city.Position.Y + this.parent.CityOffsets[i].Y;
 
-							// Instruction address 0x1d12:0x1151, size: 5
-							int cityFood = F0_1d12_6abc_GetCityResourceCount(this.Var_6548_PlayerID, this.Var_653e_CityID, newX, newY, CityResourceTypeEnum.Food) * 
-								(16 / this.parent.CommonTools.CheckValueRange(this.parent.Var_70da_Arr[0] - (city.ActualSize * 2) - (productionRatio * this.parent.Var_e3c6), 1, 99));
-
-							// Instruction address 0x1d12:0x1190, size: 5
-							int resourceCount = F0_1d12_6abc_GetCityResourceCount(this.Var_6548_PlayerID, this.Var_653e_CityID, newX, newY, CityResourceTypeEnum.Production);
-
-							// Instruction address 0x1d12:0x11af, size: 5
-							cityFood += ((city.ActualSize * 3) / this.parent.CommonTools.CheckValueRange(
-								this.parent.Var_70da_Arr[1] - this.parent.Var_d2f6, 1, 99)) * resourceCount;
-
-							// Instruction address 0x1d12:0x11dc, size: 5
-							int tradeResources = F0_1d12_6abc_GetCityResourceCount(this.Var_6548_PlayerID, this.Var_653e_CityID, newX, newY, CityResourceTypeEnum.Trade);
-
-							// Instruction address 0x1d12:0x11f7, size: 5
-							cityFood += ((city.ActualSize * 2) / this.parent.CommonTools.CheckValueRange(this.parent.Var_70da_Arr[2], 1, 99)) * tradeResources;
-
-							if (cityFood > local_d6)
+							if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY))
 							{
-								local_d6 = cityFood;
-								bestCityCellIndex = i;
+								// Instruction address 0x1d12:0x1151, size: 5
+								int cityFood = F0_1d12_6abc_GetCityResourceCount(this.Var_6548_PlayerID, this.Var_653e_CityID, newX, newY, CityResourceTypeEnum.Food) *
+									(16 / this.parent.CommonTools.CheckValueRange(this.parent.Var_70da_Arr[0] - (city.ActualSize * 2) - (productionRatio * this.parent.Var_e3c6), 1, 99));
+
+								// Instruction address 0x1d12:0x1190, size: 5
+								int resourceCount = F0_1d12_6abc_GetCityResourceCount(this.Var_6548_PlayerID, this.Var_653e_CityID, newX, newY, CityResourceTypeEnum.Production);
+
+								// Instruction address 0x1d12:0x11af, size: 5
+								cityFood += ((city.ActualSize * 3) / this.parent.CommonTools.CheckValueRange(
+									this.parent.Var_70da_Arr[1] - this.parent.Var_d2f6, 1, 99)) * resourceCount;
+
+								// Instruction address 0x1d12:0x11dc, size: 5
+								int tradeResources = F0_1d12_6abc_GetCityResourceCount(this.Var_6548_PlayerID, this.Var_653e_CityID, newX, newY, CityResourceTypeEnum.Trade);
+
+								// Instruction address 0x1d12:0x11f7, size: 5
+								cityFood += ((city.ActualSize * 2) / this.parent.CommonTools.CheckValueRange(this.parent.Var_70da_Arr[2], 1, 99)) * tradeResources;
+
+								if (cityFood > local_d6)
+								{
+									local_d6 = cityFood;
+									bestCityCellIndex = i;
+								}
 							}
 						}
 					}
@@ -693,8 +706,8 @@ namespace OpenCiv1
 				{
 					// Instruction address 0x1d12:0x1428, size: 5
 					// Instruction address 0x1d12:0x1442, size: 5
-					if (this.parent.MapManagement.F0_2aea_1942_GetGroupID(city.Position.X, city.Position.Y) ==
-						this.parent.MapManagement.F0_2aea_1942_GetGroupID(
+					if (this.parent.MapManagement.GetGroupID(city.Position.X, city.Position.Y) ==
+						this.parent.MapManagement.GetGroupID(
 						this.parent.GameData.Cities[this.parent.GameData.WonderCityID[(int)WonderEnum.HooverDam]].Position.X,
 						this.parent.GameData.Cities[this.parent.GameData.WonderCityID[(int)WonderEnum.HooverDam]].Position.Y))
 					{
@@ -835,9 +848,9 @@ namespace OpenCiv1
 
 													// Instruction address 0x1d12:0x1956, size: 5
 													// Instruction address 0x1d12:0x1970, size: 5
-													if (terrainType != TerrainTypeEnum.Water && this.parent.MapManagement.F0_2aea_1942_GetGroupID(
+													if (terrainType != TerrainTypeEnum.Water && this.parent.MapManagement.GetGroupID(
 														this.parent.GameData.Cities[i].Position.X,	this.parent.GameData.Cities[i].Position.Y) ==
-														this.parent.MapManagement.F0_2aea_1942_GetGroupID(
+														this.parent.MapManagement.GetGroupID(
 														this.parent.GameData.Players[this.Var_6548_PlayerID].Units[nearestUnitID].Position.X,
 														this.parent.GameData.Players[this.Var_6548_PlayerID].Units[nearestUnitID].Position.Y))
 													{
@@ -1106,7 +1119,7 @@ namespace OpenCiv1
 												this.parent.GameData.Cities[i].Position.Y] |= (ushort)(1 << this.Var_6548_PlayerID);
 
 											// Instruction address 0x1d12:0x2204, size: 5
-											this.parent.MapManagement.F0_2aea_1601_UpdateVisibleCellStatus(
+											this.parent.MapManagement.UpdateVisibleCellStatus(
 												this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y);
 										}
 									}
@@ -1157,7 +1170,7 @@ namespace OpenCiv1
 						int cityShieldIncome = 0;
 
 						// Instruction address 0x1d12:0x2344, size: 5
-						UnitStrategyTypeEnum local_104 = this.parent.GameData.Players[this.Var_6548_PlayerID].Continents[this.parent.MapManagement.F0_2aea_1942_GetGroupID(cityX, cityY)].Strategy;
+						UnitStrategyTypeEnum local_104 = this.parent.GameData.Players[this.Var_6548_PlayerID].Continents[this.parent.MapManagement.GetGroupID(cityX, cityY)].Strategy;
 
 						if ((local_104 == UnitStrategyTypeEnum.LandAttack || local_104 == UnitStrategyTypeEnum.Defense || local_104 == UnitStrategyTypeEnum.SeaTransport) && 
 							newShields != 0 && city.CurrentProductionID >= 0 &&
@@ -1181,7 +1194,7 @@ namespace OpenCiv1
 						}
 
 						// Instruction address 0x1d12:0x24bb, size: 5
-						if ((this.parent.MapManagement.F0_2aea_14e0_GetCellActiveUnitPlayerID(cityX, cityY) == -1 || 
+						if ((this.parent.MapManagement.GetCellActiveUnitPlayerID(cityX, cityY) == -1 || 
 							(city.Status & CityStatusEnum.AutoProduction) != CityStatusEnum.None) && city.CurrentProductionID >= 0 && city.ShieldsCount != 0)
 						{
 							// Instruction address 0x1d12:0x2530, size: 5
@@ -1530,7 +1543,7 @@ namespace OpenCiv1
 					this.parent.GameData.Players[this.Var_6548_PlayerID].GovernmentType == GovernmentTypeEnum.Communist)
 				{
 					int attackUnitCount = 0;
-					int activeUnitID = this.parent.MapManagement.F0_2aea_1458_GetCellActiveUnitID(cityX, cityY);
+					int activeUnitID = this.parent.MapManagement.GetCellActiveUnitID(cityX, cityY);
 					int nextActiveUnitID = activeUnitID;
 
 					for (int i = 0; i < 32; i++)
@@ -1644,8 +1657,8 @@ namespace OpenCiv1
 				{
 					// Instruction address 0x1d12:0x3229, size: 5
 					// Instruction address 0x1d12:0x3217, size: 5
-					if (this.parent.MapManagement.F0_2aea_1942_GetGroupID(cityX, cityY) == 
-						this.parent.MapManagement.F0_2aea_1942_GetGroupID(
+					if (this.parent.MapManagement.GetGroupID(cityX, cityY) == 
+						this.parent.MapManagement.GetGroupID(
 							this.parent.GameData.Cities[this.parent.GameData.WonderCityID[(int)WonderEnum.JSBachsCathedral]].Position.X,
 							this.parent.GameData.Cities[this.parent.GameData.WonderCityID[(int)WonderEnum.JSBachsCathedral]].Position.Y))
 					{
@@ -1886,7 +1899,7 @@ namespace OpenCiv1
 						this.parent.GameData.Players[this.Var_6548_PlayerID].Units[i].Position.Y == cityY)
 					{
 						// Instruction address 0x1d12:0x3969, size: 5
-						this.parent.MapManagement.F0_2aea_0fb3_DrawUnitWithStatus(this.Var_6548_PlayerID, (short)i, cityUnitX, cityUnitY);
+						this.parent.MapManagement.DrawUnitWithStatus(this.Var_6548_PlayerID, (short)i, cityUnitX, cityUnitY);
 
 						string cityName = this.parent.Actions.F0_2459_08c6_GetCityName(this.parent.GameData.Players[this.Var_6548_PlayerID].Units[i].HomeCityID);
 
@@ -2664,7 +2677,7 @@ namespace OpenCiv1
 									this.parent.CommonTools.WaitTimer(10);
 
 									// Instruction address 0x1d12:0x50b1, size: 5
-									this.parent.MapManagement.F0_2aea_0fb3_DrawUnitWithStatus(this.Var_6548_PlayerID, (short)cityWindowUnitIDs[outsideFreeUnitCount], patternX, patternY);
+									this.parent.MapManagement.DrawUnitWithStatus(this.Var_6548_PlayerID, (short)cityWindowUnitIDs[outsideFreeUnitCount], patternX, patternY);
 
 									// Instruction address 0x1d12:0x50bd, size: 5
 									this.parent.CommonTools.WaitTimer(10);
@@ -3070,8 +3083,11 @@ namespace OpenCiv1
 
 						if (outsideUnitIndex != -1 && outsideUnitIndex < 20)
 						{
-							if ((this.parent.GameData.MapVisibility[city.Position.X + this.parent.CityOffsets[outsideUnitIndex].X, city.Position.Y + this.parent.CityOffsets[outsideUnitIndex].Y] &
-								(1 << this.Var_6548_PlayerID)) != 0)
+							int newX = this.parent.MapManagement.AdjustXPosition(city.Position.X + this.parent.CityOffsets[outsideUnitIndex].X);
+							int newY = city.Position.Y + this.parent.CityOffsets[outsideUnitIndex].Y;
+
+							if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY) &&
+								(this.parent.GameData.MapVisibility[newX, newY] & (0x1 << this.Var_6548_PlayerID)) != 0)
 							{
 								this.parent.Var_70da_Arr[1] = temp1;
 								this.parent.Var_70da_Arr[2] = temp2;
@@ -3101,13 +3117,11 @@ namespace OpenCiv1
 										for (int i = 0; i < 3; i++)
 										{
 											this.parent.Var_70da_Arr[i] -= F0_1d12_6abc_GetCityResourceCount(this.Var_6548_PlayerID, this.Var_653e_CityID,
-												city.Position.X + this.parent.CityOffsets[outsideUnitIndex].X, city.Position.Y + this.parent.CityOffsets[outsideUnitIndex].Y, (CityResourceTypeEnum)i);
+												newX, newY, (CityResourceTypeEnum)i);
 										}
 
 										// Instruction address 0x1d12:0x5c69, size: 5
-										this.parent.MapManagement.F0_2aea_03ba_DrawCell(
-											city.Position.X + this.parent.CityOffsets[outsideUnitIndex].X,
-											city.Position.Y + this.parent.CityOffsets[outsideUnitIndex].Y);
+										this.parent.MapManagement.DrawCell(newX, newY);
 
 										this.parent.Var_e8b8++;
 										currentWorkingCitizenCount++;
@@ -3424,23 +3438,23 @@ namespace OpenCiv1
 						{
 							// Instruction address 0x1d12:0x6549, size: 5
 							int cityOffsetIndex = this.parent.GameRNG.Next(20);
-							int newX = this.parent.CityOffsets[cityOffsetIndex].X + cityX;
+							int newX = this.parent.MapManagement.AdjustXPosition(this.parent.CityOffsets[cityOffsetIndex].X + cityX);
 							int newY = this.parent.CityOffsets[cityOffsetIndex].Y + cityY;
 
 							// Instruction address 0x1d12:0x6581, size: 5
 							if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY) &&
 								this.parent.MapManagement.GetTerrainType(newX, newY) != TerrainTypeEnum.Water &&
-								!this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(newX, newY).HasFlag(TerrainImprovementFlagsEnum.Pollution) &&
-								!this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(newX, newY).HasFlag(TerrainImprovementFlagsEnum.City))
+								!this.parent.MapManagement.GetVisibleTerrainImprovements(newX, newY).HasFlag(TerrainImprovementFlagsEnum.Pollution) &&
+								!this.parent.MapManagement.GetVisibleTerrainImprovements(newX, newY).HasFlag(TerrainImprovementFlagsEnum.City))
 							{
 								// Instruction address 0x1d12:0x65c7, size: 5
 								F0_1d12_6d33_AddPollutionToCell(newX, newY);
 
 								// Instruction address 0x1d12:0x65e3, size: 5
-								this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(this.parent.GameData.HumanPlayerID, newX - 8, newY - 6);
+								this.parent.MapManagement.DrawVisibleMap(this.parent.GameData.HumanPlayerID, newX - 8, newY - 6);
 
 								// Instruction address 0x1d12:0x65f3, size: 5
-								this.parent.MapManagement.F0_2aea_11d4_DrawCellWithUnit(newX, newY);
+								this.parent.MapManagement.DrawCellWithUnit(newX, newY);
 
 								this.parent.Var_2f9e_MessageBoxStyle = MenuBoxReportTypeEnum.ScienceAdvisorReport;
 
@@ -3453,7 +3467,7 @@ namespace OpenCiv1
 							!this.parent.GameEngine.F0_1ade_22b5_PlayerHasTechnology(this.Var_6548_PlayerID, TechnologyAdvanceEnum.FusionPower) && this.parent.GameRNG.Next(3) == 0)
 						{
 							// Instruction address 0x1d12:0x66a5, size: 5
-							this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(this.parent.GameData.HumanPlayerID, cityX - 8, cityY - 6);
+							this.parent.MapManagement.DrawVisibleMap(this.parent.GameData.HumanPlayerID, cityX - 8, cityY - 6);
 
 							this.parent.Animations.F22_0000_0967_NukeAnimation(cityX, cityY);
 
@@ -3568,84 +3582,87 @@ namespace OpenCiv1
 			//this.CPU.Log.EnterBlock($"F0_1d12_692d_CityResources({cityID}, {cityOffset}, {flag})");
 
 			// function body
-			int newX = this.parent.GameData.Cities[cityID].Position.X + this.parent.CityOffsets[cityOffset].X;
+			int newX = this.parent.MapManagement.AdjustXPosition(this.parent.GameData.Cities[cityID].Position.X + this.parent.CityOffsets[cityOffset].X);
 			int newY = this.parent.GameData.Cities[cityID].Position.Y + this.parent.CityOffsets[cityOffset].Y;
 			int xStep = 0;
 			int totalResources = 0;
 
-			if (flag == 1)
+			if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY))
 			{
-				// Instruction address 0x1d12:0x696f, size: 5
-				this.parent.MapManagement.F0_2aea_03ba_DrawCell(newX, newY);
-
-				totalResources = 0;
-
-				foreach (CityResourceTypeEnum cityResourceType in Enum.GetValues<CityResourceTypeEnum>())
+				if (flag == 1)
 				{
-					// Instruction address 0x1d12:0x698b, size: 3
-					totalResources += F0_1d12_6abc_GetCityResourceCount(this.Var_6548_PlayerID, this.Var_653e_CityID, newX, newY, cityResourceType);
-				}
+					// Instruction address 0x1d12:0x696f, size: 5
+					this.parent.MapManagement.DrawCell(newX, newY);
 
-				if (totalResources < 5)
-				{
-					xStep = 8;
-				}
-				else if (totalResources < 7)
-				{
-					xStep = 5;
-				}
-				else
-				{
-					xStep = 3;
-				}
-			}
-			else
-			{
-				this.Var_2494 = 1;
+					totalResources = 0;
 
-				// Instruction address 0x1d12:0x69dd, size: 5
-				this.parent.MapManagement.SetPlayerLandOwnership(newX, newY, this.parent.GameData.Cities[cityID].PlayerID);
-			}
-
-			int xOffset = 0;
-			int yOffset = 0;
-
-			foreach (CityResourceTypeEnum cityResourceType in Enum.GetValues<CityResourceTypeEnum>())
-			{
-				// Instruction address 0x1d12:0x6a10, size: 3
-				int resourceCount = F0_1d12_6abc_GetCityResourceCount(this.Var_6548_PlayerID, this.Var_653e_CityID, newX, newY, cityResourceType);
-
-				this.parent.Var_70da_Arr[(int)cityResourceType] += resourceCount;
-
-				while (flag == 1 && resourceCount > 0)
-				{
-					// Instruction address 0x1d12:0x6a5d, size: 5
-					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
-						161 + (this.parent.CityOffsets[cityOffset].X * 16) + xOffset,
-						57 + (this.parent.CityOffsets[cityOffset].Y * 16) + yOffset,
-						this.parent.Array_d4ce[(int)cityResourceType + 8]);
-
-					if (xOffset < 8)
+					foreach (CityResourceTypeEnum cityResourceType in Enum.GetValues<CityResourceTypeEnum>())
 					{
-						xOffset += xStep;
+						// Instruction address 0x1d12:0x698b, size: 3
+						totalResources += F0_1d12_6abc_GetCityResourceCount(this.Var_6548_PlayerID, this.Var_653e_CityID, newX, newY, cityResourceType);
+					}
+
+					if (totalResources < 5)
+					{
+						xStep = 8;
+					}
+					else if (totalResources < 7)
+					{
+						xStep = 5;
 					}
 					else
 					{
-						xOffset = 0;
-						yOffset += 8;
+						xStep = 3;
 					}
-
-					resourceCount--;
 				}
-			}
+				else
+				{
+					this.Var_2494 = 1;
 
-			if (flag == 1 && totalResources == 0)
-			{
-				// Instruction address 0x1d12:0x6aa8, size: 5
-				this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
-					165 + (this.parent.CityOffsets[cityOffset].X * 16),
-					61 + (this.parent.CityOffsets[cityOffset].Y * 16),
-					this.parent.Array_d4ce[13]);
+					// Instruction address 0x1d12:0x69dd, size: 5
+					this.parent.MapManagement.SetPlayerLandOwnership(newX, newY, this.parent.GameData.Cities[cityID].PlayerID);
+				}
+
+				int xOffset = 0;
+				int yOffset = 0;
+
+				foreach (CityResourceTypeEnum cityResourceType in Enum.GetValues<CityResourceTypeEnum>())
+				{
+					// Instruction address 0x1d12:0x6a10, size: 3
+					int resourceCount = F0_1d12_6abc_GetCityResourceCount(this.Var_6548_PlayerID, this.Var_653e_CityID, newX, newY, cityResourceType);
+
+					this.parent.Var_70da_Arr[(int)cityResourceType] += resourceCount;
+
+					while (flag == 1 && resourceCount > 0)
+					{
+						// Instruction address 0x1d12:0x6a5d, size: 5
+						this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+							161 + (this.parent.CityOffsets[cityOffset].X * 16) + xOffset,
+							57 + (this.parent.CityOffsets[cityOffset].Y * 16) + yOffset,
+							this.parent.Array_d4ce[(int)cityResourceType + 8]);
+
+						if (xOffset < 8)
+						{
+							xOffset += xStep;
+						}
+						else
+						{
+							xOffset = 0;
+							yOffset += 8;
+						}
+
+						resourceCount--;
+					}
+				}
+
+				if (flag == 1 && totalResources == 0)
+				{
+					// Instruction address 0x1d12:0x6aa8, size: 5
+					this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle,
+						165 + (this.parent.CityOffsets[cityOffset].X * 16),
+						61 + (this.parent.CityOffsets[cityOffset].Y * 16),
+						this.parent.Array_d4ce[13]);
+				}
 			}
 
 			this.Var_2494 = 0;
@@ -3671,7 +3688,7 @@ namespace OpenCiv1
 				int terrainIndex = (int)terrainType;
 
 				// Instruction address 0x1d12:0x6af0, size: 5
-				if (this.parent.MapManagement.F0_2aea_1836_CellHasSpecialResource(x, y))
+				if (this.parent.MapManagement.CellHasSpecialResource(x, y))
 				{
 					// Access addon terrains
 					terrainIndex += 12;
@@ -3698,7 +3715,7 @@ namespace OpenCiv1
 				}
 
 				// Instruction address 0x1d12:0x6b26, size: 5
-				TerrainImprovementFlagsEnum improvements = this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(x, y);
+				TerrainImprovementFlagsEnum improvements = this.parent.MapManagement.GetVisibleTerrainImprovements(x, y);
 
 				if ((this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit1) == RuleDebugFlagEnum.None)
 				{
@@ -3882,13 +3899,13 @@ namespace OpenCiv1
 
 			// function body
 			// Instruction address 0x1d12:0x6d3c, size: 5
-			if (!this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(xPos, yPos).HasFlag(TerrainImprovementFlagsEnum.Pollution))
+			if (!this.parent.MapManagement.GetVisibleTerrainImprovements(xPos, yPos).HasFlag(TerrainImprovementFlagsEnum.Pollution))
 			{
 				// Instruction address 0x1d12:0x6d52, size: 5
-				this.parent.MapManagement.F0_2aea_1653_SetTerrainImprovements(xPos, yPos, TerrainImprovementFlagsEnum.Pollution);
+				this.parent.MapManagement.SetTerrainImprovements(xPos, yPos, TerrainImprovementFlagsEnum.Pollution);
 
 				// Instruction address 0x1d12:0x6d60, size: 5
-				this.parent.MapManagement.F0_2aea_1601_UpdateVisibleCellStatus(xPos, yPos);
+				this.parent.MapManagement.UpdateVisibleCellStatus(xPos, yPos);
 
 				this.parent.GameData.PollutedSquareCount++;
 			}		

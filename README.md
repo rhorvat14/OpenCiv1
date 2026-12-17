@@ -43,7 +43,7 @@ Microprose, Firaxis Games or Take-Two Interactive Software.</li>
 <p>As a result, we've introduced bug fixes and gameplay adjustments that won't be to everyone's taste. Some of these changes address long-standing problems. Others are intentional departures from the original design, made with full awareness that they diverge from how the game once behaved.</p>
 <p><b>If you are seeking a completely faithful replica of the game, this project may not be the right fit for you.</b></p>
 <p>If, on the other hand, you're open to a version that keeps the spirit of the original while smoothing out some of its rougher edges, you're very much in the right place.</p>
-<p>You can see the <a href="https://codeberg.org/rhorvat/OpenCivOne/src/branch/master/CONTRIBUTING/changes.md">Current important changes</a> made to the game engine.</p>
+<p>You can see the <a href="https://codeberg.org/rhorvat/OpenCivOne/src/branch/master/CONTRIBUTING/changes.md">Current list of important changes</a> made to the game engine.</p>
 
 ## Project reviews
 

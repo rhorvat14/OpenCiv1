@@ -56,16 +56,16 @@ namespace OpenCiv1
 							this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, x, y, 4, 4, 1);
 						}
 
-						if (this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(j, i).HasFlag(TerrainImprovementFlagsEnum.City))
+						if (this.parent.MapManagement.GetVisibleTerrainImprovements(j, i).HasFlag(TerrainImprovementFlagsEnum.City))
 						{
-							int cityPlayerID = this.parent.MapManagement.F0_2aea_1369_GetCityOwner(j, i);
+							int cityPlayerID = this.parent.MapManagement.GetCityOwner(j, i);
 
 							// Instruction address 0x0000:0x0159, size: 5
 							this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, x, y, 4, 4, this.parent.Array_1946_PlayerColours[cityPlayerID]);
 						}
 						else
 						{
-							int unitPlayerID = this.parent.MapManagement.F0_2aea_14e0_GetCellActiveUnitPlayerID(j, i);
+							int unitPlayerID = this.parent.MapManagement.GetCellActiveUnitPlayerID(j, i);
 
 							if (unitPlayerID != -1)
 							{

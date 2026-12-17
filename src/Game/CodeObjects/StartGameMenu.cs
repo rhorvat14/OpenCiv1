@@ -436,7 +436,7 @@ namespace OpenCiv1
 						yStart = this.parent.GameRNG.Next(34) + 8;
 
 						if (this.parent.MapManagement.GetTerrainType(xStart, yStart) == TerrainTypeEnum.Water ||
-							this.parent.MapManagement.F0_2aea_1894_CellHasMinorTribeHut(xStart, yStart, this.parent.MapManagement.GetTerrainType(xStart, yStart))) goto L0a5e;
+							this.parent.MapManagement.CellHasMinorTribeHut(xStart, yStart, this.parent.MapManagement.GetTerrainType(xStart, yStart))) goto L0a5e;
 
 					int distance;
 					int cityID = this.parent.MapManagement.FindNearestCity(xStart, yStart);
@@ -470,8 +470,8 @@ namespace OpenCiv1
 						if (tryCount <= 2000 || (playerID == this.parent.GameData.HumanPlayerID && this.parent.GameData.TurnCount == 0))
 						{
 							if ((12 - (tryCount / 32)) > buildScore || distance < (10 - (tryCount / 64)) ||
-								this.parent.GameData.Continents[this.parent.MapManagement.F0_2aea_1942_GetGroupID(xStart, yStart)].BuildSiteCount < (32 - (this.parent.GameData.TurnCount / 32) + (tryCount / 64)) ||
-								(this.parent.GameData.Year > 0 && cityCount[this.parent.MapManagement.F0_2aea_1942_GetGroupID(xStart, yStart)] != 0)) goto L0a5e;
+								this.parent.GameData.Continents[this.parent.MapManagement.GetGroupID(xStart, yStart)].BuildSiteCount < (32 - (this.parent.GameData.TurnCount / 32) + (tryCount / 64)) ||
+								(this.parent.GameData.Year > 0 && cityCount[this.parent.MapManagement.GetGroupID(xStart, yStart)] != 0)) goto L0a5e;
 						}
 
 						if (this.parent.GameData.TurnCount == 0 && this.parent.Var_d76a_EarthMap)
@@ -519,7 +519,7 @@ namespace OpenCiv1
 						}
 
 						// Create an Initial Settler unit
-						this.parent.MapManagement.F0_2aea_138c_SetCityOwner(xStart, yStart, playerID);
+						this.parent.MapManagement.SetCityOwner(xStart, yStart, playerID);
 						this.parent.UnitManagement.F0_1866_0cf5_CreateUnit(playerID, UnitTypeEnum.Settler, xStart, yStart);
 
 						this.parent.GameData.Players[playerID].XStart = (short)xStart;

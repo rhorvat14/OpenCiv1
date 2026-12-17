@@ -378,6 +378,14 @@ namespace OpenCiv1
 
 						cellX += direction.X;
 						cellY += direction.Y;
+
+						cellX = this.parent.MapManagement.AdjustXPosition(cellX);
+
+						if (!this.parent.MapManagement.ValidateMapCoordinates(cellX, cellY))
+						{
+							cellX = rng.Next(80);
+							cellY = rng.Next(50);
+						}
 					}
 					else
 					{
@@ -490,49 +498,61 @@ namespace OpenCiv1
 					int newRiverX = riverX;
 					int newRiverY = riverY;
 					bool riverEnds = false;
-					TerrainTypeEnum cellValue;
+					TerrainTypeEnum cellTerrainType = TerrainTypeEnum.Invalid;
 					int newDirection = rng.Next(4) * 2;
 					int oldDirection = newDirection;
 
 					do
 					{
-						// Instruction address 0x0000:0x06f4, size: 5
 						this.map.SetTerrainType(newRiverX, newRiverY, TerrainTypeEnum.River);
 
 						for (int j = 1; j < 9; j += 2)
 						{
 							GPoint direction = this.parent.MoveDirections[j];
 
-							if (this.map.GetTerrainType(newRiverX + direction.X, newRiverY + direction.Y) == TerrainTypeEnum.Water)
+							int newX = this.parent.MapManagement.AdjustXPosition(newRiverX + direction.X);
+							int newY = newRiverY + direction.Y;
+
+							if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY) && 
+								this.map.GetTerrainType(newX, newY) == TerrainTypeEnum.Water)
 							{
 								riverEnds = true;
+								cellTerrainType = TerrainTypeEnum.Water;
 							}
 						}
 
-						oldDirection = newDirection;
-						newDirection = ((rng.Next(2) - (riverStepCount & 1)) * 2 + newDirection) & 0x7;
-
-						if ((oldDirection ^ 0x4) > newDirection)
+						if (!riverEnds)
 						{
-							// Instruction address 0x0000:0x077c, size: 5
-							this.map.F0_2aea_1653_SetTerrainImprovements(newRiverX, newRiverY, TerrainImprovementFlagsEnum.Flag80);
+							oldDirection = newDirection;
+							newDirection = ((rng.Next(2) - (riverStepCount & 1)) * 2 + newDirection) & 0x7;
+
+							GPoint direction1 = this.parent.MoveDirections[newDirection + 1];
+
+							if ((oldDirection ^ 0x4) > newDirection)
+							{
+								this.map.SetTerrainImprovements(newRiverX, newRiverY, TerrainImprovementFlagsEnum.Flag80);
+							}
+
+							newRiverX += direction1.X;
+							newRiverX = this.parent.MapManagement.AdjustXPosition(newRiverX);
+							newRiverY += direction1.Y;
+
+							if (this.parent.MapManagement.ValidateMapCoordinates(newRiverX, newRiverY))
+							{
+								cellTerrainType = TerrainTypeEnum.Invalid;
+								break;
+							}
+
+							cellTerrainType = this.map.GetTerrainType(newRiverX, newRiverY);
+
+							riverStepCount++;
 						}
-
-						GPoint direction1 = this.parent.MoveDirections[newDirection + 1];
-
-						newRiverX += direction1.X;
-						newRiverY += direction1.Y;
-
-						// Instruction address 0x0000:0x07a1, size: 5
-						cellValue = this.map.GetTerrainType(newRiverX, newRiverY);
-
-						riverStepCount++;
 					}
-					while (!riverEnds && cellValue != TerrainTypeEnum.Water && cellValue != TerrainTypeEnum.River && cellValue != TerrainTypeEnum.Mountains);
+					while (!riverEnds && cellTerrainType != TerrainTypeEnum.Water && cellTerrainType != TerrainTypeEnum.River && cellTerrainType != TerrainTypeEnum.Mountains);
 
-					if ((!riverEnds && cellValue != TerrainTypeEnum.River) || riverStepCount < 5)
+					if ((!riverEnds && cellTerrainType != TerrainTypeEnum.River) || riverStepCount < 5)
 					{
-						// restore map copy
+						// restore map copy, the new river path has failed
 						for (int j = 0; j < 80; j++)
 						{
 							for (int k = 0; k < 50; k++)
@@ -549,13 +569,12 @@ namespace OpenCiv1
 						{
 							GPoint direction = this.parent.MoveDirections[j];
 
-							newRiverX = riverX + direction.X;
+							newRiverX = this.parent.MapManagement.AdjustXPosition(riverX + direction.X);
 							newRiverY = riverY + direction.Y;
 
-							// Instruction address 0x0000:0x0827, size: 5
-							if (this.map.GetTerrainType(newRiverX, newRiverY) == TerrainTypeEnum.Forest)
+							if (this.parent.MapManagement.ValidateMapCoordinates(newRiverX, newRiverY) && 
+								this.map.GetTerrainType(newRiverX, newRiverY) == TerrainTypeEnum.Forest)
 							{
-								// Instruction address 0x0000:0x0842, size: 5
 								this.map.SetTerrainType(newRiverX, newRiverY, TerrainTypeEnum.Jungle);
 							}
 						}
@@ -924,37 +943,40 @@ namespace OpenCiv1
 						for (int k = 0; k < 21; k++)
 						{
 							int locationScore = 0;
-							int newX = this.parent.CityOffsets[k].X + i;
-							int newY = this.parent.CityOffsets[k].Y + j;
+							int newX = this.parent.MapManagement.AdjustXPosition(i + this.parent.CityOffsets[k].X);
+							int newY = j + this.parent.CityOffsets[k].Y;
 
-							terrainType = this.map.GetTerrainType(newX, newY);
-
-							if (terrainType == TerrainTypeEnum.Grassland || terrainType == TerrainTypeEnum.River)
+							if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY))
 							{
-								if ((((7 * newX) + (11 * newY)) & 0x2) == 0)
+								terrainType = this.map.GetTerrainType(newX, newY);
+
+								if (terrainType == TerrainTypeEnum.Grassland || terrainType == TerrainTypeEnum.River)
 								{
-									locationScore += 2;
+									if ((((7 * newX) + (11 * newY)) & 0x2) == 0)
+									{
+										locationScore += 2;
+									}
 								}
+
+								if (this.map.CellHasSpecialResource(newX, newY))
+								{
+									terrainType += 12;
+								}
+
+								locationScore += terrainCoefficients[(int)terrainType];
+
+								if (k < 9)
+								{
+									locationScore += locationScore;
+								}
+
+								if (k == 0)
+								{
+									locationScore += locationScore;
+								}
+
+								totalLocationScore += locationScore;
 							}
-
-							if (this.map.F0_2aea_1836_CellHasSpecialResource(newX, newY))
-							{
-								terrainType += 12;
-							}
-
-							locationScore += terrainCoefficients[(int)terrainType];
-
-							if (k < 9)
-							{
-								locationScore += locationScore;
-							}
-
-							if (k == 0)
-							{
-								locationScore += locationScore;
-							}
-
-							totalLocationScore += locationScore;
 						}
 
 						terrainType = this.map.GetTerrainType(i, j);
@@ -974,7 +996,7 @@ namespace OpenCiv1
 						this.map.SetBuildLocationScore(i, j, totalLocationScore);
 						this.map.SetPlayerLandOwnership(i, j, totalLocationScore);
 
-						this.parent.GameData.Continents[this.map.F0_2aea_1942_GetGroupID(i, j)].BuildSiteCount++;
+						this.parent.GameData.Continents[this.map.GetGroupID(i, j)].BuildSiteCount++;
 					}
 					else
 					{
@@ -1051,27 +1073,27 @@ namespace OpenCiv1
 					if (this.map.GetTerrainType(x, y) != TerrainTypeEnum.Water)
 					{
 						// Instruction address 0x0000:0x1249, size: 5
-						groupID = this.map.F0_2aea_1942_GetGroupID(x, y);
+						groupID = this.map.GetGroupID(x, y);
 						fromX = x;
 						fromY = y;
 					}
 					else if (this.map.GetTerrainType(x + 1, y) != TerrainTypeEnum.Water)
 					{
 						// Instruction address 0x0000:0x11c3, size: 5
-						groupID = this.map.F0_2aea_1942_GetGroupID(x + 1, y);
+						groupID = this.map.GetGroupID(x + 1, y);
 						fromX = x + 1;
 						fromY = y;
 					}
 					else if (this.map.GetTerrainType(x, y + 1) != TerrainTypeEnum.Water)
 					{
 						// Instruction address 0x0000:0x11ec, size: 5
-						groupID = this.map.F0_2aea_1942_GetGroupID(x, y + 1);
+						groupID = this.map.GetGroupID(x, y + 1);
 						fromX = x;
 						fromY = y + 1;
 					}
 					else if (this.map.GetTerrainType(x + 1, y + 1) != TerrainTypeEnum.Water)
 					{
-						groupID = this.map.F0_2aea_1942_GetGroupID(x + 1, y + 1);
+						groupID = this.map.GetGroupID(x + 1, y + 1);
 						fromX = x + 1;
 						fromY = y + 1;
 					}
@@ -1090,25 +1112,25 @@ namespace OpenCiv1
 
 							if (this.map.GetTerrainType(newX, newY) != TerrainTypeEnum.Water)
 							{
-								newGroupID = this.map.F0_2aea_1942_GetGroupID(newX, newY);
+								newGroupID = this.map.GetGroupID(newX, newY);
 								toX = newX;
 								toY = newY;
 							}
 							else if (this.map.GetTerrainType(newX + 1, newY) != TerrainTypeEnum.Water)
 							{
-								newGroupID = this.map.F0_2aea_1942_GetGroupID(newX + 1, newY);
+								newGroupID = this.map.GetGroupID(newX + 1, newY);
 								toX = newX + 1;
 								toY = newY;
 							}
 							else if (this.map.GetTerrainType(newX, newY + 1) != TerrainTypeEnum.Water)
 							{
-								newGroupID = this.map.F0_2aea_1942_GetGroupID(newX, newY + 1);
+								newGroupID = this.map.GetGroupID(newX, newY + 1);
 								toX = newX;
 								toY = newY + 1;
 							}
 							else if (this.map.GetTerrainType(newX + 1, newY + 1) != TerrainTypeEnum.Water)
 							{
-								newGroupID = this.map.F0_2aea_1942_GetGroupID(newX + 1, newY + 1);
+								newGroupID = this.map.GetGroupID(newX + 1, newY + 1);
 								toX = newX + 1;
 								toY = newY + 1;
 							}
@@ -1166,19 +1188,19 @@ namespace OpenCiv1
 
 					if (this.map.GetTerrainType(x, y) == TerrainTypeEnum.Water)
 					{
-						groupID = this.map.F0_2aea_1942_GetGroupID(x, y);
+						groupID = this.map.GetGroupID(x, y);
 					}
 					else if (this.map.GetTerrainType(x + 1, y) == TerrainTypeEnum.Water)
 					{
-						groupID = this.map.F0_2aea_1942_GetGroupID(x + 1, y);
+						groupID = this.map.GetGroupID(x + 1, y);
 					}
 					else if (this.map.GetTerrainType(x, y + 1) == TerrainTypeEnum.Water)
 					{
-						groupID = this.map.F0_2aea_1942_GetGroupID(x, y + 1);
+						groupID = this.map.GetGroupID(x, y + 1);
 					}
 					else if (this.map.GetTerrainType(x + 1, y + 1) == TerrainTypeEnum.Water)
 					{
-						groupID = this.map.F0_2aea_1942_GetGroupID(x + 1, y + 1);
+						groupID = this.map.GetGroupID(x + 1, y + 1);
 					}
 
 					if (groupID != -1)
@@ -1192,19 +1214,19 @@ namespace OpenCiv1
 
 							if (this.map.GetTerrainType(newX, newY) == TerrainTypeEnum.Water)
 							{
-								newGroupID = this.map.F0_2aea_1942_GetGroupID(newX, newY);
+								newGroupID = this.map.GetGroupID(newX, newY);
 							}
 							else if (this.map.GetTerrainType(newX + 1, newY) == TerrainTypeEnum.Water)
 							{
-								newGroupID = this.map.F0_2aea_1942_GetGroupID(newX + 1, newY);
+								newGroupID = this.map.GetGroupID(newX + 1, newY);
 							}
 							else if (this.map.GetTerrainType(newX, newY + 1) == TerrainTypeEnum.Water)
 							{
-								newGroupID = this.map.F0_2aea_1942_GetGroupID(newX, newY + 1);
+								newGroupID = this.map.GetGroupID(newX, newY + 1);
 							}
 							else if (this.map.GetTerrainType(newX + 1, newY + 1) == TerrainTypeEnum.Water)
 							{
-								newGroupID = this.map.F0_2aea_1942_GetGroupID(newX + 1, newY + 1);
+								newGroupID = this.map.GetGroupID(newX + 1, newY + 1);
 							}
 
 							if (groupID == newGroupID)

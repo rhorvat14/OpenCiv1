@@ -63,8 +63,8 @@ namespace OpenCiv1
 			Player visitingPlayer = this.parent.GameData.Players[visitingPlayerID];
 			int contactPlayerCount = player.ContactPlayerCount;
 
-			this.parent.MapManagement.F0_2aea_1601_UpdateVisibleCellStatus(x, y);
-			this.parent.MapManagement.F0_2aea_11d4_DrawCellWithUnit(x, y);
+			this.parent.MapManagement.UpdateVisibleCellStatus(x, y);
+			this.parent.MapManagement.DrawCellWithUnit(x, y);
 
 			if (player.NationalityID == 14)
 			{
@@ -995,7 +995,7 @@ namespace OpenCiv1
 				if (x != -1)
 				{
 					// Instruction address 0x0000:0x1705, size: 5
-					this.parent.MapManagement.F0_2aea_0008_DrawVisibleMap(parent.GameData.HumanPlayerID, x - 8, y - 2);
+					this.parent.MapManagement.DrawVisibleMap(parent.GameData.HumanPlayerID, x - 8, y - 2);
 				}
 
 				while (true)
@@ -1307,7 +1307,7 @@ namespace OpenCiv1
 
 			// Instruction address 0x0000:0x1e98, size: 5
 			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "GOVT" +
-				$"{(this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Communist ? ('0' + ((int)this.parent.GameData.Players[playerID].GovernmentType / 2)) : "3")}" +
+				$"{(this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Communist ? (char)('0' + ((int)this.parent.GameData.Players[playerID].GovernmentType / 2)) : '3')}" +
 				$"{(this.Var_67ee_PlayerHasInvention && this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Communist ? "M" : "A")}.PIC", false);
 
 			for (int i = 0; i < 4; i++)
@@ -1358,18 +1358,14 @@ namespace OpenCiv1
 
 			// Instruction address 0x0000:0x20b9, size: 5
 			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "GOVT" +
-				$"{(this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Communist ? ('0' + ((int)this.parent.GameData.Players[playerID].GovernmentType / 2)) : "3")}" +
-				$"{(this.Var_67ee_PlayerHasInvention && this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Communist ? "M" : "A")}.PIC", false);
+				$"{(this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Communist ? (char)('0' + ((int)this.parent.GameData.Players[playerID].GovernmentType / 2)) : '3')}" +
+				$"{(this.Var_67ee_PlayerHasInvention && this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Communist ? 'M' : 'A')}.PIC", false);
 
 			for (int i = 0; i < 4; i++)
 			{
 				for (int j = 0; j < 3; j++)
 				{
-					if (this.Array_804e[i, j] != -1)
-					{
-						this.Array_804e[i, j] = this.parent.Graphics.ScreenToBitmap(1, (j * 29) + 161, (i * 25) + 1, 28, 24);
-						this.Array_804e[i, j] = -1;
-					}
+					this.Array_804e[i, j] = this.parent.Graphics.ScreenToBitmap(1, (j * 29) + 161, (i * 25) + 1, 28, 24);
 				}
 			}
 
@@ -1395,8 +1391,8 @@ namespace OpenCiv1
 			// function body
 			// Instruction address 0x0000:0x2205, size: 5
 			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(1, 0, 0, "BACK" +
-				$"{(this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Communist ? ('0' + ((int)this.parent.GameData.Players[playerID].GovernmentType / 2)) : "3")}" +
-				$"{(this.Var_67ee_PlayerHasInvention && this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Communist ? "M" : "A")}.PIC", false);
+				$"{(this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Communist ? (char)('0' + ((int)this.parent.GameData.Players[playerID].GovernmentType / 2)) : '3')}" +
+				$"{(this.Var_67ee_PlayerHasInvention && this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Communist ? 'M' : 'A')}.PIC", false);
 
 			for (int i = 0; i < (this.parent.GameData.Players[playerID].Ranking + 1) / 2; i++)
 			{
@@ -1418,8 +1414,8 @@ namespace OpenCiv1
 
 			// Instruction address 0x0000:0x22c2, size: 5
 			this.parent.ImageTools.F0_2fa1_01a2_LoadBitmapOrPalette(-1, 0, 0, "BACK" +
-				$"{(this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Communist ? ('0' + ((int)this.parent.GameData.Players[playerID].GovernmentType / 2)) : "3")}" +
-				$"{(this.Var_67ee_PlayerHasInvention && this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Communist ? "M" : "A")}.PAL", out palette1);
+				$"{(this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Communist ? (char)('0' + ((int)this.parent.GameData.Players[playerID].GovernmentType / 2)) : '3')}" +
+				$"{(this.Var_67ee_PlayerHasInvention && this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Communist ? 'M' : 'A')}.PAL", out palette1);
 
 			for (int i = 192; i < 432; i++) // 192 / 3 = 64; 432 / 3 = 144; 144 - 64 = 80; 432 - 192 = 240 / 3 = 80
 			{

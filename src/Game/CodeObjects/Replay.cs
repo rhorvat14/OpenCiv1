@@ -481,8 +481,8 @@ namespace OpenCiv1
 							int distance = 999;
 							int playerPositionIndex = GetNearestPlayerPositionIndex(j, i, ref distance);
 
-							if (distance >= 6 || this.parent.MapManagement.F0_2aea_1942_GetGroupID(j, i) != 
-								this.parent.MapManagement.F0_2aea_1942_GetGroupID(this.playerPositions[playerPositionIndex]))
+							if (distance >= 6 || this.parent.MapManagement.GetGroupID(j, i) != 
+								this.parent.MapManagement.GetGroupID(this.playerPositions[playerPositionIndex]))
 							{
 								// Instruction address 0x0000:0x0b84, size: 5
 								this.parent.DrawTools.FillRectangle(this.parent.Var_aa_Screen0_Rectangle, j * 4, (i * 4) + 4, 4, 4, 8);

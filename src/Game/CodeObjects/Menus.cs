@@ -265,7 +265,7 @@ namespace OpenCiv1
 				Unit unit = this.parent.GameData.Players[playerID].Units[unitID];
 
 				// Instruction address 0x2c84:0x0221, size: 5
-				TerrainImprovementFlagsEnum improvements = this.parent.MapManagement.F0_2aea_1585_GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y);
+				TerrainImprovementFlagsEnum improvements = this.parent.MapManagement.GetVisibleTerrainImprovements(unit.Position.X, unit.Position.Y);
 
 				// Instruction address 0x2c84:0x0232, size: 5
 				TerrainTypeEnum terrainType = this.parent.MapManagement.GetTerrainType(unit.Position.X, unit.Position.Y);

@@ -68,7 +68,7 @@ namespace OpenCiv1
 			int cityTreasury = this.parent.CommonTools.CheckValueRange(F0_2459_0687_GetCityTreasury(cityID), 0, this.parent.GameData.Players[cityPlayerID].Coins);
 
 			// Instruction address 0x2459:0x011f, size: 5
-			int unitID = this.parent.MapManagement.F0_2aea_1458_GetCellActiveUnitID(cityX, cityY);
+			int unitID = this.parent.MapManagement.GetCellActiveUnitID(cityX, cityY);
 
 			if (playerID == 0 && this.parent.GameData.Units[(int)this.parent.GameData.Players[playerID].Units[unitID].UnitType].AttackStrength <= 2 && !this.parent.Var_28bc)
 			{
@@ -138,16 +138,16 @@ namespace OpenCiv1
 			if (playerID == this.parent.GameData.HumanPlayerID || cityPlayerID == this.parent.GameData.HumanPlayerID)
 			{
 				// Instruction address 0x2459:0x02b4, size: 5
-				this.parent.MapManagement.F0_2aea_1601_UpdateVisibleCellStatus(cityX, cityY);
+				this.parent.MapManagement.UpdateVisibleCellStatus(cityX, cityY);
 
 				if (cityPlayerID == this.parent.GameData.HumanPlayerID)
 				{
 					// Instruction address 0x2459:0x02cb, size: 5
-					this.parent.MapManagement.F0_1866_16a9_CenterMap(this.parent.GameData.HumanPlayerID, cityX, cityY);
+					this.parent.MapManagement.CenterMap(this.parent.GameData.HumanPlayerID, cityX, cityY);
 				}
 
 				// Instruction address 0x2459:0x02d9, size: 5
-				this.parent.MapManagement.F0_2aea_03ba_DrawCell(cityX, cityY);
+				this.parent.MapManagement.DrawCell(cityX, cityY);
 
 				// Instruction address 0x2459:0x035d, size: 5
 				this.parent.CommonTools.PlayTune(this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].ShortTune, 0);
@@ -207,7 +207,7 @@ namespace OpenCiv1
 			F0_2459_06f2_AcquireTechnologyFromAnotherPlayer(playerID, cityPlayerID);
 
 			// Instruction address 0x2459:0x04d2, size: 5
-			this.parent.MapManagement.F0_2aea_138c_SetCityOwner(cityX, cityY, playerID);
+			this.parent.MapManagement.SetCityOwner(cityX, cityY, playerID);
 
 			for (int local_10 = 0; local_10 < 128; local_10++)
 			{
@@ -470,10 +470,10 @@ namespace OpenCiv1
 			caravanGoodsWorth /= 24;
 
 			// Instruction address 0x2459:0x09c4, size: 5
-			int homeCityGroupID = this.parent.MapManagement.F0_2aea_1942_GetGroupID(this.parent.GameData.Cities[homeCityID].Position);
+			int homeCityGroupID = this.parent.MapManagement.GetGroupID(this.parent.GameData.Cities[homeCityID].Position);
 
 			// Instruction address 0x2459:0x09db, size: 5
-			int cityGroupID = this.parent.MapManagement.F0_2aea_1942_GetGroupID(this.parent.GameData.Cities[cityID].Position);
+			int cityGroupID = this.parent.MapManagement.GetGroupID(this.parent.GameData.Cities[cityID].Position);
 
 			if (cityGroupID == homeCityGroupID)
 			{

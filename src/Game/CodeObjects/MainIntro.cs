@@ -630,31 +630,32 @@ namespace OpenCiv1
 			{
 				GPoint direction = this.parent.MoveDirections[i];
 
-				int x = this.parent.MapManagement.AdjustXPosition(startX + direction.X);
-				int y = startY + direction.Y;
+				int newX = this.parent.MapManagement.AdjustXPosition(startX + direction.X);
+				int newY = startY + direction.Y;
 
-				TerrainTypeEnum terrainType = this.parent.MapManagement.GetTerrainType(x, y);
-				string adviceText = "";
-
-				if (this.parent.MapManagement.F0_2aea_1894_CellHasMinorTribeHut(x, y, terrainType))
+				if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY))
 				{
-					adviceText = "Village\n";
-				}
-				else if (!this.parent.MapManagement.F0_2aea_1836_CellHasSpecialResource(x, y))
-				{
-					adviceText = this.parent.GameData.Terrains[(int)terrainType].Name;
-				}
-				else
-				{
-					adviceText = this.parent.GameData.Terrains[12 + (int)terrainType].Name;
-				}
+					TerrainTypeEnum terrainType = this.parent.MapManagement.GetTerrainType(newX, newY);
+					string adviceText = "";
 
-				direction = this.parent.MoveDirections[i];
+					if (this.parent.MapManagement.CellHasMinorTribeHut(newX, newY, terrainType))
+					{
+						adviceText = "Minor tribe hut\n";
+					}
+					else if (!this.parent.MapManagement.CellHasSpecialResource(newX, newY))
+					{
+						adviceText = this.parent.GameData.Terrains[(int)terrainType].Name;
+					}
+					else
+					{
+						adviceText = this.parent.GameData.Terrains[12 + (int)terrainType].Name;
+					}
 
-				this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle,
-					200 + (direction.X * 16), 112 + (direction.Y * 16), 170 + (direction.X * 64), 100 + (direction.Y * 48) + 6, 15);
-				this.parent.Var_db38 = 1;
-				this.parent.MenuBoxDialog.F0_2d05_0031_ShowMenuBox(adviceText, 170 + (direction.X * 64), 100 + (direction.Y * 48), true, false, true);
+					this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle,
+						200 + (direction.X * 16), 112 + (direction.Y * 16), 170 + (direction.X * 64), 100 + (direction.Y * 48) + 6, 15);
+					this.parent.Var_db38 = 1;
+					this.parent.MenuBoxDialog.F0_2d05_0031_ShowMenuBox(adviceText, 170 + (direction.X * 64), 100 + (direction.Y * 48), true, false, true);
+				}
 			}
 
 			this.parent.Graphics.DrawLine(this.parent.Var_aa_Screen0_Rectangle, 160, 6, 200, 16 + 6, 15);

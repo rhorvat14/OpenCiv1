@@ -38,7 +38,7 @@ namespace OpenCiv1
 
 		public int[] Array_3938_NationalityIDToLeaderID = { 3, 10, 7, 12, 1, 4, 13, 2, 3, 8, 3, 11, 9, 6, 0, 5 };
 
-		public int[] Array_36fa_0_LeaderFontID = { 0, 0, 1, 2, 1, 2, 0, 1, 0, 2, 0, 2, 1, 0 };
+		public int[] Array_36fa_0_LeaderFontID = { 0, 0, 1, 2, 1, 2, 0, 1, 0, 2, 0, 2, 1, 0, 2, 1 };
 
 		// 0x10, 0x48 (x, y)
 		public GPoint[] Array_36fa_10_48 = {
