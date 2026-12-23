@@ -263,6 +263,13 @@ namespace OpenCiv1
 			}
 		}
 
+		public void ClearImprovements()
+		{
+			this.Improvements.Clear();
+
+			this.improvementBitFlags = 0;
+		}
+
 		public void AddImprovement(ImprovementEnum improvement)
 		{
 			if (!this.Improvements.Contains(improvement))

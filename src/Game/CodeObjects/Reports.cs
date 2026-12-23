@@ -584,12 +584,12 @@ namespace OpenCiv1
 
 					citySizes[cityPlayerID] += actualCitySize;
 					happyValues[cityPlayerID] += actualCitySize + this.parent.Var_70e2_CityHappyCitizenCount - this.parent.Var_70e4_CityUnhappyCitizenCount;
-					incomeValues[cityPlayerID] += (this.parent.Var_70da_Arr[3] * 2) + this.parent.Var_e17a;
-					populationGrowthValues[cityPlayerID] += this.parent.Var_70da_Arr[0] - (actualCitySize * 2);
-					productivityValues[cityPlayerID] += this.parent.Var_70da_Arr[0] + this.parent.Var_70da_Arr[1] + this.parent.Var_70da_Arr[2];
-					productionValues[cityPlayerID] += this.parent.Var_70da_Arr[1];
+					incomeValues[cityPlayerID] += (this.parent.CityWorker.CityIncome * 2) + this.parent.Var_e17a;
+					populationGrowthValues[cityPlayerID] += this.parent.CityWorker.FoodResources - (actualCitySize * 2);
+					productivityValues[cityPlayerID] += this.parent.CityWorker.FoodResources + this.parent.CityWorker.ProductionResources + this.parent.CityWorker.TradeResources;
+					productionValues[cityPlayerID] += this.parent.CityWorker.ProductionResources;
 
-					int local_68 = (this.parent.Var_70da_Arr[1] / this.parent.Var_6c98) - 20 + (actualCitySize * this.parent.Var_b882) / 4;
+					int local_68 = (this.parent.CityWorker.ProductionResources / this.parent.Var_6c98) - 20 + (actualCitySize * this.parent.Var_b882) / 4;
 
 					if (local_68 > 0)
 					{
@@ -1423,7 +1423,7 @@ namespace OpenCiv1
 						{
 							// Instruction address 0x0000:0x096f, size: 5
 							this.parent.DrawTools.DrawStringToScreen0(
-								$" {this.parent.Var_70da_Arr[3]}\\/{this.parent.Var_e17a}$/{this.parent.Var_70e6}~", 80, yPosition, 10);
+								$" {this.parent.CityWorker.CityIncome}\\/{this.parent.Var_e17a}$/{this.parent.Var_70e6}~", 80, yPosition, 10);
 
 							yPosition += 8;
 						}
@@ -1999,7 +1999,7 @@ namespace OpenCiv1
 					// Instruction address 0x0000:0x1ac3, size: 5
 					// '{' is a sign for grain, '|' is a sign for shields, '}' is a sign for hunting? resources
 					this.parent.DrawTools.DrawStringToScreen0(
-						$"{this.parent.Var_70da_Arr[0]}{{ {this.parent.Var_70da_Arr[1]}| {this.parent.Var_70da_Arr[2]}}}", 90, yPosition, 15);
+						$"{this.parent.CityWorker.FoodResources}{{ {this.parent.CityWorker.ProductionResources}| {this.parent.CityWorker.TradeResources}}}", 90, yPosition, 15);
 
 					if (this.parent.GameData.Cities[i].CurrentProductionID < 0)
 					{

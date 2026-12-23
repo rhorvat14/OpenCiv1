@@ -37,6 +37,10 @@ and will communicate reasons for moderation decisions when appropriate.</p>
 Microprose, Firaxis Games or Take-Two Interactive Software.</li>
 </ul>
 
+## License
+
+The project has mixed licenses. All code and resources not explicitly specified to use a different license are licensed under the MIT license.
+
 ## What this project is and what it isn't
 
 <p><b>This project was never intended to be an exact replica (with bugs) of the original Civilization game.</b> The goal is to preserve the spirit of the original &mdash; its pace, its systems, its overall feel &mdash; while addressing issues that have accumulated over the years and making deliberate design decisions where we believe the original fell short. Aiming at making the game modern, modular, and extensible with better graphics and audio.</p>

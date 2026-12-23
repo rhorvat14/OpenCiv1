@@ -1,6 +1,7 @@
 using Avalonia.Media;
 using OpenCiv1.Graphics;
 using System.Text;
+using System.Threading;
 
 namespace OpenCiv1
 {
@@ -371,7 +372,7 @@ namespace OpenCiv1
 			{
 				if (this.parent.GameData.Cities[i].Status != CityStatusEnum.Invalid &&
 					this.parent.GameData.Cities[i].PlayerID == this.parent.GameData.HumanPlayerID &&
-					(this.parent.GameData.Cities[i].ImprovementFlags0 & 0x1) != 0)
+					this.parent.GameData.Cities[i].HasImprovement(ImprovementEnum.Palace))
 				{
 					if (this.parent.GameData.GameSettingFlags.BuildPalace && (this.parent.GameData.SpaceshipFlags & 0x100) == 0 &&
 						this.parent.GameEngine.F20_0000_0ca9_ShowCivilizationScorePopup(this.parent.GameData.HumanPlayerID, false) >= F0_1238_16e7_GetPalaceBuildNewScoreThreshold(humanPlayer.PalaceBuildCount + 1))
@@ -1597,11 +1598,10 @@ namespace OpenCiv1
 
 			// function body
 			bool firstPass = true;
-			int[] playerUnitBuildCount = new int[28];
 			int[] buildIDList = new int[76];
-			int[] currentUnitBuildCount = new int[28];
 			int buildListSize = 0;
 			UnitStrategyTypeEnum continentStrategy;
+			City city = this.parent.GameData.Cities[cityID];
 
 			// Instruction address 0x1ade:0x043f, size: 5
 			this.parent.CityWorker.F0_1d12_0045_ProcessCityState(cityID, -1);
@@ -1609,7 +1609,7 @@ namespace OpenCiv1
 			while (true)
 			{
 				int buildListCount = 1;
-				buildIDList[0] = this.parent.GameData.Cities[cityID].CurrentProductionID;
+				buildIDList[0] = city.CurrentProductionID;
 				StringBuilder messageText = new();
 
 				// Instruction address 0x1ade:0x0465, size: 5
@@ -1617,16 +1617,17 @@ namespace OpenCiv1
 
 				if (buildListSize != 2)
 				{
+					// Units
 					for (int i = 0; i < 28; i++)
 					{
-						if (i != 25 ||
-							(this.parent.GameData.WonderCityID[17] != -1 && F0_1ade_22b5_PlayerHasTechnology(playerID, TechnologyAdvanceEnum.NuclearFission)))
+						if (i != (int)UnitTypeEnum.Nuclear || (this.parent.GameData.WonderCityID[(int)WonderEnum.ManhattanProject] != -1 && 
+							F0_1ade_22b5_PlayerHasTechnology(playerID, TechnologyAdvanceEnum.NuclearFission)))
 						{
 							if (F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.Units[i].RequiredTechnology) &&
 								!F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.Units[i].CancelTechnology))
 							{
 								if (this.parent.GameData.Units[i].MovementType != UnitMovementTypeEnum.Water ||
-									(this.parent.GameData.Cities[cityID].Status & CityStatusEnum.WaterAccess) != CityStatusEnum.None)
+									(city.Status & CityStatusEnum.WaterAccess) != CityStatusEnum.None)
 								{
 									// Instruction address 0x1ade:0x04f8, size: 5
 									messageText.Append($"{this.parent.GameData.Units[i].Name} " +
@@ -1654,9 +1655,9 @@ namespace OpenCiv1
 				if (this.parent.CityWorker.F0_1d12_6c97_PlayerHasWonder(playerID, WonderEnum.HooverDam))
 				{
 					// Instruction address 0x1ade:0x0658, size: 5
-					if (this.parent.MapManagement.GetGroupID(this.parent.GameData.Cities[cityID].Position.X, this.parent.GameData.Cities[cityID].Position.Y) ==
-						this.parent.MapManagement.GetGroupID(this.parent.GameData.Cities[this.parent.GameData.WonderCityID[15]].Position.X,
-							this.parent.GameData.Cities[this.parent.GameData.WonderCityID[15]].Position.Y))
+					if (this.parent.MapManagement.GetGroupID(city.Position.X, city.Position.Y) ==
+						this.parent.MapManagement.GetGroupID(this.parent.GameData.Cities[this.parent.GameData.WonderCityID[(int)WonderEnum.HooverDam]].Position.X,
+							this.parent.GameData.Cities[this.parent.GameData.WonderCityID[(int)WonderEnum.HooverDam]].Position.Y))
 					{
 						hooverDamPresent = true;
 					}
@@ -1664,31 +1665,31 @@ namespace OpenCiv1
 
 				if ((this.parent.GameData.RuleDebugFlags & RuleDebugFlagEnum.Bit2) != RuleDebugFlagEnum.None)
 				{
+					// City Buildings (Improvements)
 					for (int i = 1; i < 25; i++)
 					{
-						// Instruction address 0x1ade:0x06be, size: 3
 						if (F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.GetImprovementType(i).RequiredDiscovery) &&
-							(this.parent.GameData.Cities[cityID].ImprovementFlags & (0x1 << (i - 1))) == 0)
+							(city.ImprovementFlags & (0x1 << (i - 1))) == 0)
 						{
-							if (i != 7 || (this.parent.GameData.Cities[cityID].ImprovementFlags & 0x1) == 0)
+							if (i != (int)ImprovementEnum.Courthouse || !city.HasImprovement(ImprovementEnum.Palace))
 							{
-								if (i != 15 || (this.parent.GameData.Cities[cityID].ImprovementFlags & 0x8000) == 0)
+								if (i != (int)ImprovementEnum.Factory || !city.HasImprovement(ImprovementEnum.ManufacturingPlant))
 								{
-									if (i != 10 || (this.parent.GameData.Cities[cityID].ImprovementFlags & 0x10) != 0 ||
+									if (i != (int)ImprovementEnum.Bank || city.HasImprovement(ImprovementEnum.MarketPlace) ||
 										!F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.GetImprovementType((int)ImprovementEnum.MarketPlace).RequiredDiscovery))
 									{
-										if (i != 12 || (this.parent.GameData.Cities[cityID].ImprovementFlags & 0x20) != 0 ||
+										if (i != (int)ImprovementEnum.University || city.HasImprovement(ImprovementEnum.Library) ||
 											!F0_1ade_22b5_PlayerHasTechnology(playerID, this.parent.GameData.GetImprovementType((int)ImprovementEnum.Library).RequiredDiscovery))
 										{
-											if (i != 20 || (this.parent.GameData.Cities[cityID].Status & CityStatusEnum.NearRiverOrMountains) != CityStatusEnum.None)
+											if (i != (int)ImprovementEnum.HydroPlant || (city.Status & CityStatusEnum.NearRiverOrMountains) != CityStatusEnum.None)
 											{
-												if (i != 19 || (this.parent.GameData.Cities[cityID].ImprovementFlags & 0x4000) != 0)
+												if (i != (int)ImprovementEnum.PowerPlant || city.HasImprovement(ImprovementEnum.Factory))
 												{
 													bool flag = false;
 
-													if (i == 19 || i == 20 || i == 21)
+													if (i == (int)ImprovementEnum.PowerPlant || i == (int)ImprovementEnum.HydroPlant || i == (int)ImprovementEnum.NuclearPlant)
 													{
-														if (!hooverDamPresent && (this.parent.GameData.Cities[cityID].ImprovementFlags & 0x1c0000) == 0)
+														if (!hooverDamPresent && (city.ImprovementFlags & 0x1c0000) == 0)
 														{
 															flag = true;
 														}
@@ -1700,7 +1701,8 @@ namespace OpenCiv1
 
 													if (flag)
 													{
-														if (i <= 21 || (this.parent.GameData.WonderCityID[19] != -1 && (this.parent.GameData.SpaceshipFlags & (0x1 << playerID)) == 0))
+														if (i <= 21 || (this.parent.GameData.WonderCityID[(int)WonderEnum.ApolloProgram] != -1 && 
+															(this.parent.GameData.SpaceshipFlags & (0x1 << playerID)) == 0))
 														{
 															// Instruction address 0x1ade:0x07f4, size: 5
 															improvementTextList.Append($"{this.parent.GameData.GetImprovementType(i).Name} " +
@@ -1721,6 +1723,7 @@ namespace OpenCiv1
 					}
 				}
 
+				// Wonders
 				for (int i = 25; i < 46; i++)
 				{
 					// Instruction address 0x1ade:0x0846, size: 3
@@ -1745,7 +1748,7 @@ namespace OpenCiv1
 				}
 
 				if (playerID == this.parent.GameData.HumanPlayerID &&
-					(this.parent.GameData.Cities[cityID].Status & CityStatusEnum.AutoProduction) == CityStatusEnum.None && buildListCount > 30)
+					(city.Status & CityStatusEnum.AutoProduction) == CityStatusEnum.None && buildListCount > 30)
 				{
 					if (buildListSize != 0)
 					{
@@ -1774,32 +1777,35 @@ namespace OpenCiv1
 					buildListCount++;
 				}
 
-				int governmentMultiplier;
-				bool buildUnitPreference = false;
+				int cityFoodSurplus;
+				bool buildMilitaryUnitPreference = false;
 
 				// Instruction address 0x1ade:0x0963, size: 5
-				int groupID = this.parent.MapManagement.GetGroupID(this.parent.GameData.Cities[cityID].Position.X, this.parent.GameData.Cities[cityID].Position.Y);
-				continentStrategy = this.parent.GameData.Players[playerID].Continents[groupID].Strategy;
+				int cityGroupID = this.parent.MapManagement.GetGroupID(city.Position.X, city.Position.Y);
+				continentStrategy = this.parent.GameData.Players[playerID].Continents[cityGroupID].Strategy;
 
 				if (continentStrategy == UnitStrategyTypeEnum.LandAttack || continentStrategy == UnitStrategyTypeEnum.Defense ||
 					(this.parent.Var_8078 != 0 && continentStrategy == UnitStrategyTypeEnum.SeaTransport))
 				{
-					buildUnitPreference = true;
+					buildMilitaryUnitPreference = true;
 				}
 
 				if (this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Anarchy && 
 					this.parent.GameData.Players[playerID].GovernmentType != GovernmentTypeEnum.Despotism)
 				{
-					governmentMultiplier = this.parent.Var_70da_Arr[0] - this.parent.Var_e3c6 * 2 - this.parent.GameData.Cities[cityID].ActualSize * 2;
+					cityFoodSurplus = this.parent.CityWorker.FoodResources - this.parent.Var_e3c6 * 2 - city.ActualSize * 2;
 				}
 				else
 				{
-					governmentMultiplier = this.parent.Var_70da_Arr[0] - this.parent.Var_e3c6 - this.parent.GameData.Cities[cityID].ActualSize * 2;
+					cityFoodSurplus = this.parent.CityWorker.FoodResources - this.parent.Var_e3c6 - city.ActualSize * 2;
 				}
+
+				int[] playerCityUnitBuildCount = new int[28];
+				int[] playerUnitBuildCount = new int[28];
 
 				for (int i = 0; i < 28; i++)
 				{
-					currentUnitBuildCount[i] = 1;
+					playerCityUnitBuildCount[i] = 1;
 					playerUnitBuildCount[i] = 0;
 				}
 
@@ -1809,19 +1815,19 @@ namespace OpenCiv1
 				for (int i = 0; i < 128; i++)
 				{
 					if (this.parent.GameData.Cities[i].Status != CityStatusEnum.Invalid && this.parent.GameData.Cities[i].PlayerID == playerID &&
-						this.parent.MapManagement.GetGroupID(this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y) == groupID)
+						this.parent.MapManagement.GetGroupID(this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y) == cityGroupID)
 					{
 						if (this.parent.GameData.Cities[i].CurrentProductionID >= 0 && i != cityID)
 						{
-							currentUnitBuildCount[this.parent.GameData.Cities[i].CurrentProductionID]++;
+							playerCityUnitBuildCount[this.parent.GameData.Cities[i].CurrentProductionID]++;
 						}
 
-						for (int local_11c = 0; local_11c < 2; local_11c++)
+						for (int j = 0; j < 2; j++)
 						{
-							if (this.parent.GameData.Cities[i].FirstFortifiedCityUnits[local_11c] != -1)
+							if (this.parent.GameData.Cities[i].FirstFortifiedCityUnits[j] != -1)
 							{
 								this.parent.GameData.Players[playerID].UnitCount++;
-								playerUnitBuildCount[(this.parent.GameData.Cities[i].FirstFortifiedCityUnits[local_11c] & 0x3f)]++;
+								playerUnitBuildCount[(this.parent.GameData.Cities[i].FirstFortifiedCityUnits[j] & 0x3f)]++;
 							}
 						}
 					}
@@ -1835,7 +1841,7 @@ namespace OpenCiv1
 
 						// Instruction address 0x1ade:0x0ae5, size: 5
 						if (this.parent.MapManagement.GetGroupID(this.parent.GameData.Players[playerID].Units[i].Position.X,
-							this.parent.GameData.Players[playerID].Units[i].Position.Y) == groupID)
+							this.parent.GameData.Players[playerID].Units[i].Position.Y) == cityGroupID)
 						{
 							playerUnitBuildCount[(int)this.parent.GameData.Players[playerID].Units[i].UnitType]++;
 						}
@@ -1846,389 +1852,355 @@ namespace OpenCiv1
 					(this.parent.GameData.Players[playerID].GovernmentType == GovernmentTypeEnum.Anarchy ||
 					this.parent.GameData.Players[playerID].GovernmentType == GovernmentTypeEnum.Despotism))
 				{
-					return 1;
+					return (int)UnitTypeEnum.Militia;
 				}
 
+				// Barbarian player
 				if (playerID == 0)
 				{
-					if ((this.parent.GameData.TechnologyFirstDiscoveredBy[(int)TechnologyAdvanceEnum.Explosives] & 0x7) == 0)
+					if ((this.parent.GameData.TechnologyFirstDiscoveredBy[(int)TechnologyAdvanceEnum.Explosives] & 0x7) != 0)
 					{
-						return 3;
+						return (int)UnitTypeEnum.Knights;
 					}
 
-					return 7;
+					return (int)UnitTypeEnum.Legion;
 				}
 
-				int cityMilitaryUnitCoefficient = 0;
+				int cityDefenseUnitCoefficient = 0;
 
-				// Instruction address 0x1ade:0x0b63, size: 5
-				int activeUnitID = this.parent.MapManagement.GetCellActiveUnitID(this.parent.GameData.Cities[cityID].Position.X, this.parent.GameData.Cities[cityID].Position.Y);
+				int activeUnitID = this.parent.MapManagement.GetCellActiveUnitID(city.Position.X, city.Position.Y);
 
 				if (activeUnitID == -1)
 				{
-					cityMilitaryUnitCoefficient = 2;
+					cityDefenseUnitCoefficient = 2;
 				}
-				else if (this.parent.GameData.Cities[cityID].ActualSize / 4 + (buildUnitPreference ? 1 : 0) > 
+				else if (city.ActualSize / 4 + (buildMilitaryUnitPreference ? 1 : 0) > 
 					this.parent.UnitManagement.F0_1866_1380_GetStackUnitCount(playerID, activeUnitID, UnitStrategyTypeEnum.Defense))
 				{
-					cityMilitaryUnitCoefficient = 1;
+					cityDefenseUnitCoefficient = 1;
 				}
 
 				int selectedBuildIndex = 0;
 				int selectedBuildScore = 999;
-				int selectedBuildUnitScore = 999;
 				int selectedBuildUnitIndex = -1;
-				int selectedBuildingScore = 999;
+				int selectedBuildUnitScore = 999;
 				int selectedBuildingIndex = -1;
+				int selectedBuildingScore = 999;
 
 				for (int i = 1; i < buildListCount; i++)
 				{
 					int buidID = buildIDList[i];
 
-					if (buidID != 23)
+					if (buidID >= 0 && buidID < 26)
 					{
-						if (buidID >= 0 && buidID < 26)
+						if (buidID == (int)UnitTypeEnum.Carrier)
+							continue;
+
+						if (buidID == (int)UnitTypeEnum.Settler && ((this.parent.GameData.Players[playerID].GovernmentType == GovernmentTypeEnum.Anarchy ||
+							this.parent.GameData.Players[playerID].GovernmentType == GovernmentTypeEnum.Despotism) ? 1 : 2) >= cityFoodSurplus &&
+							(this.parent.GameData.Players[playerID].ActiveUnits[(int)UnitTypeEnum.Settler] != 0 || playerCityUnitBuildCount[0] > 1))
+							continue;
+
+						if (buidID == (int)UnitTypeEnum.Militia && (this.parent.GameData.Players[playerID].GovernmentType == GovernmentTypeEnum.Anarchy ||
+							this.parent.GameData.Players[playerID].GovernmentType == GovernmentTypeEnum.Despotism))
+							continue;
+
+						if (buidID == (int)UnitTypeEnum.Nuclear && (this.parent.GameData.Players[playerID].ActiveUnits[(int)UnitTypeEnum.Nuclear] >= 4 ||
+							this.parent.GameData.Players[playerID].UnitsInProduction[(int)UnitTypeEnum.Nuclear] >= 2))
+							continue;
+
+						if (buidID == (int)UnitTypeEnum.Fighter && (this.parent.GameData.Players[playerID].ActiveUnits[buidID] + this.parent.GameData.Players[playerID].UnitsInProduction[buidID] >=
+							this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].ActiveUnits[(int)UnitTypeEnum.Bomber] / 2 ||
+							this.parent.GameData.Players[playerID].Diplomacy[this.parent.GameData.HumanPlayerID].HasFlag(DiplomacyFlagsEnum.Peace)))
+							continue;
+
+						if (this.parent.GameData.Units[buidID].MovementType != UnitMovementTypeEnum.Land && this.parent.GameData.Players[playerID].Continents[cityGroupID].Attack < 8)
+							continue;
+
+						if (cityDefenseUnitCoefficient != 0 && this.parent.GameData.Units[buidID].UnitRoleType != UnitStrategyTypeEnum.Defense)
+							continue;
+
+						if (continentStrategy == UnitStrategyTypeEnum.SeaTransport && this.parent.GameData.Units[buidID].UnitRoleType != UnitStrategyTypeEnum.SeaTransport)
+							continue;
+
+						int buildScore;
+
+						if (this.parent.GameData.Units[buidID].MovementType != UnitMovementTypeEnum.Land)
 						{
-							if (buidID != 0 || ((this.parent.GameData.Players[playerID].GovernmentType == GovernmentTypeEnum.Anarchy ||
-								this.parent.GameData.Players[playerID].GovernmentType == GovernmentTypeEnum.Despotism) ? 1 : 2) < governmentMultiplier ||
-								(this.parent.GameData.Players[playerID].ActiveUnits[(int)UnitTypeEnum.Settler] == 0 && currentUnitBuildCount[0] <= 1))
+							buildScore = this.parent.GameData.Players[playerID].Continents[cityGroupID].Attack *
+								(this.parent.GameData.Players[playerID].UnitsInProduction[buidID] * 2 + this.parent.GameData.Players[playerID].ActiveUnits[buidID]);
+							buildScore /= this.parent.GameData.Players[playerID].UnitCount + 1;
+						}
+						else
+						{
+							buildScore = playerCityUnitBuildCount[buidID] * 2 + playerUnitBuildCount[buidID];
+						}
+
+						if (cityDefenseUnitCoefficient != 0)
+						{
+							buildScore = 2 / cityDefenseUnitCoefficient;
+						}
+
+						if (this.parent.GameData.Units[buidID].UnitRoleType != UnitStrategyTypeEnum.Defense &&
+							this.parent.GameData.Units[buidID].UnitRoleType != UnitStrategyTypeEnum.Settle)
+						{
+							buildScore *= 2;
+
+							if (continentStrategy != this.parent.GameData.Units[buidID].UnitRoleType)
 							{
-								if (buidID != 1 || this.parent.GameData.Players[playerID].GovernmentType == GovernmentTypeEnum.Anarchy ||
-									this.parent.GameData.Players[playerID].GovernmentType == GovernmentTypeEnum.Despotism)
+								buildScore *= 2;
+							}
+						}
+
+
+						if (continentStrategy == UnitStrategyTypeEnum.SeaTransport)
+						{
+							buildScore = (3 * buildScore) / 2;
+						}
+
+						buildScore = ((buidID == (int)UnitTypeEnum.Settler) ?
+							(city.HasImprovement(ImprovementEnum.Granary) ? 4 : 6) - this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].Ideology : 16) *
+							(this.parent.GameData.Units[buidID].Cost + 2) * buildScore;
+
+						buildScore /= (this.parent.GameData.Units[buidID].AttackStrength + this.parent.GameData.Units[buidID].DefenseStrength) *
+							(this.parent.GameData.Units[buidID].MoveCount + 1);
+
+						if (this.parent.GameData.Units[buidID].UnitRoleType == UnitStrategyTypeEnum.SeaAttack)
+						{
+							buildScore *= buildMilitaryUnitPreference ? 4 : 2;
+						}
+
+						if (this.parent.GameData.Units[buidID].MovementType == UnitMovementTypeEnum.Air)
+						{
+							buildScore *= 2;
+						}
+
+						if (this.parent.GameData.Players[playerID].UnitCount > 120)
+						{
+							buildScore *= 4;
+						}
+
+						if ((!buildMilitaryUnitPreference && this.parent.CityWorker.ProductionResources <= this.parent.Var_deb8) || !this.parent.AIEngine.MakeContactWithPlayer)
+						{
+							buildScore *= 2;
+						}
+
+						if (buildScore < selectedBuildScore)
+						{
+							selectedBuildIndex = i;
+							selectedBuildScore = buildScore;
+						}
+
+						if (buildScore < selectedBuildUnitScore)
+						{
+							selectedBuildUnitIndex = i;
+							selectedBuildUnitScore = buildScore;
+						}
+					}
+					else
+					{
+						int buildScore = 999;
+						bool currentMilitaryUnitPreference = false;
+						buidID = 27 - buidID;
+
+						switch (buidID)
+						{
+							case 0:
+								// Caravan
+								if (city.TradeCityIDs[2] == -1)
 								{
-									if (buidID != 25 || (this.parent.GameData.Players[playerID].ActiveUnits[(int)UnitTypeEnum.Nuclear] < 4 &&
-										this.parent.GameData.Players[playerID].UnitsInProduction[(int)UnitTypeEnum.Nuclear] < 2))
+									buildScore = 10 - this.parent.CityWorker.TradeResources / 2;
+
+									if (city.TradeCityIDs[0] != -1)
 									{
-										if (buidID != 14 || (this.parent.GameData.Players[playerID].ActiveUnits[buidID] + this.parent.GameData.Players[playerID].UnitsInProduction[buidID] <
-											this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].ActiveUnits[(int)UnitTypeEnum.Bomber] / 2 &&
-											!this.parent.GameData.Players[playerID].Diplomacy[this.parent.GameData.HumanPlayerID].HasFlag(DiplomacyFlagsEnum.Peace)))
-										{
-											if (this.parent.GameData.Units[buidID].MovementType == UnitMovementTypeEnum.Land ||
-												this.parent.GameData.Players[playerID].Continents[groupID].Attack >= 8)
-											{
-												int buildScore;
+										buildScore += 2;
+									}
 
-												if (this.parent.GameData.Units[buidID].MovementType != UnitMovementTypeEnum.Land)
-												{
-													buildScore = (this.parent.GameData.Players[playerID].Continents[groupID].Attack *
-														(this.parent.GameData.Players[playerID].UnitsInProduction[buidID] * 2 + this.parent.GameData.Players[playerID].ActiveUnits[buidID])) /
-														(this.parent.GameData.Players[playerID].UnitCount + 1);
-												}
-												else
-												{
-													buildScore = currentUnitBuildCount[buidID] * 2 + playerUnitBuildCount[buidID];
-												}
+									if (city.TradeCityIDs[1] != -1)
+									{
+										buildScore += 2;
+									}
 
-												if (cityMilitaryUnitCoefficient == 0 || this.parent.GameData.Units[buidID].UnitRoleType == UnitStrategyTypeEnum.Defense)
-												{
-													if (cityMilitaryUnitCoefficient != 0)
-													{
-														buildScore = 2 / cityMilitaryUnitCoefficient;
-													}
-
-													if (this.parent.GameData.Units[buidID].UnitRoleType != UnitStrategyTypeEnum.Defense &&
-														this.parent.GameData.Units[buidID].UnitRoleType != UnitStrategyTypeEnum.Settle)
-													{
-														buildScore *= 2;
-
-														if (continentStrategy != this.parent.GameData.Units[buidID].UnitRoleType)
-														{
-															buildScore *= 2;
-														}
-													}
-
-													if (this.parent.GameData.Units[buidID].UnitRoleType != UnitStrategyTypeEnum.SeaTransport || continentStrategy == UnitStrategyTypeEnum.SeaTransport)
-													{
-														if (continentStrategy == UnitStrategyTypeEnum.SeaTransport)
-														{
-															buildScore = (3 * buildScore) / 2;
-														}
-
-														if (buidID == 0)
-														{
-															if ((this.parent.GameData.Cities[cityID].ImprovementFlags0 & 0x4) != 0)
-															{
-																buildScore = (4 - this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].Ideology) *
-																	(this.parent.GameData.Units[buidID].Cost + 2) * buildScore;
-																buildScore /= (this.parent.GameData.Units[buidID].AttackStrength + this.parent.GameData.Units[buidID].DefenseStrength) *
-																	(this.parent.GameData.Units[buidID].MoveCount + 1);
-															}
-															else
-															{
-																buildScore = (6 - this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].Ideology) *
-																	(this.parent.GameData.Units[buidID].Cost + 2) * buildScore;
-																buildScore /= (this.parent.GameData.Units[buidID].AttackStrength + this.parent.GameData.Units[buidID].DefenseStrength) *
-																	(this.parent.GameData.Units[buidID].MoveCount + 1);
-															}
-														}
-														else
-														{
-															buildScore = 16 / ((this.parent.GameData.Units[buidID].AttackStrength + this.parent.GameData.Units[buidID].DefenseStrength) *
-																(this.parent.GameData.Units[buidID].MoveCount + 1));
-														}
-
-														if (this.parent.GameData.Units[buidID].UnitRoleType == UnitStrategyTypeEnum.SeaAttack)
-														{
-															if (buildUnitPreference)
-															{
-																buildScore *= 4;
-															}
-															else
-															{
-																buildScore *= 2;
-															}
-														}
-
-														if (this.parent.GameData.Units[buidID].MovementType == UnitMovementTypeEnum.Air)
-														{
-															buildScore *= 2;
-														}
-
-														if (this.parent.GameData.Players[playerID].UnitCount > 120)
-														{
-															buildScore *= 4;
-														}
-
-														if ((!buildUnitPreference && this.parent.Var_70da_Arr[1] <= this.parent.Var_deb8) || !this.parent.AIEngine.MakeContactWithPlayer)
-														{
-															buildScore *= 2;
-														}
-
-														if (buildScore < selectedBuildScore)
-														{
-															selectedBuildIndex = i;
-															selectedBuildScore = buildScore;
-														}
-
-														if (buidID < 0 || buidID >= 26)
-														{
-															if (buildScore < selectedBuildingScore)
-															{
-																selectedBuildingScore = buildScore;
-																selectedBuildingIndex = i;
-															}
-														}
-														else if (buildScore < selectedBuildUnitScore)
-														{
-															selectedBuildUnitScore = buildScore;
-															selectedBuildUnitIndex = i;
-														}
-													}
-												}
-											}
-										}
+									if (buildScore < 3)
+									{
+										buildScore = 3;
 									}
 								}
+
+								if (playerID == this.parent.GameData.HumanPlayerID && (city.Status & CityStatusEnum.AutoProduction) != CityStatusEnum.None)
+								{
+									buildScore = 999;
+								}
+								break;
+
+							case 1:
+								// Diplomat
+								if (this.parent.GameData.HumanPlayerID > 0 &&
+									!this.parent.GameData.Players[playerID].Diplomacy[this.parent.GameData.HumanPlayerID].HasFlag(DiplomacyFlagsEnum.Peace) &&
+									this.parent.GameData.Players[playerID].UnitsInProduction[(int)UnitTypeEnum.Diplomat] <= 0)
+								{
+									int discoveredFlagIndex = this.parent.GameRNG.Next(5);
+
+									if ((this.parent.AIEngine.AIPlayerFlags & (0x1 << playerID)) != 0 &&
+										(this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].DiscoveredTechnologyFlags[discoveredFlagIndex] |
+											this.parent.GameData.Players[playerID].DiscoveredTechnologyFlags[discoveredFlagIndex]) != this.parent.GameData.Players[playerID].DiscoveredTechnologyFlags[discoveredFlagIndex])
+									{
+										// Instruction address 0x1ade:0x0e66, size: 5
+										buildScore = this.parent.CommonTools.CheckValueRange(this.parent.GameData.Players[playerID].DiscoveredTechnologyCount -
+											this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].DiscoveredTechnologyCount + 10, 5, 10);
+									}
+								}
+								break;
+
+							case 29:
+								// Barracks
+								buildScore = 5;
+								currentMilitaryUnitPreference = true;
+								break;
+
+							case 30:
+								// Granary
+								buildScore = (this.parent.CityWorker.ProductionResources >= 3) ? 4 : 8;
+								break;
+
+							case 31:
+								// Temple
+								if ((city.Status & CityStatusEnum.CivilDisorder) != CityStatusEnum.None)
+								{
+									buildScore = -4;
+								}
+								break;
+
+							case 32:
+								// MarketPlace
+								buildScore = 10 - this.parent.CityWorker.TradeResources / 2;
+
+								if ((city.Status & CityStatusEnum.CivilDisorder) != CityStatusEnum.None)
+								{
+									buildScore = -3;
+								}
+								break;
+
+							case 33:
+							case 37:
+								// Library
+								// Bank
+								buildScore = 10 - this.parent.CityWorker.TradeResources / 3;
+								break;
+
+							case 34:
+								// Courthouse
+								buildScore = 12 - this.parent.Var_d2e0 * 2;
+								break;
+
+							case 35:
+								// City Walls
+								buildScore = 10 - city.ActualSize / 2;
+
+								if (city.HasImprovement(ImprovementEnum.Palace))
+								{
+									buildScore -= 4;
+								}
+
+								currentMilitaryUnitPreference = true;
+								break;
+
+							case 36:
+								// Aqueduct
+								if (10 - cityFoodSurplus / 2 <= city.ActualSize)
+								{
+									buildScore = 14 - city.ActualSize + cityFoodSurplus / 2;
+								}
+								break;
+
+							case 38:
+								// Cathedral
+								if ((city.Status & CityStatusEnum.CivilDisorder) != CityStatusEnum.None)
+								{
+									buildScore = -2;
+								}
+								break;
+
+							case 39:
+								// University
+								buildScore = 10 - this.parent.CityWorker.TradeResources / 4;
+								break;
+
+							case 41:
+								// Colosseum
+								if ((city.Status & CityStatusEnum.CivilDisorder) != CityStatusEnum.None)
+								{
+									buildScore = -1;
+								}
+								break;
+
+							case 42:
+							case 47:
+								// Factory
+								// Hydro Plant
+								buildScore = 13 - this.parent.CityWorker.ProductionResources / 2;
+								break;
+
+							case 43:
+							case 45:
+							case 48:
+								// Mfg. Plant
+								// Recycling Cntr.
+								// Nuclear Plant
+								buildScore = 12 - this.parent.CityWorker.ProductionResources / 8;
+								break;
+
+							case 46:
+								// Power Plant
+								buildScore = 12 - this.parent.CityWorker.ProductionResources / 5;
+								break;
+
+							case 49:
+								// SS Structural
+								if ((this.parent.GameData.SpaceshipFlags & ((0x1 << playerID) | (0x1 << this.parent.GameData.HumanPlayerID))) == 0)
+								{
+									buildScore = ((this.parent.GameData.SpaceshipFlags & (0x1 << (this.parent.GameData.HumanPlayerID + 8))) != 0) ? 2 : 4;
+								}
+								break;
+
+							default:
+								break;
+						}
+
+						if (buildScore < 400)
+						{
+							buildScore = buildScore * ((buildMilitaryUnitPreference == currentMilitaryUnitPreference) ? 10 : 20);
+
+							buildScore = (buildScore * 3) / (this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].Ideology + 3);
+
+							if (city.HasImprovement(ImprovementEnum.Barracks))
+							{
+								buildScore += buildScore / 4;
 							}
 						}
 						else
 						{
-							int buildScore = 999;
-							bool currentBuildUnitPreference = false;
-							buidID = 27 - buidID;
+							buildScore = 16383;
+						}
 
-							switch (buidID)
+						if (buildScore < selectedBuildScore)
+						{
+							selectedBuildIndex = i;
+							selectedBuildScore = buildScore;
+						}
+
+						if (buidID < 0 || buidID >= 26)
+						{
+							if (buildScore < selectedBuildingScore)
 							{
-								case 0:
-									if (this.parent.GameData.Cities[cityID].TradeCityIDs[2] == -1)
-									{
-										buildScore = 10 - this.parent.Var_70da_Arr[2] / 2;
-
-										if (this.parent.GameData.Cities[cityID].TradeCityIDs[0] != -1)
-										{
-											buildScore += 2;
-										}
-
-										if (this.parent.GameData.Cities[cityID].TradeCityIDs[1] != -1)
-										{
-											buildScore += 2;
-										}
-
-										if (buildScore < 3)
-										{
-											buildScore = 3;
-										}
-									}
-
-									if (playerID == this.parent.GameData.HumanPlayerID && (this.parent.GameData.Cities[cityID].Status & CityStatusEnum.AutoProduction) != CityStatusEnum.None)
-									{
-										buildScore = 999;
-									}
-									break;
-
-								case 1:
-									if (this.parent.GameData.HumanPlayerID > 0 &&
-										!this.parent.GameData.Players[playerID].Diplomacy[this.parent.GameData.HumanPlayerID].HasFlag(DiplomacyFlagsEnum.Peace) &&
-										this.parent.GameData.Players[playerID].UnitsInProduction[(int)UnitTypeEnum.Caravan] <= 0)
-									{
-										int local_4a = this.parent.GameRNG.Next(5);
-
-										if ((this.parent.AIEngine.AIPlayerFlags & (0x1 << playerID)) != 0 &&
-											(this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].DiscoveredTechnologyFlags[local_4a] |
-												this.parent.GameData.Players[playerID].DiscoveredTechnologyFlags[local_4a]) != this.parent.GameData.Players[playerID].DiscoveredTechnologyFlags[local_4a])
-										{
-											// Instruction address 0x1ade:0x0e66, size: 5
-											buildScore = this.parent.CommonTools.CheckValueRange(this.parent.GameData.Players[playerID].DiscoveredTechnologyCount -
-												this.parent.GameData.Players[this.parent.GameData.HumanPlayerID].DiscoveredTechnologyCount + 10, 5, 10);
-										}
-									}
-									break;
-
-								case 29:
-									buildScore = 5;
-									currentBuildUnitPreference = true;
-									break;
-
-								case 30:
-									if (this.parent.Var_70da_Arr[1] < 3)
-									{
-										buildScore = 8;
-									}
-									else
-									{
-										buildScore = 4;
-									}
-									break;
-
-								case 31:
-									if ((this.parent.GameData.Cities[cityID].Status & CityStatusEnum.CivilDisorder) != CityStatusEnum.None)
-									{
-										buildScore = -4;
-									}
-									break;
-
-								case 32:
-									buildScore = 10 - this.parent.Var_70da_Arr[2] / 2;
-
-									if ((this.parent.GameData.Cities[cityID].Status & CityStatusEnum.CivilDisorder) != CityStatusEnum.None)
-									{
-										buildScore = -3;
-									}
-									break;
-
-								case 33:
-								case 37:
-									buildScore = 10 - this.parent.Var_70da_Arr[2] / 3;
-									break;
-
-								case 34:
-									buildScore = 12 - this.parent.Var_d2e0 * 2;
-									break;
-
-								case 35:
-									buildScore = 10 - this.parent.GameData.Cities[cityID].ActualSize / 2;
-
-									if ((this.parent.GameData.Cities[cityID].ImprovementFlags & 0x1) != 0)
-									{
-										buildScore -= 4;
-										currentBuildUnitPreference = true;
-									}
-									else
-									{
-										currentBuildUnitPreference = true;
-									}
-									break;
-
-								case 36:
-									if (10 - governmentMultiplier / 2 <= this.parent.GameData.Cities[cityID].ActualSize)
-									{
-										buildScore = 14 - this.parent.GameData.Cities[cityID].ActualSize + governmentMultiplier / 2;
-									}
-									break;
-
-								case 38:
-									if ((this.parent.GameData.Cities[cityID].Status & CityStatusEnum.CivilDisorder) != CityStatusEnum.None)
-									{
-										buildScore = -2;
-									}
-									break;
-
-								case 39:
-									buildScore = 10 - this.parent.Var_70da_Arr[2] / 4;
-									break;
-
-								case 41:
-									if ((this.parent.GameData.Cities[cityID].Status & CityStatusEnum.CivilDisorder) != CityStatusEnum.None)
-									{
-										buildScore = -1;
-									}
-									break;
-
-								case 42:
-								case 47:
-									buildScore = 13 - this.parent.Var_70da_Arr[1] / 2;
-									break;
-
-								case 43:
-								case 45:
-								case 48:
-									buildScore = 12 - this.parent.Var_70da_Arr[1] / 8;
-									break;
-
-								case 46:
-									buildScore = 12 - this.parent.Var_70da_Arr[1] / 5;
-									break;
-
-								case 49:
-									if ((this.parent.GameData.SpaceshipFlags & ((0x1 << playerID) | (0x1 << this.parent.GameData.HumanPlayerID))) == 0)
-									{
-										if ((this.parent.GameData.SpaceshipFlags & (0x1 << (this.parent.GameData.HumanPlayerID + 8))) != 0)
-										{
-											buildScore = 2;
-										}
-										else
-										{
-											buildScore = 4;
-										}
-									}
-									break;
-
-								default:
-									break;
+								selectedBuildingScore = buildScore;
+								selectedBuildingIndex = i;
 							}
-
-							if (buildScore < 400)
-							{
-								if (buildUnitPreference != currentBuildUnitPreference)
-								{
-									buildScore = buildScore * 20;
-								}
-								else
-								{
-									buildScore = buildScore * 10;
-								}
-
-								buildScore = (buildScore * 3) / (this.parent.GameData.Nations[this.parent.GameData.Players[playerID].NationalityID].Ideology + 3);
-							}
-							else
-							{
-								buildScore = 16383;
-							}
-
-							if ((this.parent.GameData.Cities[cityID].ImprovementFlags & 0x2) != 0)
-							{
-								buildScore += buildScore / 4;
-							}
-
-							if (buildScore < selectedBuildScore)
-							{
-								selectedBuildIndex = i;
-								selectedBuildScore = buildScore;
-							}
-
-							if (buidID < 0 || buidID >= 26)
-							{
-								if (buildScore < selectedBuildingScore)
-								{
-									selectedBuildingScore = buildScore;
-									selectedBuildingIndex = i;
-								}
-							}
-							else if (buildScore < selectedBuildUnitScore)
-							{
-								selectedBuildUnitScore = buildScore;
-								selectedBuildUnitIndex = i;
-							}
+						}
+						else if (buildScore < selectedBuildUnitScore)
+						{
+							selectedBuildUnitScore = buildScore;
+							selectedBuildUnitIndex = i;
 						}
 					}
 				}
@@ -2237,7 +2209,7 @@ namespace OpenCiv1
 
 				if ((this.parent.GameData.PlayerFlags & (0x1 << playerID)) != 0)
 				{
-					if ((this.parent.GameData.Cities[cityID].Status & CityStatusEnum.AutoProduction) == CityStatusEnum.None)
+					if ((city.Status & CityStatusEnum.AutoProduction) == CityStatusEnum.None)
 					{
 						if (this.parent.GameData.GameSettingFlags.InstantAdvice && firstPass)
 						{
@@ -2366,7 +2338,7 @@ namespace OpenCiv1
 					return buildIDList[selectedBuildingIndex];
 				}
 
-				if (this.parent.GameData.Cities[cityID].CurrentProductionID != -1)
+				if (city.CurrentProductionID != -1)
 				{
 					return buildIDList[selectedBuildIndex];
 				}
@@ -2387,7 +2359,7 @@ namespace OpenCiv1
 			// function body
 			// Instruction address 0x1ade:0x152d, size: 5
 			int numberOfTurns = this.parent.CommonTools.CheckValueRange(
-				(((10 * cost) - this.parent.GameData.Cities[cityID].ShieldsCount - 1) / this.parent.CommonTools.CheckValueRange(this.parent.Var_70da_Arr[1] -
+				(((10 * cost) - this.parent.GameData.Cities[cityID].ShieldsCount - 1) / this.parent.CommonTools.CheckValueRange(this.parent.CityWorker.ProductionResources -
 					this.parent.Var_d2f6, 1, 99)) + 1, 1, 999);
 
 			return $" ({numberOfTurns} turn{((numberOfTurns != 1) ? "s" : "")}";
@@ -3046,7 +3018,7 @@ namespace OpenCiv1
 				this.parent.GameData.Cities[newCityIndex].BaseTrade = 0;
 				this.parent.GameData.Cities[newCityIndex].FoodCount = 0;
 				this.parent.GameData.Cities[newCityIndex].ShieldsCount = 0;
-				this.parent.GameData.Cities[newCityIndex].ImprovementFlags = 0;
+				this.parent.GameData.Cities[newCityIndex].ClearImprovements();
 				this.parent.GameData.Cities[newCityIndex].CurrentProductionID = 1;
 
 				// Instruction address 0x0000:0x021d, size: 5
@@ -3076,7 +3048,7 @@ namespace OpenCiv1
 
 				if (playerHasNoCities)
 				{
-					this.parent.GameData.Cities[newCityIndex].ImprovementFlags = 1;
+					this.parent.GameData.Cities[newCityIndex].AddImprovement(ImprovementEnum.Palace);
 				}
 
 				this.parent.GameData.Cities[newCityIndex].BaseTrade = 0;

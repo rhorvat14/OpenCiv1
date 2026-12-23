@@ -6,8 +6,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Title>OpenCiv1 project - Free and Open Source (FOSS) preservation effort and rewrite of the iconic Civilization Game designed by Sid Meier and Bruce Shelley in year 1991</Title>
-    <Version>1.475.6.1</Version>
-    <Copyright>Copyright (c) 2023-2026 by Rajko Horvat</Copyright>
+    <Version>1.6.2</Version>
+    <Copyright>Copyright (c) 2023-2027 by Rajko Horvat</Copyright>
     <PackageProjectUrl>https://codeberg.org/rhorvat/OpenCivOne</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://codeberg.org/rhorvat/OpenCivOne</RepositoryUrl>
@@ -78,16 +78,24 @@
 
   <ItemGroup>
     <None Remove="..\LICENSE" />
+    <None Remove="..\LICENSE.MIT" />
+    <None Remove="..\LICENSE.GPLv2" />
     <None Remove="..\README.md" />
-	<None Remove="..\CONTRIBUTING\code_of_conduct.md" />
-	<None Remove="..\CONTRIBUTING\CONTRIBUTING.md" />
-	<None Remove="..\CONTRIBUTING\roadmap.md" />
-	<None Remove="..\CONTRIBUTING\AI_policy.md" />
-	<None Remove="..\CONTRIBUTING\changes.md" />
+    <None Remove="..\CONTRIBUTING\code_of_conduct.md" />
+    <None Remove="..\CONTRIBUTING\CONTRIBUTING.md" />
+    <None Remove="..\CONTRIBUTING\roadmap.md" />
+    <None Remove="..\CONTRIBUTING\AI_policy.md" />
+    <None Remove="..\CONTRIBUTING\changes.md" />
   </ItemGroup>
 
   <ItemGroup>
     <Content Include="..\LICENSE">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\LICENSE.MIT">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\LICENSE.GPLv2">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="..\README.md">

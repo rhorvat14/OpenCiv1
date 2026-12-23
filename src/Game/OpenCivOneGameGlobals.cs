@@ -159,7 +159,6 @@ namespace OpenCiv1
 		public int[] Array_6e96 = new int[9];
 		
 		public bool Var_70d8 = false;
-		public int[] Var_70da_Arr = new int[4];
 		public int Var_70e2_CityHappyCitizenCount = 0;
 		public int Var_70e4_CityUnhappyCitizenCount = 0;
 		public int Var_70e6 = 0;
