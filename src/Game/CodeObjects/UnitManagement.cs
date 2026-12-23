@@ -1571,11 +1571,12 @@ namespace OpenCiv1
 						if (nearestCityDistance > 3)
 						{
 							// Instruction address 0x1866:0x1a0b, size: 3
-							int playerID1 = this.parent.MapManagement.GetPlayerLandOwnership(
-								this.parent.GameData.Players[playerID].Units[unitID].Position.X,
-								this.parent.GameData.Players[playerID].Units[unitID].Position.Y) & 0x7;
+							int ownerPlayerID = this.parent.MapManagement.GetPlayerLandOwnership(
+								this.parent.GameData.Players[playerID].Units[unitID].Position.X, this.parent.GameData.Players[playerID].Units[unitID].Position.Y);
 
-							if (playerID1 == 0 && nearestCityDistance < 6)
+							ownerPlayerID = (ownerPlayerID > 7) ? 0 : ownerPlayerID;
+
+							if (ownerPlayerID == 0 && nearestCityDistance < 6)
 							{
 								// only if no player owns this land and the distance is less than 6 moves from the nearest city
 								F0_1866_1931_TribeHutFoundAdvancedTribe(playerID, unitID);

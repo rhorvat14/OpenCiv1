@@ -253,7 +253,7 @@ namespace OpenCiv1
 					this.parent.GameData.Cities[cityID].CurrentProductionID = 0;
 
 					// Instruction address 0x2459:0x05bb, size: 5			
-					this.parent.GameData.Cities[cityID].CurrentProductionID = (sbyte)this.parent.GameEngine.F0_1ade_0421_SelectCityProduction(playerID, cityID);
+					this.parent.GameData.Cities[cityID].CurrentProductionID = (sbyte)this.parent.CityWorker.F0_1ade_0421_SelectCityProduction(playerID, cityID);
 
 					if (this.parent.GameData.Cities[cityID].CurrentProductionID >= 0)
 					{

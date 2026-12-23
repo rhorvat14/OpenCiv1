@@ -2089,49 +2089,48 @@ namespace OpenCiv1
 					// Get playerID that owns this land
 					int ownerPlayerID = this.parent.MapManagement.GetPlayerLandOwnership(newX, newY);
 
+					ownerPlayerID = (ownerPlayerID > 7) ? 0 : ownerPlayerID;
+
 					if (ownerPlayerID != 0)
 					{
-						if (ownerPlayerID < 8)
+						if (newTerrainType != TerrainTypeEnum.Water && currentTerrainType != TerrainTypeEnum.Water &&
+							(unit.UnitType != UnitTypeEnum.Diplomat && unit.UnitType != UnitTypeEnum.Caravan) &&
+							(newImprovements.HasFlag(TerrainImprovementFlagsEnum.City) || newImprovements.HasFlag(TerrainImprovementFlagsEnum.Irrigation) ||
+							newImprovements.HasFlag(TerrainImprovementFlagsEnum.Mines) || newImprovements.HasFlag(TerrainImprovementFlagsEnum.Road)) && ownerPlayerID != playerID)
 						{
-							if (newTerrainType != TerrainTypeEnum.Water && currentTerrainType != TerrainTypeEnum.Water &&
-								(unit.UnitType != UnitTypeEnum.Diplomat && unit.UnitType != UnitTypeEnum.Caravan) &&
-								(newImprovements.HasFlag(TerrainImprovementFlagsEnum.City) || newImprovements.HasFlag(TerrainImprovementFlagsEnum.Irrigation) ||
-								newImprovements.HasFlag(TerrainImprovementFlagsEnum.Mines) || newImprovements.HasFlag(TerrainImprovementFlagsEnum.Road)) && ownerPlayerID != playerID)
+							if ((playerID == this.parent.GameData.HumanPlayerID || ownerPlayerID == this.parent.GameData.HumanPlayerID) &&
+								this.parent.GameData.Units[(int)unit.UnitType].MovementType == UnitMovementTypeEnum.Land &&
+								this.parent.MapManagement.GetCellActiveUnitPlayerID(newX, newY) != playerID)
 							{
-								if ((playerID == this.parent.GameData.HumanPlayerID || ownerPlayerID == this.parent.GameData.HumanPlayerID) &&
-									this.parent.GameData.Units[(int)unit.UnitType].MovementType == UnitMovementTypeEnum.Land &&
-									this.parent.MapManagement.GetCellActiveUnitPlayerID(newX, newY) != playerID)
+								if (playerID == this.parent.GameData.HumanPlayerID)
 								{
-									if (playerID == this.parent.GameData.HumanPlayerID)
-									{
-										unit.GoToDestination = OpenCiv1Game.InvalidPosition;
+									unit.GoToDestination = OpenCiv1Game.InvalidPosition;
 
-										if ((short)this.parent.AttackActions.ConfirmAttackAction(ownerPlayerID) != -1)
-										{
-											// Instruction address 0x1403:0x2a87, size: 5
-											this.parent.Diplomacy.F0_2517_0aa1_ClearDiplomacyFlags(playerID, ownerPlayerID, DiplomacyFlagsEnum.Peace);
-										}
-										else
-										{
-											return;
-										}
+									if ((short)this.parent.AttackActions.ConfirmAttackAction(ownerPlayerID) != -1)
+									{
+										// Instruction address 0x1403:0x2a87, size: 5
+										this.parent.Diplomacy.F0_2517_0aa1_ClearDiplomacyFlags(playerID, ownerPlayerID, DiplomacyFlagsEnum.Peace);
 									}
-									else if (ownerPlayerID == this.parent.GameData.HumanPlayerID &&
-										this.parent.GameData.Players[ownerPlayerID].Diplomacy[playerID].HasFlag(DiplomacyFlagsEnum.Peace))
+									else
 									{
-										unit.RemainingMoves = 0;
-
 										return;
 									}
 								}
-							}
-
-							if (playerID != ownerPlayerID)
-							{
-								if (((int)this.parent.MapManagement.GetVisibleTerrainImprovements(newX, newY) & 0xe) != 0)
+								else if (ownerPlayerID == this.parent.GameData.HumanPlayerID &&
+									this.parent.GameData.Players[ownerPlayerID].Diplomacy[playerID].HasFlag(DiplomacyFlagsEnum.Peace))
 								{
-									unit.VisibleByPlayer |= (ushort)(1 << ownerPlayerID);
+									unit.RemainingMoves = 0;
+
+									return;
 								}
+							}
+						}
+
+						if (playerID != ownerPlayerID)
+						{
+							if (((int)this.parent.MapManagement.GetVisibleTerrainImprovements(newX, newY) & 0xe) != 0)
+							{
+								unit.VisibleByPlayer |= (ushort)(1 << ownerPlayerID);
 							}
 						}
 					}

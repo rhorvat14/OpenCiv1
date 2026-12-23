@@ -651,13 +651,13 @@ namespace OpenCiv1
 
 										if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY))
 										{
-											int cellOwnerPlayerID = this.parent.MapManagement.GetCellActiveUnitPlayerID(newX, newY);
+											int cellActiveUnitPlayerID = this.parent.MapManagement.GetCellActiveUnitPlayerID(newX, newY);
 
-											if (cellOwnerPlayerID != -1)
+											if (cellActiveUnitPlayerID != -1)
 											{
-												if ((this.parent.GameData.Players[playerID].Diplomacy[cellOwnerPlayerID] & (DiplomacyFlagsEnum.Peace | DiplomacyFlagsEnum.TributeDemanded)) != DiplomacyFlagsEnum.TributeDemanded)
+												if ((this.parent.GameData.Players[playerID].Diplomacy[cellActiveUnitPlayerID] & (DiplomacyFlagsEnum.Peace | DiplomacyFlagsEnum.TributeDemanded)) != DiplomacyFlagsEnum.TributeDemanded)
 												{
-													if (cellOwnerPlayerID == playerID)
+													if (cellActiveUnitPlayerID == playerID)
 													{
 														attackScore -= 2;
 													}
@@ -766,9 +766,9 @@ namespace OpenCiv1
 					PlayerClearContinentPolicies(playerID, UnitStrategyTypeEnum.Settle, unitX, unitY, 0);
 				}
 			
-				int ownerPlayerID = this.parent.MapManagement.GetPlayerLandOwnership(unitX, unitY);
+				int cityBuildScore = this.parent.MapManagement.GetPlayerLandOwnership(unitX, unitY);
 
-				if (ownerPlayerID != 0)
+				if (cityBuildScore != 0)
 				{
 					if (unitRoleType == UnitStrategyTypeEnum.None || unitRoleType == UnitStrategyTypeEnum.Settle ||
 						unitRoleType == UnitStrategyTypeEnum.LandAttack || unitRoleType == UnitStrategyTypeEnum.Defense)
@@ -784,11 +784,11 @@ namespace OpenCiv1
 
 							if (this.parent.MapManagement.ValidateMapCoordinates(newX, newY))
 							{
-								int newOwnerPlayerID = this.parent.MapManagement.GetPlayerLandOwnership(newX, newY);
+								int newCityBuildScore = this.parent.MapManagement.GetPlayerLandOwnership(newX, newY);
 
-								if (newOwnerPlayerID > ownerPlayerID)
+								if (newCityBuildScore > cityBuildScore)
 								{
-									ownerPlayerID = newOwnerPlayerID;
+									cityBuildScore = newCityBuildScore;
 									newUnitDirection = i;
 								}
 
@@ -802,11 +802,11 @@ namespace OpenCiv1
 
 						if (this.parent.GameData.TurnCount == 0 && this.parent.Var_d76a_EarthMap)
 						{
-							ownerPlayerID = 15;
+							cityBuildScore = 15;
 							newUnitDirection = 0;
 						}
 
-						if (ownerPlayerID > 9 && (15 - nearestCityDistance) <= ownerPlayerID && !isUnitNear)
+						if (cityBuildScore > 9 && (15 - nearestCityDistance) <= cityBuildScore && !isUnitNear)
 						{
 							if (unitRoleType == UnitStrategyTypeEnum.Settle)
 							{
@@ -2023,7 +2023,7 @@ namespace OpenCiv1
 				this.parent.GameData.Players[playerID].UnitsInProduction[this.parent.GameData.Cities[cityID].CurrentProductionID]--;
 			}
 		
-			int productionID = this.parent.GameEngine.F0_1ade_0421_SelectCityProduction(playerID, cityID);
+			int productionID = this.parent.CityWorker.F0_1ade_0421_SelectCityProduction(playerID, cityID);
 			
 			this.parent.GameData.Cities[cityID].CurrentProductionID = (sbyte)productionID;
 
@@ -2067,17 +2067,18 @@ namespace OpenCiv1
 
 						int newX1 = this.parent.MapManagement.AdjustXPosition(newX + direction.X);
 						int newY1 = newY + direction.Y;
+						int ownerPlayerID = this.parent.MapManagement.GetCellActiveUnitPlayerID(newX1, newY1);
+
+						ownerPlayerID = (ownerPlayerID > 7) ? 0 : ownerPlayerID;
 
 						if (this.parent.MapManagement.ValidateMapCoordinates(newX1, newY1) &&
 							this.parent.MapManagement.GetTerrainType(newX1, newY1) != TerrainTypeEnum.Water &&
-							this.parent.MapManagement.GetCellActiveUnitPlayerID(newX1, newY1) == -1)
+							 ownerPlayerID == 0)
 						{
 							newDirectionCount++;
 
-							int ownerPlayerID = this.parent.MapManagement.GetPlayerLandOwnership(newX1, newY1);
-
 							// Check if the owner of this cell is the player with which we have a peace treaty
-							if (ownerPlayerID != -1 && ownerPlayerID != playerID && 
+							if (ownerPlayerID != 0 && ownerPlayerID != playerID &&
 								this.parent.GameData.Players[playerID].Diplomacy[ownerPlayerID].HasFlag(DiplomacyFlagsEnum.Peace))
 							{
 								newDirectionCount--;
