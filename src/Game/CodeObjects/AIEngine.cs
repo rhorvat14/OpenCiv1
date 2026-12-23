@@ -2067,15 +2067,16 @@ namespace OpenCiv1
 
 						int newX1 = this.parent.MapManagement.AdjustXPosition(newX + direction.X);
 						int newY1 = newY + direction.Y;
-						int ownerPlayerID = this.parent.MapManagement.GetCellActiveUnitPlayerID(newX1, newY1);
-
-						ownerPlayerID = (ownerPlayerID > 7) ? 0 : ownerPlayerID;
 
 						if (this.parent.MapManagement.ValidateMapCoordinates(newX1, newY1) &&
 							this.parent.MapManagement.GetTerrainType(newX1, newY1) != TerrainTypeEnum.Water &&
-							 ownerPlayerID == 0)
+							this.parent.MapManagement.GetCellActiveUnitPlayerID(newX1, newY1) == -1)
 						{
 							newDirectionCount++;
+
+							int ownerPlayerID = this.parent.MapManagement.GetPlayerLandOwnership(newX1, newY1);
+
+							ownerPlayerID = (ownerPlayerID > 7) ? 0 : ownerPlayerID;
 
 							// Check if the owner of this cell is the player with which we have a peace treaty
 							if (ownerPlayerID != 0 && ownerPlayerID != playerID &&
