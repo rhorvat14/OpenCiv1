@@ -39,7 +39,7 @@ Microprose, Firaxis Games or Take-Two Interactive Software.</li>
 
 ## License
 
-The project has mixed licenses. All code and resources not explicitly specified to use a different license are licensed under the MIT license.
+The project uses mixed licenses. All code and resources that do not explicitly specify a license are licensed under the MIT License.
 
 ## What this project is and what it isn't
 

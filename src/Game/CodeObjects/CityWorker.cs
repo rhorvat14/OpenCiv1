@@ -1597,20 +1597,20 @@ namespace OpenCiv1
 				else
 				{
 					// Instruction address 0x1d12:0x3090, size: 5
-					int wonderCount = F0_1d12_6c97_PlayerHasWonder(this.Var_6548_PlayerID, WonderEnum.WomensSuffrage) ? 1 : 0;
+					int womensSuffrageEffectScore = F0_1d12_6c97_PlayerHasWonder(this.Var_6548_PlayerID, WonderEnum.WomensSuffrage) ? 1 : 0;
 
 					if (this.parent.GameData.Players[this.Var_6548_PlayerID].GovernmentType == GovernmentTypeEnum.Democracy)
 					{
-						wonderCount++;
+						womensSuffrageEffectScore++;
 					}
 
-					if (wonderCount != 0)
+					if (womensSuffrageEffectScore != 0)
 					{
-						this.parent.Var_70e4_CityUnhappyCitizenCount += wonderCount * this.Var_6546;
+						this.parent.Var_70e4_CityUnhappyCitizenCount += womensSuffrageEffectScore * this.Var_6546;
 
 						if (flag == 1 && this.Var_2496 == 1)
 						{
-							for (int i = 0; i < (wonderCount * this.Var_6546); i++)
+							for (int i = 0; i < (womensSuffrageEffectScore * this.Var_6546); i++)
 							{
 								// Instruction address 0x1d12:0x3117, size: 5
 								this.parent.Graphics.DrawBitmapToScreen(this.parent.Var_aa_Screen0_Rectangle, xPosition, resourcesY + 4,

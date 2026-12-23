@@ -18,7 +18,7 @@ namespace OpenCiv1
 			x = this.parent.MapManagement.AdjustXPosition(x);
 
 			if (!this.parent.MapManagement.ValidateMapCoordinates(x, y))
-				return -1;
+				return 0;
 
 			return MapUnitRoles[x / 4, y / 4];
 		}
@@ -62,9 +62,11 @@ namespace OpenCiv1
 
 			for (int i = 0; i < 128; i++)
 			{
-				if (this.parent.GameData.Players[playerID].Units[i].UnitType != UnitTypeEnum.None && this.parent.GameData.Players[playerID].Units[i].UnitType != UnitTypeEnum.Nuclear)
+				Unit unit = this.parent.GameData.Players[playerID].Units[i];
+
+				if (unit.UnitType != UnitTypeEnum.None && unit.UnitType != UnitTypeEnum.Nuclear)
 				{
-					if (this.parent.GameData.Players[playerID].Units[i].UnitType == UnitTypeEnum.Settler)
+					if (unit.UnitType == UnitTypeEnum.Settler)
 					{
 						this.parent.GameData.Players[playerID].SettlerCount++;
 					}
@@ -73,37 +75,32 @@ namespace OpenCiv1
 						this.parent.GameData.Players[playerID].UnitCount++;
 					}
 
-					this.parent.GameData.Players[playerID].MilitaryPower += this.parent.GameData.Units[(int)this.parent.GameData.Players[playerID].Units[i].UnitType].AttackStrength;
-					this.parent.GameData.Players[playerID].MilitaryPower += this.parent.GameData.Units[(int)this.parent.GameData.Players[playerID].Units[i].UnitType].DefenseStrength;
-					this.parent.GameData.Players[playerID].Units[i].ClearStatusFlags(UnitStatusEnum.AIUnknownFlag);
+					this.parent.GameData.Players[playerID].MilitaryPower += this.parent.GameData.Units[(int)unit.UnitType].AttackStrength;
+					this.parent.GameData.Players[playerID].MilitaryPower += this.parent.GameData.Units[(int)unit.UnitType].DefenseStrength;
 
-					if (this.parent.UnitManagement.F0_1866_1750_IsUnitOrCityNear(playerID,
-						this.parent.GameData.Players[playerID].Units[i].Position.X, this.parent.GameData.Players[playerID].Units[i].Position.Y))
+					unit.ClearStatusFlags(UnitStatusEnum.AIUnknownFlag);
+
+					if (this.parent.UnitManagement.F0_1866_1750_IsUnitOrCityNear(playerID, unit.Position.X, unit.Position.Y))
 					{
-						this.parent.GameData.Players[playerID].Units[i].Status |= UnitStatusEnum.AIUnknownFlag;
+						unit.Status |= UnitStatusEnum.AIUnknownFlag;
 					}
 
-					if (this.parent.MapManagement.GetTerrainType(this.parent.GameData.Players[playerID].Units[i].Position.X,
-						this.parent.GameData.Players[playerID].Units[i].Position.Y) != TerrainTypeEnum.Water)
+					if (this.parent.MapManagement.GetTerrainType(unit.Position.X, unit.Position.Y) != TerrainTypeEnum.Water)
 					{
-						int groupID = this.parent.MapManagement.GetGroupID(
-							this.parent.GameData.Players[playerID].Units[i].Position.X, this.parent.GameData.Players[playerID].Units[i].Position.Y);
+						int groupID = this.parent.MapManagement.GetGroupID(unit.Position.X, unit.Position.Y);
 
-						this.parent.GameData.Players[playerID].Continents[groupID].Attack +=
-							this.parent.GameData.Units[(int)this.parent.GameData.Players[playerID].Units[i].UnitType].DefenseStrength;
-						this.parent.GameData.Players[playerID].Continents[groupID].Defense +=
-							this.parent.GameData.Units[(int)this.parent.GameData.Players[playerID].Units[i].UnitType].AttackStrength;
+						this.parent.GameData.Players[playerID].Continents[groupID].Attack += this.parent.GameData.Units[(int)unit.UnitType].DefenseStrength;
+						this.parent.GameData.Players[playerID].Continents[groupID].Defense += this.parent.GameData.Units[(int)unit.UnitType].AttackStrength;
 					}
 					else
 					{
-						if (this.parent.GameData.Units[(int)this.parent.GameData.Players[playerID].Units[i].UnitType].MovementType == UnitMovementTypeEnum.Land)
+						if (this.parent.GameData.Units[(int)unit.UnitType].MovementType == UnitMovementTypeEnum.Land)
 						{
-							this.parent.GameData.Players[playerID].Units[i].Status |= UnitStatusEnum.AIUnknownFlag;
+							unit.Status |= UnitStatusEnum.AIUnknownFlag;
 						}
 					}
 
-					MapUnitRoles[this.parent.GameData.Cities[i].Position.X / 4, this.parent.GameData.Cities[i].Position.Y / 4] |= 
-						(0x2 << (int)this.parent.GameData.Units[(int)this.parent.GameData.Players[playerID].Units[i].UnitType].UnitRoleType);
+					MapUnitRoles[unit.Position.X / 4, unit.Position.Y / 4] |= 0x2 << (int)this.parent.GameData.Units[(int)unit.UnitType].UnitRoleType;
 				}
 			}
 
@@ -118,30 +115,27 @@ namespace OpenCiv1
 
 			for (int i = 0; i < 128; i++)
 			{
-				if (this.parent.GameData.Cities[i].Status != CityStatusEnum.Invalid)
+				City city = this.parent.GameData.Cities[i];
+
+				if (city.Status != CityStatusEnum.Invalid)
 				{
-					if (playerID != this.parent.GameData.Cities[i].PlayerID)
+					if (playerID != city.PlayerID)
 					{
 						if ((this.parent.GameData.TurnCount * this.parent.GameData.DifficultyLevel) > 200 ||
-							(this.parent.GameData.MapVisibility[this.parent.GameData.Cities[i].Position.X,
-								this.parent.GameData.Cities[i].Position.Y] & (0x1 << playerID)) != 0 ||
-							this.parent.GameData.Cities[i].PlayerID != this.parent.GameData.HumanPlayerID)
+							(this.parent.GameData.MapVisibility[city.Position.X, city.Position.Y] & (0x1 << playerID)) != 0 ||
+							city.PlayerID != this.parent.GameData.HumanPlayerID)
 						{
-							if ((this.parent.GameData.Players[playerID].Diplomacy[this.parent.GameData.Cities[i].PlayerID] & (DiplomacyFlagsEnum.Peace | DiplomacyFlagsEnum.PeaceTreaty)) != DiplomacyFlagsEnum.Peace)
+							if ((this.parent.GameData.Players[playerID].Diplomacy[city.PlayerID] & (DiplomacyFlagsEnum.Peace | DiplomacyFlagsEnum.PeaceTreaty)) != DiplomacyFlagsEnum.Peace)
 							{
 								if (((i + this.parent.GameData.TurnCount) & 0x3) != 0)
 								{
-									if (this.parent.GameData.Cities[i].HasImprovement(ImprovementEnum.CityWalls))
+									if (city.HasImprovement(ImprovementEnum.CityWalls))
 									{
-										PlayerAddUnitPolicy(playerID,
-											this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y,
-											UnitStrategyTypeEnum.LandAttack, 3);
+										PlayerAddUnitPolicy(playerID, city.Position.X, city.Position.Y, UnitStrategyTypeEnum.LandAttack, 3);
 									}
 									else
 									{
-										PlayerAddUnitPolicy(playerID,
-											this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y,
-											UnitStrategyTypeEnum.LandAttack, 5);
+										PlayerAddUnitPolicy(playerID, city.Position.X, city.Position.Y, UnitStrategyTypeEnum.LandAttack, 5);
 									}
 								}
 							}
@@ -150,54 +144,44 @@ namespace OpenCiv1
 					else
 					{
 						this.parent.GameData.Players[playerID].CityCount++;
+						this.parent.GameData.Players[playerID].Continents[this.parent.MapManagement.GetGroupID(city.Position.X, city.Position.Y)].CityCount++;
+						this.parent.GameData.Players[playerID].TotalCitySize += city.ActualSize;
 
-						this.parent.GameData.Players[playerID].Continents[this.parent.MapManagement.GetGroupID(
-							this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y)].CityCount++;
-
-						this.parent.GameData.Players[playerID].TotalCitySize += this.parent.GameData.Cities[i].ActualSize;
-
-						if (this.parent.GameData.Cities[i].CurrentProductionID >= 0)
+						if (city.CurrentProductionID >= 0)
 						{
-							this.parent.GameData.Players[playerID].UnitsInProduction[this.parent.GameData.Cities[i].CurrentProductionID]++;
+							this.parent.GameData.Players[playerID].UnitsInProduction[city.CurrentProductionID]++;
 						}
 
-						MapUnitRoles[this.parent.GameData.Cities[i].Position.X / 4, this.parent.GameData.Cities[i].Position.Y / 4] |= 0x1;
+						MapUnitRoles[city.Position.X / 4, city.Position.Y / 4] |= 0x1;
 
 						for (int j = 0; j < 2; j++)
 						{
-							if (this.parent.GameData.Cities[i].FirstFortifiedCityUnits[j] != -1)
+							if (city.FirstFortifiedCityUnits[j] != -1)
 							{
-								this.parent.GameData.Players[playerID].MilitaryPower +=
-									this.parent.GameData.Units[this.parent.GameData.Cities[i].FirstFortifiedCityUnits[j] & 0x3f].AttackStrength;
-								this.parent.GameData.Players[playerID].MilitaryPower +=
-									this.parent.GameData.Units[this.parent.GameData.Cities[i].FirstFortifiedCityUnits[j] & 0x3f].DefenseStrength;
+								int fortifiedUnitTypeID = city.FirstFortifiedCityUnits[j] & 0x3f;
 
-								int groupID = this.parent.MapManagement.GetGroupID(
-									this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y);
+								this.parent.GameData.Players[playerID].MilitaryPower += this.parent.GameData.Units[fortifiedUnitTypeID].AttackStrength;
+								this.parent.GameData.Players[playerID].MilitaryPower += this.parent.GameData.Units[fortifiedUnitTypeID].DefenseStrength;
 
-								this.parent.GameData.Players[playerID].Continents[groupID].Attack =
-									this.parent.GameData.Units[this.parent.GameData.Cities[i].FirstFortifiedCityUnits[j] & 0x3f].DefenseStrength;
-								this.parent.GameData.Players[playerID].Continents[groupID].Defense +=
-									this.parent.GameData.Units[this.parent.GameData.Cities[i].FirstFortifiedCityUnits[j] & 0x3f].AttackStrength;
+								int groupID = this.parent.MapManagement.GetGroupID(city.Position.X, city.Position.Y);
+
+								this.parent.GameData.Players[playerID].Continents[groupID].Attack += this.parent.GameData.Units[fortifiedUnitTypeID].DefenseStrength;
+								this.parent.GameData.Players[playerID].Continents[groupID].Defense += this.parent.GameData.Units[fortifiedUnitTypeID].AttackStrength;
+
+								MapUnitRoles[city.Position.X / 4, city.Position.Y / 4] |= (0x2 << (int)this.parent.GameData.Units[fortifiedUnitTypeID].UnitRoleType);
 							}
 						}
 					}
 
-					if (this.parent.MapManagement.GetCellActiveUnitID(
-						this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y) == -1 &&
-						this.parent.GameData.Cities[i].FirstFortifiedCityUnits[0] == -1)
+					if (this.parent.MapManagement.GetCellActiveUnitID(city.Position.X, city.Position.Y) == -1 && city.FirstFortifiedCityUnits[0] == -1)
 					{
-						if (this.parent.GameData.Cities[i].PlayerID == playerID)
+						if (city.PlayerID == playerID)
 						{
-							PlayerAddUnitPolicy(playerID,
-								this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y,
-								UnitStrategyTypeEnum.Defense, 4);
+							PlayerAddUnitPolicy(playerID, city.Position.X, city.Position.Y, UnitStrategyTypeEnum.Defense, 4);
 						}
 						else
 						{
-							PlayerAddUnitPolicy(playerID,
-								this.parent.GameData.Cities[i].Position.X, this.parent.GameData.Cities[i].Position.Y,
-								UnitStrategyTypeEnum.Defense, 2);
+							PlayerAddUnitPolicy(playerID, city.Position.X, city.Position.Y, UnitStrategyTypeEnum.Defense, 2);
 						}
 					}
 				}
