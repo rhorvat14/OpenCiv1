@@ -1,3 +1,8 @@
+# Repository move notice
+
+<p>This project has moved to a <a href="https://codeberg.org/rhorvat/OpenCivOne/">new location at Codeberg</a> where development takes place.</p>
+<p>This GitHub repository is just a copy of the project.<p>
+
 # Important Project Participation Rules
 
 <p>All participants must agree to the
